@@ -319,48 +319,51 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Hero Preview Tab Switcher & 3D Screen */
-.hh-preview-tab-group {
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-  padding: 2px;
-}
-
-.hh-tab-toggle {
-  background: transparent;
-  border: none;
-  color: #94A3B8;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  transition: all 0.2s ease;
-}
-
-.hh-tab-toggle:hover {
-  color: #FFFFFF;
-}
-
-.hh-tab-toggle.active {
-  background: #2563EB !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 0 12px rgba(37, 99, 235, 0.45);
-}
-
-.hh-preview-3d-screen {
-  background: #080F1E;
-  border-radius: 16px;
+/* 3D Isometric Hostel Background Layer */
+.hh-hostel-bg-3d-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
   overflow: hidden;
-  border: 1px solid rgba(56, 189, 248, 0.2);
 }
 
-.hh-3d-floating-cockpit {
+.hh-hostel-bg-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.hh-hostel-bg-gradient-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 240px;
+  background: linear-gradient(to bottom, rgba(7, 13, 30, 0) 0%, rgba(7, 13, 30, 0.7) 60%, #070D1E 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hh-3d-bg-dock {
   background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(56, 189, 248, 0.35);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+  z-index: 5;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hh-3d-bg-dock:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 8px 30px rgba(56, 189, 248, 0.25);
+  transform: translateY(-2px);
 }
 
 .hh-bento-robot-stage {

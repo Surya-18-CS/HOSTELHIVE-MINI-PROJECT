@@ -26,25 +26,25 @@
   }
 
   // ===========================================================================
-  // 1. ISOMETRIC COLLEGIATE HOSTEL BUILDING & STARRY PARTICLE FLOOR
+  // 1. ISOMETRIC COLLEGIATE HOSTEL BUILDING & STARRY PARTICLE FLOOR (BACKGROUND)
   // ===========================================================================
   function initIsometricHostel() {
     const canvas = document.getElementById('hostel3dCanvas');
     if (!canvas) return;
 
     const stage = canvas.parentElement;
-    let width = (stage && stage.clientWidth > 0) ? stage.clientWidth : 520;
-    let height = (stage && stage.clientHeight > 0) ? stage.clientHeight : 320;
+    let width = (stage && stage.clientWidth > 0) ? stage.clientWidth : window.innerWidth;
+    let height = (stage && stage.clientHeight > 0) ? stage.clientHeight : 850;
 
     // --- Scene & Isometric Camera Setup ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080f1e, 0.016);
+    scene.fog = new THREE.FogExp2(0x070d1e, 0.015);
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 150);
+    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 150);
     // Classical isometric angle: elevated 3/4 view
-    const baseCamPos = new THREE.Vector3(7.8, 6.4, 9.8);
+    const baseCamPos = new THREE.Vector3(8.8, 6.2, 10.8);
     camera.position.copy(baseCamPos);
-    camera.lookAt(0, 0.6, 0);
+    camera.lookAt(0.6, 0.4, 0);
 
     const renderer = new THREE.WebGLRenderer({
       canvas: canvas,
@@ -443,7 +443,7 @@
     });
 
     // --- 7. Undulating Starry Glowing Particle Floor (Matching Reference Video) ---
-    const particleCount = 1400;
+    const particleCount = 2200;
     const particlePositions = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
     const particleBaseY = new Float32Array(particleCount);
@@ -453,15 +453,15 @@
     const cWhite = new THREE.Color(0xf8fafc);
 
     let idx = 0;
-    const gridRadius = 14.0;
+    const gridRadius = 26.0;
 
     for (let i = 0; i < particleCount; i++) {
-      const r = Math.sqrt(Math.random()) * gridRadius + 2.5;
+      const r = Math.sqrt(Math.random()) * gridRadius + 2.0;
       const theta = Math.random() * Math.PI * 2;
 
       const px = Math.cos(theta) * r;
       const pz = Math.sin(theta) * r;
-      const py = -0.15 + (Math.random() - 0.5) * 0.3;
+      const py = -0.25 + (Math.random() - 0.5) * 0.35;
 
       particlePositions[idx * 3] = px;
       particlePositions[idx * 3 + 1] = py;
@@ -470,7 +470,7 @@
 
       // Color variation: electric cyan, blue, white sparkles
       const t = Math.random();
-      const pColor = t > 0.6 ? cCyan : (t > 0.25 ? cBlue : cWhite);
+      const pColor = t > 0.55 ? cCyan : (t > 0.2 ? cBlue : cWhite);
       particleColors[idx * 3] = pColor.r;
       particleColors[idx * 3 + 1] = pColor.g;
       particleColors[idx * 3 + 2] = pColor.b;
@@ -516,7 +516,7 @@
     blueRimLight.position.set(-14, 8, -12);
     scene.add(blueRimLight);
 
-    // --- 9. Mouse Orbit & Scroll Controls ---
+    // --- 9. Mouse Orbit, Parallax & Scroll Controls ---
     let isDragging = false;
     let prevMouse = { x: 0, y: 0 };
     let targetRotY = 0.0;
@@ -525,19 +525,28 @@
     let currentRotX = 0.0;
     let targetZoom = 1.0;
     let currentZoom = 1.0;
+    let mouseParallaxX = 0.0;
+    let mouseParallaxY = 0.0;
+
+    // Ambient Mouse Parallax (Tilts gently as cursor moves over the page)
+    window.addEventListener('mousemove', function (e) {
+      if (!isDragging) {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        mouseParallaxX = nx * 0.22;
+        mouseParallaxY = -ny * 0.12;
+      } else {
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        targetRotY += dx * 0.005;
+        targetRotX = Math.max(-0.25, Math.min(0.35, targetRotX + dy * 0.003));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      }
+    }, { passive: true });
 
     window.addEventListener('mousedown', function (e) {
-      if (e.target.closest('a, button, input, textarea, .hh-glass-card, .hh-3d-toolbar, .hh-os-container')) return;
+      if (e.target.closest('a, button, input, textarea, select, .hh-hero-preview-frame, .hh-hero-stat-card, .hh-landing-navbar, .dropdown-menu, .hh-portal-card-liquid, .hh-hostel-house-card, .hh-ai-bento-card, .hh-3d-bg-dock')) return;
       isDragging = true;
-      prevMouse = { x: e.clientX, y: e.clientY };
-    });
-
-    window.addEventListener('mousemove', function (e) {
-      if (!isDragging) return;
-      const dx = e.clientX - prevMouse.x;
-      const dy = e.clientY - prevMouse.y;
-      targetRotY += dx * 0.006;
-      targetRotX = Math.max(-0.25, Math.min(0.35, targetRotX + dy * 0.004));
       prevMouse = { x: e.clientX, y: e.clientY };
     });
 
@@ -547,7 +556,7 @@
 
     // Touch Support
     window.addEventListener('touchstart', function (e) {
-      if (e.touches.length === 1 && !e.target.closest('a, button, input, textarea, .hh-glass-card')) {
+      if (e.touches.length === 1 && !e.target.closest('a, button, input, textarea, .hh-hero-preview-frame, .hh-hero-stat-card, .hh-3d-bg-dock')) {
         isDragging = true;
         prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }
@@ -557,8 +566,8 @@
       if (!isDragging || e.touches.length !== 1) return;
       const dx = e.touches[0].clientX - prevMouse.x;
       const dy = e.touches[0].clientY - prevMouse.y;
-      targetRotY += dx * 0.007;
-      targetRotX = Math.max(-0.25, Math.min(0.35, targetRotX + dy * 0.005));
+      targetRotY += dx * 0.006;
+      targetRotX = Math.max(-0.25, Math.min(0.35, targetRotX + dy * 0.004));
       prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     }, { passive: true });
 
@@ -575,18 +584,27 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // Resize Handler
+    // Resize Handler with Responsive Camera & Building Placement
     function onResize() {
-      width = (stage && stage.clientWidth > 0) ? stage.clientWidth : (canvas.clientWidth > 0 ? canvas.clientWidth : 520);
-      height = (stage && stage.clientHeight > 0) ? stage.clientHeight : (canvas.clientHeight > 0 ? canvas.clientHeight : 320);
+      width = (stage && stage.clientWidth > 0) ? stage.clientWidth : window.innerWidth;
+      height = (stage && stage.clientHeight > 0) ? stage.clientHeight : 850;
       camera.aspect = width / height;
 
       if (width < 768) {
         camera.fov = 42;
-        baseCamPos.set(9.2, 7.8, 12.0);
+        baseCamPos.set(9.6, 7.8, 12.5);
+        buildingGroup.position.set(0, -0.35, 0);
+        camera.lookAt(0, 0.4, 0);
+      } else if (width < 1200) {
+        camera.fov = 36;
+        baseCamPos.set(8.8, 6.6, 11.2);
+        buildingGroup.position.set(0.4, 0.05, 0);
+        camera.lookAt(0.4, 0.4, 0);
       } else {
-        camera.fov = 34;
-        baseCamPos.set(7.8, 6.4, 9.8);
+        camera.fov = 32;
+        baseCamPos.set(8.8, 6.2, 10.8);
+        buildingGroup.position.set(0.75, 0.1, 0);
+        camera.lookAt(0.6, 0.4, 0);
       }
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
@@ -626,16 +644,17 @@
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      // Inertial rotation damping
-      currentRotY += (targetRotY - currentRotY) * 0.07;
-      currentRotX += (targetRotX - currentRotX) * 0.07;
-      currentZoom += (targetZoom - currentZoom) * 0.07;
+      // Inertial rotation damping + mouse parallax
+      currentRotY += (targetRotY + mouseParallaxX - currentRotY) * 0.05;
+      currentRotX += (targetRotX + mouseParallaxY - currentRotX) * 0.05;
+      currentZoom += (targetZoom - currentZoom) * 0.06;
 
       buildingGroup.rotation.y = currentRotY;
       buildingGroup.rotation.x = currentRotX;
 
       // Gentle floating levitation
-      buildingGroup.position.y = Math.sin(timeSec * 1.3) * 0.05;
+      const baseYOffset = width < 768 ? -0.35 : (width < 1200 ? 0.05 : 0.1);
+      buildingGroup.position.y = baseYOffset + Math.sin(timeSec * 1.3) * 0.05;
 
       // Camera transitions on scroll: In hero it stays centered, on scroll it smoothly shifts
       let camZ = baseCamPos.z * currentZoom;
@@ -643,25 +662,24 @@
       let camX = baseCamPos.x;
 
       if (scrollProgress > 0.05 && scrollProgress < 0.45) {
-        // Zoom slightly into the building during AI Complaint demo
-        camZ = (baseCamPos.z - 1.8) * currentZoom;
-        camY = baseCamPos.y - 0.4;
+        // Zoom slightly into the building during scroll
+        camZ = (baseCamPos.z - 1.5) * currentZoom;
+        camY = baseCamPos.y - 0.3;
       }
 
       camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, 0.05);
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 0.05);
       camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, 0.05);
-      camera.lookAt(0, 0.6, 0);
+      camera.lookAt(width < 768 ? 0 : 0.6, 0.4, 0);
 
-      // Undulate Starry Particle Ground
+      // Undulate Starry Particle Ground (Oceanic wave movement)
       const posAttr = particleGeom.attributes.position;
       const posArr = posAttr.array;
       for (let i = 0; i < particleCount; i++) {
         const px = posArr[i * 3];
         const pz = posArr[i * 3 + 2];
         const base = particleBaseY[i];
-        // Dynamic water-like wave ripple
-        posArr[i * 3 + 1] = base + Math.sin(px * 0.35 + timeSec * 1.5) * Math.cos(pz * 0.35 + timeSec * 1.2) * 0.22;
+        posArr[i * 3 + 1] = base + Math.sin(px * 0.26 + timeSec * 1.4) * Math.cos(pz * 0.26 + timeSec * 1.1) * 0.26;
       }
       posAttr.needsUpdate = true;
 

@@ -165,9 +165,31 @@
     </div>
   </nav>
 
-  <!-- Hero Section -->
-  <section class="hh-hero-section">
-    <div class="container">
+  <!-- Hero Section with Ambient 3D Hostel Twin Background -->
+  <section class="hh-hero-section position-relative overflow-hidden" id="hhHeroSection">
+
+    <!-- 3D Isometric Collegiate Hostel Background Layer -->
+    <div class="hh-hostel-bg-3d-wrap" id="hhHostelBg3dWrap" aria-hidden="true">
+      <canvas id="hostel3dCanvas" class="hh-hostel-bg-canvas"></canvas>
+      <!-- 3D Room 302 Interactive Live Incident Tracker Callout -->
+      <div id="hhRoom302Callout" style="display: none; position: absolute; top: 0; left: 0; pointer-events: none; z-index: 4; transform: translate(-50%, -100%);">
+        <div class="badge bg-danger shadow-lg px-2 py-1 border border-light border-opacity-25 d-flex align-items-center gap-1" style="font-size: 0.72rem; border-radius: 6px; letter-spacing: 0.02em;">
+          <span class="hh-pulse-dot" style="background:#fff;"></span> Room 302: AC not cooling
+        </div>
+      </div>
+      <div class="hh-hostel-bg-gradient-fade"></div>
+    </div>
+
+    <!-- Floating 3D Background Hostel Cockpit Controls -->
+    <div class="hh-3d-bg-dock d-none d-md-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill position-absolute bottom-0 end-0 me-4 mb-3" style="z-index: 5;">
+      <span class="text-white-50 small"><i class="bi bi-buildings text-cyan me-1"></i> 3D Campus Twin</span>
+      <span class="text-white-50">|</span>
+      <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomIn) window.hhZoomIn()" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
+      <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomOut) window.hhZoomOut()" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
+      <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhResetView) window.hhResetView()" title="Reset View"><i class="bi bi-arrow-counterclockwise"></i></button>
+    </div>
+
+    <div class="container position-relative" style="z-index: 2;">
       <div class="row align-items-center g-5">
         <div class="col-lg-6">
           <div class="hh-hero-badge">
@@ -236,19 +258,12 @@
                   <i class="bi bi-lock-fill text-success"></i> https://hostelhive.edu/student/dashboard
                 </div>
               </div>
-
-              <!-- Interactive Tab Switcher: Live Dashboard vs 3D Campus Model -->
-              <div class="btn-group btn-group-sm hh-preview-tab-group" role="group">
-                <button type="button" class="btn btn-sm hh-tab-toggle active" id="hhTabDashboard" onclick="hhSwitchPreviewTab('dashboard')">
-                  <i class="bi bi-speedometer2 me-1"></i> Dashboard
-                </button>
-                <button type="button" class="btn btn-sm hh-tab-toggle" id="hhTab3D" onclick="hhSwitchPreviewTab('3d')">
-                  <i class="bi bi-buildings-fill me-1"></i> 3D Campus
-                </button>
-              </div>
+              <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-2 py-1" style="font-size: 0.7rem;">
+                <i class="bi bi-broadcast me-1"></i> Live Stream
+              </span>
             </div>
 
-            <!-- Tab 1: Live Dashboard Mockup (Matching user's image exactly!) -->
+            <!-- Live Dashboard Mockup (Matching user's reference image exactly!) -->
             <div class="hh-preview-screen" id="hhPreviewDashboardScreen">
               <!-- Simulated Student Live Banner -->
               <div class="hh-preview-status-banner">
@@ -296,25 +311,6 @@
                 <div class="small text-light" style="font-size: 0.85rem; line-height: 1.5;">
                   "Night gate curfew is 8:30 PM. Outings trigger automated real-time SMS notifications to your verified parent contact."
                 </div>
-              </div>
-            </div>
-
-            <!-- Tab 2: 3D Campus Model (Matching Reference 3D Animation!) -->
-            <div class="hh-preview-3d-screen" id="hhPreview3DScreen" style="display: none; height: 320px; position: relative;">
-              <canvas id="hostel3dCanvas" style="width: 100%; height: 100%; display: block; border-radius: 14px;"></canvas>
-              <!-- 3D Room 302 Interactive Live Incident Tracker Callout -->
-              <div id="hhRoom302Callout" style="display: none; position: absolute; top: 0; left: 0; pointer-events: none; z-index: 4; transform: translate(-50%, -100%);">
-                <div class="badge bg-danger shadow px-2 py-1 border border-light border-opacity-25 d-flex align-items-center gap-1" style="font-size: 0.72rem; border-radius: 6px; letter-spacing: 0.02em;">
-                  <span class="hh-pulse-dot" style="background:#fff;"></span> Room 302: AC not cooling
-                </div>
-              </div>
-              <!-- 3D Floating Cockpit Controls -->
-              <div class="hh-3d-floating-cockpit d-inline-flex align-items-center gap-2 p-1 px-3 rounded-pill position-absolute bottom-0 start-50 translate-middle-x mb-2" style="background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 5;">
-                <span class="text-white small"><i class="bi bi-arrows-move me-1"></i> Drag to rotate</span>
-                <span class="text-white-50">|</span>
-                <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomIn) window.hhZoomIn()" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
-                <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomOut) window.hhZoomOut()" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
-                <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhResetView) window.hhResetView()" title="Reset View"><i class="bi bi-arrow-counterclockwise"></i></button>
               </div>
             </div>
 
