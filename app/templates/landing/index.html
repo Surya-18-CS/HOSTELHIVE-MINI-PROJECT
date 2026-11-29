@@ -227,16 +227,29 @@
         <!-- Hero Console Interactive Mockup -->
         <div class="col-lg-6">
           <div class="hh-hero-preview-frame">
-            <div class="hh-preview-browser-bar">
-              <div class="hh-browser-dot hh-dot-red"></div>
-              <div class="hh-browser-dot hh-dot-yellow"></div>
-              <div class="hh-browser-dot hh-dot-green"></div>
-              <div class="hh-browser-url">
-                <i class="bi bi-lock-fill text-success"></i> https://hostelhive.edu/student/dashboard
+            <div class="hh-preview-browser-bar d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="hh-browser-dot hh-dot-red"></div>
+                <div class="hh-browser-dot hh-dot-yellow"></div>
+                <div class="hh-browser-dot hh-dot-green"></div>
+                <div class="hh-browser-url d-none d-sm-flex align-items-center gap-1">
+                  <i class="bi bi-lock-fill text-success"></i> https://hostelhive.edu/student/dashboard
+                </div>
+              </div>
+
+              <!-- Interactive Tab Switcher: Live Dashboard vs 3D Campus Model -->
+              <div class="btn-group btn-group-sm hh-preview-tab-group" role="group">
+                <button type="button" class="btn btn-sm hh-tab-toggle active" id="hhTabDashboard" onclick="hhSwitchPreviewTab('dashboard')">
+                  <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                </button>
+                <button type="button" class="btn btn-sm hh-tab-toggle" id="hhTab3D" onclick="hhSwitchPreviewTab('3d')">
+                  <i class="bi bi-buildings-fill me-1"></i> 3D Campus
+                </button>
               </div>
             </div>
 
-            <div class="hh-preview-screen">
+            <!-- Tab 1: Live Dashboard Mockup (Matching user's image exactly!) -->
+            <div class="hh-preview-screen" id="hhPreviewDashboardScreen">
               <!-- Simulated Student Live Banner -->
               <div class="hh-preview-status-banner">
                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -285,6 +298,20 @@
                 </div>
               </div>
             </div>
+
+            <!-- Tab 2: 3D Campus Model (Matching Reference 3D Animation!) -->
+            <div class="hh-preview-3d-screen" id="hhPreview3DScreen" style="display: none; height: 320px; position: relative;">
+              <canvas id="hostel3dCanvas" style="width: 100%; height: 100%; display: block; border-radius: 14px;"></canvas>
+              <!-- 3D Floating Cockpit Controls -->
+              <div class="hh-3d-floating-cockpit d-inline-flex align-items-center gap-2 p-1 px-3 rounded-pill position-absolute bottom-0 start-50 translate-middle-x mb-2" style="background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 5;">
+                <span class="text-white small"><i class="bi bi-arrows-move me-1"></i> Drag to rotate</span>
+                <span class="text-white-50">|</span>
+                <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomIn) window.hhZoomIn()" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomOut) window.hhZoomOut()" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhResetView) window.hhResetView()" title="Reset View"><i class="bi bi-arrow-counterclockwise"></i></button>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
@@ -511,10 +538,17 @@
         </div>
 
         <div class="col-md-6 col-lg-4">
-          <div class="hh-ai-bento-card">
-            <div class="hh-ai-icon-bubble hh-ai-bubble-purple"><i class="bi bi-robot"></i></div>
+          <div class="hh-ai-bento-card position-relative overflow-hidden">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="hh-ai-icon-bubble hh-ai-bubble-purple"><i class="bi bi-robot"></i></div>
+              <span class="badge bg-info bg-opacity-25 text-info" style="font-size: 0.7rem;">3D Companion</span>
+            </div>
             <h5 class="hh-ai-card-title">7. HiveMate AI Companion</h5>
-            <p class="hh-ai-card-desc">Database-grounded RAG assistant answering queries about today's mess dishes, complaints, outings, and hostel rules.</p>
+            <p class="hh-ai-card-desc mb-2">Database-grounded RAG assistant answering queries about today's mess dishes, complaints, outings, and hostel rules.</p>
+            <!-- 3D Cute AI Robot Mascot Canvas -->
+            <div class="hh-bento-robot-stage mt-2 position-relative" style="height: 120px;">
+              <canvas id="hivemate3dCanvas" style="width: 100%; height: 100%; display: block; border-radius: 8px;"></canvas>
+            </div>
           </div>
         </div>
 
@@ -573,4 +607,39 @@
   </footer>
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Three.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<!-- 3D Isometric Hostel Building & AI Mascot Engine -->
+<script src="{{ url_for('static', filename='js/hostel-3d.js') }}"></script>
+<!-- Interactive Demonstrations & AI Simulators -->
+<script src="{{ url_for('static', filename='js/landing-interactive.js') }}"></script>
+<script>
+  function hhSwitchPreviewTab(tab) {
+    const dashScreen = document.getElementById('hhPreviewDashboardScreen');
+    const d3Screen = document.getElementById('hhPreview3DScreen');
+    const btnDash = document.getElementById('hhTabDashboard');
+    const btn3D = document.getElementById('hhTab3D');
+
+    if (!dashScreen || !d3Screen) return;
+
+    if (tab === '3d') {
+      dashScreen.style.display = 'none';
+      d3Screen.style.display = 'block';
+      if (btnDash) btnDash.classList.remove('active');
+      if (btn3D) btn3D.classList.add('active');
+      setTimeout(function() {
+        window.dispatchEvent(new Event('resize'));
+      }, 60);
+    } else {
+      dashScreen.style.display = 'block';
+      d3Screen.style.display = 'none';
+      if (btnDash) btnDash.classList.add('active');
+      if (btn3D) btn3D.classList.remove('active');
+    }
+  }
+  window.hhSwitchPreviewTab = hhSwitchPreviewTab;
+</script>
 {% endblock %}

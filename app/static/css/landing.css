@@ -319,6 +319,57 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* Hero Preview Tab Switcher & 3D Screen */
+.hh-preview-tab-group {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 2px;
+}
+
+.hh-tab-toggle {
+  background: transparent;
+  border: none;
+  color: #94A3B8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+}
+
+.hh-tab-toggle:hover {
+  color: #FFFFFF;
+}
+
+.hh-tab-toggle.active {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.45);
+}
+
+.hh-preview-3d-screen {
+  background: #080F1E;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.hh-3d-floating-cockpit {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.hh-bento-robot-stage {
+  border-radius: 12px;
+  background: rgba(8, 15, 30, 0.6);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  overflow: hidden;
+}
+
 .hh-browser-dot {
   width: 10px;
   height: 10px;
