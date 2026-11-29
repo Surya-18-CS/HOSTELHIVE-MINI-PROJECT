@@ -838,11 +838,13 @@
       tempVec.y += 0.35;
       tempVec.project(camera);
 
-      if (tempVec.z < 1) {
+      if (tempVec.z < 1 && scrollProgress < 0.65) {
         const x = (tempVec.x * 0.5 + 0.5) * width;
         const y = (-(tempVec.y * 0.5) + 0.5) * height;
         room302Callout.style.transform = `translate(${x}px, ${y}px)`;
         room302Callout.style.display = 'block';
+        const opacityVal = scrollProgress > 0.3 ? Math.max(0, 1 - (scrollProgress - 0.3) * 3.0) : 1;
+        room302Callout.style.opacity = String(opacityVal);
       } else {
         room302Callout.style.display = 'none';
       }
@@ -863,36 +865,85 @@
       currentRotX += (targetRotX + mouseParallaxY - currentRotX) * 0.05;
       currentZoom += (targetZoom - currentZoom) * 0.06;
 
-      buildingGroup.rotation.y = currentRotY;
-      buildingGroup.rotation.x = currentRotX;
+      // =======================================================================
+      // Continuous Multi-Stage Scroll Choreography across all page sections
+      // =======================================================================
+      let targetCamX = baseCamPos.x;
+      let targetCamY = baseCamPos.y;
+      let targetCamZ = baseCamPos.z;
+      let targetLookX = (width < 768 ? 0.0 : 0.6);
+      let targetLookY = 0.6;
+      let targetBuildingX = (width < 768 ? 0.0 : 0.85);
+      let targetBuildingY = (width < 768 ? -0.3 : 0.15);
+      let scrollRotY = 0.0;
 
-      // Subtle floating levitation
-      const baseYOffset = width < 768 ? -0.3 : (width < 1200 ? 0.1 : 0.15);
-      buildingGroup.position.y = baseYOffset + Math.sin(timeSec * 1.3) * 0.05;
-
-      // Camera scroll interpolation
-      let camZ = baseCamPos.z * currentZoom;
-      let camY = baseCamPos.y;
-      let camX = baseCamPos.x;
-
-      if (scrollProgress > 0.05 && scrollProgress < 0.45) {
-        camZ = (baseCamPos.z - 2.0) * currentZoom;
-        camY = baseCamPos.y - 0.4;
+      if (scrollProgress <= 0.22) {
+        // --- Stage 1: Hero Section (0.0 to 0.22) ---
+        // Balanced 3/4 view framed behind the student preview frame
+        const p = scrollProgress / 0.22;
+        targetCamX = THREE.MathUtils.lerp(baseCamPos.x, baseCamPos.x * 0.92, p);
+        targetCamY = THREE.MathUtils.lerp(baseCamPos.y, baseCamPos.y + 0.4, p);
+        targetCamZ = THREE.MathUtils.lerp(baseCamPos.z, baseCamPos.z + 0.8, p);
+      } else if (scrollProgress <= 0.52) {
+        // --- Stage 2: Four Independent Portals (0.22 to 0.52) ---
+        // Camera broadens & centers, revealing the grand arched colonnade between the 4 portal cards
+        const p = (scrollProgress - 0.22) / 0.30;
+        targetCamX = THREE.MathUtils.lerp(baseCamPos.x * 0.92, 5.0, p);
+        targetCamY = THREE.MathUtils.lerp(baseCamPos.y + 0.4, 9.2, p);
+        targetCamZ = THREE.MathUtils.lerp(baseCamPos.z + 0.8, 17.5, p);
+        targetBuildingX = THREE.MathUtils.lerp(0.85, 0.0, p);
+        targetBuildingY = THREE.MathUtils.lerp(0.15, -0.2, p);
+        targetLookX = THREE.MathUtils.lerp(0.6, 0.0, p);
+        scrollRotY = p * 0.28;
+      } else if (scrollProgress <= 0.78) {
+        // --- Stage 3: The Four Hostel Houses (0.52 to 0.78) ---
+        // Orbits across residential wings (Krishna, Tunga, Bhadra, Sharavathi) & balconies
+        const p = (scrollProgress - 0.52) / 0.26;
+        targetCamX = THREE.MathUtils.lerp(5.0, 13.5, p);
+        targetCamY = THREE.MathUtils.lerp(9.2, 7.8, p);
+        targetCamZ = THREE.MathUtils.lerp(17.5, 14.5, p);
+        targetBuildingX = THREE.MathUtils.lerp(0.0, -0.5, p);
+        targetBuildingY = THREE.MathUtils.lerp(-0.2, 0.05, p);
+        targetLookX = THREE.MathUtils.lerp(0.0, -0.4, p);
+        scrollRotY = 0.28 + p * 0.42;
+      } else {
+        // --- Stage 4: Nine Deep AI Capabilities & Footer (0.78 to 1.0) ---
+        // Aerial collegiate overview looking down upon the campus quad & glowing beacon
+        const p = (scrollProgress - 0.78) / 0.22;
+        targetCamX = THREE.MathUtils.lerp(13.5, 4.0, p);
+        targetCamY = THREE.MathUtils.lerp(7.8, 13.5, p);
+        targetCamZ = THREE.MathUtils.lerp(14.5, 17.0, p);
+        targetBuildingX = THREE.MathUtils.lerp(-0.5, 0.0, p);
+        targetBuildingY = THREE.MathUtils.lerp(0.05, -0.4, p);
+        targetLookX = THREE.MathUtils.lerp(-0.4, 0.0, p);
+        targetLookY = THREE.MathUtils.lerp(0.6, 0.25, p);
+        scrollRotY = 0.70 + p * 0.22;
       }
 
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, 0.05);
-      camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 0.05);
-      camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, 0.05);
-      camera.lookAt(width < 768 ? 0 : 0.6, 0.6, 0);
+      // Smooth camera position interpolation
+      const finalCamZ = targetCamZ * currentZoom;
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, 0.05);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, 0.05);
+      camera.position.z = THREE.MathUtils.lerp(camera.position.z, finalCamZ, 0.05);
+      camera.lookAt(targetLookX, targetLookY, 0);
+
+      // Smooth building placement & rotation
+      buildingGroup.position.x = THREE.MathUtils.lerp(buildingGroup.position.x, targetBuildingX, 0.05);
+      buildingGroup.position.y = THREE.MathUtils.lerp(buildingGroup.position.y, targetBuildingY + Math.sin(timeSec * 1.3) * 0.05, 0.05);
+
+      buildingGroup.rotation.y = currentRotY + scrollRotY;
+      buildingGroup.rotation.x = currentRotX;
 
       // Undulate Starry Particle Ground (Oceanic wave movement)
       const posAttr = particleGeom.attributes.position;
       const posArr = posAttr.array;
+      // Pulse speed accelerates dynamically with AI intelligence layer
+      const waveSpeed = 1.4 + scrollProgress * 0.6;
       for (let i = 0; i < particleCount; i++) {
         const px = posArr[i * 3];
         const pz = posArr[i * 3 + 2];
         const base = particleBaseY[i];
-        posArr[i * 3 + 1] = base + Math.sin(px * 0.22 + timeSec * 1.4) * Math.cos(pz * 0.22 + timeSec * 1.1) * 0.28;
+        posArr[i * 3 + 1] = base + Math.sin(px * 0.22 + timeSec * waveSpeed) * Math.cos(pz * 0.22 + timeSec * (waveSpeed * 0.8)) * 0.28;
       }
       posAttr.needsUpdate = true;
 

@@ -9,6 +9,17 @@
 {% block content %}
 <div class="hh-landing-page">
 
+  <!-- Persistent 3D WebGL Campus Twin Canvas (Fixed Behind Full Page while Scrolling) -->
+  <div class="hh-stage-fixed" id="hhStageFixed" aria-hidden="true">
+    <canvas id="hostel3dCanvas" class="hh-stage-canvas"></canvas>
+    <!-- 3D Room 302 Interactive Live Incident Tracker Callout -->
+    <div id="hhRoom302Callout" style="display: none; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 4; transform: translate(-50%, -100%); transition: opacity 0.3s ease;">
+      <div class="badge bg-danger shadow-lg px-2 py-1 border border-light border-opacity-25 d-flex align-items-center gap-1" style="font-size: 0.72rem; border-radius: 6px; letter-spacing: 0.02em;">
+        <span class="hh-pulse-dot" style="background:#fff;"></span> Room 302: AC not cooling
+      </div>
+    </div>
+  </div>
+
   <!-- Background Animated Gradient Liquid Mesh -->
   <div class="hh-landing-mesh" aria-hidden="true">
     <div class="hh-landing-grid"></div>
@@ -165,20 +176,8 @@
     </div>
   </nav>
 
-  <!-- Hero Section with Ambient 3D Hostel Twin Background -->
-  <section class="hh-hero-section position-relative overflow-hidden" id="hhHeroSection">
-
-    <!-- 3D Isometric Collegiate Hostel Background Layer -->
-    <div class="hh-hostel-bg-3d-wrap" id="hhHostelBg3dWrap" aria-hidden="true">
-      <canvas id="hostel3dCanvas" class="hh-hostel-bg-canvas"></canvas>
-      <!-- 3D Room 302 Interactive Live Incident Tracker Callout -->
-      <div id="hhRoom302Callout" style="display: none; position: absolute; top: 0; left: 0; pointer-events: none; z-index: 4; transform: translate(-50%, -100%);">
-        <div class="badge bg-danger shadow-lg px-2 py-1 border border-light border-opacity-25 d-flex align-items-center gap-1" style="font-size: 0.72rem; border-radius: 6px; letter-spacing: 0.02em;">
-          <span class="hh-pulse-dot" style="background:#fff;"></span> Room 302: AC not cooling
-        </div>
-      </div>
-      <div class="hh-hostel-bg-gradient-fade"></div>
-    </div>
+  <!-- Hero Section -->
+  <section class="hh-hero-section position-relative" id="hhHeroSection">
 
     <!-- Floating 3D Background Hostel Cockpit Controls -->
     <div class="hh-3d-bg-dock d-none d-md-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill position-absolute bottom-0 end-0 me-4 mb-3" style="z-index: 5;">

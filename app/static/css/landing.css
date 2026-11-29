@@ -319,35 +319,25 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* 3D Isometric Hostel Background Layer */
-.hh-hostel-bg-3d-wrap {
-  position: absolute;
+/* Persistent 3D WebGL Campus Twin Canvas (Fixed Behind Full Page while Scrolling) */
+.hh-stage-fixed {
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
 }
 
-.hh-hostel-bg-canvas {
+.hh-stage-canvas {
   width: 100% !important;
   height: 100% !important;
   display: block;
-}
-
-.hh-hostel-bg-gradient-fade {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 240px;
-  background: linear-gradient(to bottom, rgba(7, 13, 30, 0) 0%, rgba(7, 13, 30, 0.7) 60%, #070D1E 100%);
   pointer-events: none;
-  z-index: 1;
 }
 
 .hh-3d-bg-dock {
