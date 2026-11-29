@@ -1,0 +1,97 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}Lost & Found Hub — HOSTELHIVE FOUNDER{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white"><i class="bi bi-search text-info me-2"></i>Lost & Found Intelligence Hub</h2>
+    <p class="text-muted small mb-0 font-mono">CAMPUS PROPERTY RECOVERY // SEMANTIC & VISION MATCHING TELEMETRY</p>
+  </div>
+  <div class="mt-3 mt-md-0">
+    <a href="{{ url_for('lost_found.index') }}" class="btn btn-sm btn-outline-info">
+      <i class="bi bi-arrow-up-right me-1"></i>Open Public Hub
+    </a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-7">
+    <div class="fc-card h-100">
+      <div class="fc-card-header">
+        <div class="fw-bold text-white small text-uppercase font-mono">
+          <i class="bi bi-card-list text-info me-1"></i>Reported Articles Across Hostels
+        </div>
+      </div>
+      <div class="fc-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark-custom align-middle mb-0 font-mono small">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Location / Date</th>
+                <th>Reported By</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for itm in items %}
+              <tr>
+                <td>
+                  {% if itm.report_type == 'lost' %}
+                  <span class="badge badge-rose">LOST</span>
+                  {% else %}
+                  <span class="badge badge-emerald">FOUND</span>
+                  {% endif %}
+                </td>
+                <td class="text-white fw-semibold">{{ itm.item_name }}</td>
+                <td><span class="badge bg-secondary">{{ itm.category }}</span></td>
+                <td>{{ itm.location }} <small class="text-muted d-block">{{ itm.event_date }}</small></td>
+                <td>{{ itm.student.full_name }}</td>
+                <td>
+                  <span class="badge bg-dark border">{{ itm.status }}</span>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">No items reported.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="fc-card h-100">
+      <div class="fc-card-header">
+        <div class="fw-bold text-white small text-uppercase font-mono">
+          <i class="bi bi-intersect text-warning me-1"></i>AI Suggested Cross-Matches
+        </div>
+      </div>
+      <div class="fc-card-body p-0">
+        <div class="list-group list-group-flush bg-transparent font-mono small">
+          {% for m in matches %}
+          <div class="list-group-item bg-transparent border-secondary border-opacity-25 p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="text-info fw-bold">Match Score: {{ m.match_score }}%</span>
+              <span class="badge badge-cyan">{{ m.match_confidence }}</span>
+            </div>
+            <div class="text-white small fw-semibold mb-1">
+              {{ m.lost_item.item_name }} <i class="bi bi-arrow-left-right text-muted mx-1"></i> {{ m.found_item.item_name }}
+            </div>
+            <p class="small text-muted mb-0">{{ m.matching_reasons }}</p>
+          </div>
+          {% else %}
+          <div class="p-4 text-center text-muted">No active AI matches found.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

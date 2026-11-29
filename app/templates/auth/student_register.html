@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}Resident Registration — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-liquid-wrapper hh-theme-student py-4 py-md-5">
+  <!-- Dynamic Floating Liquid Mesh Background -->
+  <div class="hh-liquid-mesh">
+    <div class="hh-liquid-grid"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-1"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-2"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-3"></div>
+  </div>
+
+  <div class="container position-relative" style="z-index: 2; max-width: 920px;">
+    
+    <!-- Top Navigation Bar (Back, Home, Sign In) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" onclick="hhGoBack()" class="btn-liquid-pill" title="Go Back">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <a href="{{ url_for('landing.index') }}" class="btn-liquid-pill" title="Return to Main Home">
+          <i class="bi bi-house-door-fill text-primary"></i> Home
+        </a>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <a href="{{ url_for('auth.student_login') }}" class="btn-liquid-pill">
+          <i class="bi bi-box-arrow-in-right text-info me-1"></i> Already Registered? Sign In
+        </a>
+      </div>
+    </div>
+
+    <!-- Active Session Banner -->
+    {% if current_user.is_authenticated %}
+    <div class="hh-liquid-session-banner mb-4">
+      <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-person-check-fill text-info fs-5"></i>
+          <div class="small text-white">
+            <span>Currently logged in as: <strong>{{ current_user.email }}</strong></span>
+            <span class="badge bg-primary text-uppercase ms-2" style="font-size: 0.65rem;">{{ current_user.role }}</span>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <a href="{{ url_for('auth.student_register', switch=1) }}" class="btn-liquid-pill text-warning" style="font-size: 0.8rem;">
+            <i class="bi bi-arrow-repeat text-warning me-1"></i> Switch / Fresh Session
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Liquid Glass Card Container -->
+    <div class="hh-liquid-card p-4 p-md-5">
+
+      <!-- Header Section -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-4 mb-4 border-bottom border-white border-opacity-10">
+        <div class="d-flex align-items-center gap-3">
+          <div class="hh-logo-icon shadow" style="width: 44px; height: 44px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);">
+            <i class="bi bi-hexagon-fill fs-5 text-white"></i>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h3 class="fw-bold text-white mb-0" style="letter-spacing: -0.02em;">Hostel Resident Registration</h3>
+              <span class="hh-liquid-badge hh-liquid-badge-student d-none d-sm-inline-flex">Digital Onboarding</span>
+            </div>
+            <p class="text-light opacity-75 small mb-0 mt-1">
+              Apply for campus hostel accommodation across Krishna, Tunga, Bhadra, and Sharavathi hostels.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick 1-Click Demo Evaluation Autofill Box -->
+      <div class="hh-liquid-demo-box mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2 text-white small fw-bold">
+            <i class="bi bi-lightning-charge-fill text-warning"></i> Evaluation Shortcut: 1-Click Demo Applicant Fill
+          </div>
+          <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25" style="font-size: 0.7rem;">Quick Fill</span>
+        </div>
+        <div class="text-white-50 small mb-3">
+          Instantly fills valid student and mandatory parent safety contact fields for testing. (USN left blank to show optional USN support & automatic ID code assignment):
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn-liquid-pill" onclick="fillDemoApplicant('Kiran Kumar', '9845077123', 'kiran.kumar@student.hostelhive.edu', 'C-104', '1', '1', 'Anand Kumar', '9845088234')">
+            <i class="bi bi-person-fill text-primary"></i> Fill Demo: Kiran Kumar (Krishna • CSE)
+          </button>
+          <button type="button" class="btn-liquid-pill" onclick="fillDemoApplicant('Karthik Hegde', '9845066345', 'karthik.hegde@student.hostelhive.edu', 'G-210', '4', '2', 'Ramesh Hegde', '9845099112')">
+            <i class="bi bi-person-fill text-info"></i> Fill Demo: Karthik Hegde (Sharavathi Boys • ISE)
+          </button>
+        </div>
+      </div>
+
+      <!-- Policy Info Notice -->
+      <div class="p-3 rounded-3 mb-4 d-flex align-items-start gap-3" style="background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(56, 189, 248, 0.25);">
+        <i class="bi bi-info-circle-fill text-info fs-5 mt-1 flex-shrink-0"></i>
+        <div class="small text-light opacity-90">
+          <strong class="text-white">Onboarding Workflow:</strong>
+          Your unique institutional <strong>Student ID (e.g. STU-2026-XXXX)</strong> is generated automatically on submission.
+          <strong>University Seat Number (USN) is optional</strong> for newly admitted residents.
+          Upon submission, your application will appear in the Warden Approval Queue for room confirmation.
+        </div>
+      </div>
+
+      <!-- Registration Form -->
+      <form method="POST" action="{{ url_for('auth.student_register') }}" class="row g-3" id="studentRegisterForm">
+        
+        <!-- Full Legal Name -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="full_name">
+            Full Legal Name <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-person"></i></span>
+            <input type="text" class="form-control hh-liquid-input" id="full_name" name="full_name" 
+                   value="{{ form_data.get('full_name') if form_data else '' }}" 
+                   placeholder="e.g. Kiran Kumar" required>
+          </div>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="phone_number">
+            Mobile Phone Number <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-telephone"></i></span>
+            <input type="tel" class="form-control hh-liquid-input" id="phone_number" name="phone_number" 
+                   value="{{ form_data.get('phone_number') if form_data else '' }}" 
+                   placeholder="10-digit mobile number" required>
+          </div>
+        </div>
+
+        <!-- Email Address -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="email">
+            Student Email Address <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-envelope"></i></span>
+            <input type="email" class="form-control hh-liquid-input" id="email" name="email" 
+                   value="{{ form_data.get('email') if form_data else '' }}" 
+                   placeholder="student@hostelhive.edu" required>
+          </div>
+        </div>
+
+        <!-- USN (Optional) -->
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between align-items-center">
+            <label class="form-label text-light fw-medium small mb-1" for="usn">USN / University Seat Number</label>
+            <span class="badge bg-secondary bg-opacity-25 text-light border border-white border-opacity-10 small" style="font-size: 0.68rem;">Optional</span>
+          </div>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-card-text"></i></span>
+            <input type="text" class="form-control hh-liquid-input" id="usn" name="usn" 
+                   value="{{ form_data.get('usn') if form_data else '' }}" 
+                   placeholder="e.g. 1CR22CS120 (Leave blank if pending)">
+          </div>
+        </div>
+
+        <!-- Hostel Selection (Krishna, Tunga, Bhadra, Sharavathi) -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="hostel_id">
+            Assigned Hostel <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-building"></i></span>
+            <select class="form-select hh-liquid-input" id="hostel_id" name="hostel_id" required>
+              <option value="" disabled {% if not form_data or not form_data.get('hostel_id') %}selected{% endif %}>-- Select Hostel --</option>
+              {% for h in hostels %}
+                <option value="{{ h.id }}" {% if form_data and form_data.get('hostel_id') == h.id|string %}selected{% endif %}>
+                  {{ h.name }} Hostel ({{ h.description }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="text-white-50 small mt-1" style="font-size: 0.75rem;">Krishna, Tunga, Bhadra, or Sharavathi.</div>
+        </div>
+
+        <!-- Room Number -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="room_number">
+            Allocated Room Number <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-door-open"></i></span>
+            <input type="text" class="form-control hh-liquid-input" id="room_number" name="room_number" 
+                   value="{{ form_data.get('room_number') if form_data else '' }}" 
+                   placeholder="e.g. C-104 or A-201" required>
+          </div>
+        </div>
+
+        <!-- Academic Branch -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="branch_id">
+            Academic Department / Branch <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-book"></i></span>
+            <select class="form-select hh-liquid-input" id="branch_id" name="branch_id" required>
+              <option value="" disabled {% if not form_data or not form_data.get('branch_id') %}selected{% endif %}>-- Select Department --</option>
+              {% for b in branches %}
+                <option value="{{ b.id }}" {% if form_data and form_data.get('branch_id') == b.id|string %}selected{% endif %}>
+                  {{ b.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Year of Study -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="year_of_study">
+            Academic Year of Study <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-calendar-event"></i></span>
+            <select class="form-select hh-liquid-input" id="year_of_study" name="year_of_study" required>
+              <option value="1" {% if form_data and form_data.get('year_of_study') == '1' %}selected{% endif %}>1st Year (Freshman)</option>
+              <option value="2" {% if form_data and form_data.get('year_of_study') == '2' %}selected{% endif %}>2nd Year (Sophomore)</option>
+              <option value="3" {% if form_data and form_data.get('year_of_study') == '3' %}selected{% endif %}>3rd Year (Junior)</option>
+              <option value="4" {% if form_data and form_data.get('year_of_study') == '4' %}selected{% endif %}>4th Year (Senior)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mandatory Parent / Guardian Contact Section -->
+        <div class="col-12 mt-4 pt-3 border-top border-white border-opacity-10">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-shield-check text-primary fs-5"></i>
+            <h6 class="fw-bold text-white mb-0">Mandatory Parent / Guardian Safety Information</h6>
+          </div>
+          <p class="text-light opacity-75 small mb-3">
+            Parent phone number is mandatory for campus movement safety. Real-time SMS departure and return alerts are automatically sent to this number.
+          </p>
+        </div>
+
+        <!-- Parent Name -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="parent_name">
+            Parent / Guardian Name <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-person-heart"></i></span>
+            <input type="text" class="form-control hh-liquid-input" id="parent_name" name="parent_name" 
+                   value="{{ form_data.get('parent_name') if form_data else '' }}" 
+                   placeholder="e.g. Anand Kumar" required>
+          </div>
+        </div>
+
+        <!-- Parent Phone -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="parent_phone">
+            Parent Mobile Phone <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-phone"></i></span>
+            <input type="tel" class="form-control hh-liquid-input" id="parent_phone" name="parent_phone" 
+                   value="{{ form_data.get('parent_phone') if form_data else '' }}" 
+                   placeholder="10-digit parent mobile" required>
+          </div>
+        </div>
+
+        <!-- Security / Password Credentials -->
+        <div class="col-12 mt-4 pt-3 border-top border-white border-opacity-10">
+          <h6 class="fw-bold text-white mb-1"><i class="bi bi-key-fill text-warning me-1"></i> Account Security Credentials</h6>
+          <p class="text-light opacity-75 small mb-3">Set your password to log in to the student resident portal.</p>
+        </div>
+
+        <!-- Password -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="password">
+            Choose Password <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control hh-liquid-input" id="password" name="password" 
+                   minlength="6" placeholder="Min. 6 characters" required>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="col-md-6">
+          <label class="form-label text-light fw-medium small" for="confirm_password">
+            Confirm Password <span class="text-danger">*</span>
+          </label>
+          <div class="input-group hh-liquid-input-group">
+            <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" class="form-control hh-liquid-input" id="confirm_password" name="confirm_password" 
+                   minlength="6" placeholder="Re-enter password" required>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="col-12 mt-4 pt-3 border-top border-white border-opacity-10">
+          <button type="submit" class="btn-liquid-primary w-100 fs-6 py-3 shadow-lg">
+            <i class="bi bi-person-check-fill me-2"></i> Submit Registration for Warden Approval
+          </button>
+        </div>
+
+        <div class="col-12 text-center mt-3">
+          <p class="text-light opacity-60 small mb-0">
+            By submitting, your application will be routed to the Chief Warden for physical room verification and onboarding approval.
+          </p>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function fillDemoApplicant(name, phone, email, room, hostelId, branchId, parentName, parentPhone) {
+  // Generate random email suffix if needed to prevent duplicate submission test collision
+  const randomSuffix = Math.floor(100 + Math.random() * 900);
+  const uniqueEmail = email.replace('@', `${randomSuffix}@`);
+
+  document.getElementById('full_name').value = name;
+  document.getElementById('phone_number').value = phone;
+  document.getElementById('email').value = uniqueEmail;
+  document.getElementById('room_number').value = room;
+  document.getElementById('hostel_id').value = hostelId;
+  document.getElementById('branch_id').value = branchId;
+  document.getElementById('year_of_study').value = '1';
+  document.getElementById('usn').value = ''; // Intentional: demonstrating optional USN
+  document.getElementById('parent_name').value = parentName;
+  document.getElementById('parent_phone').value = parentPhone;
+  document.getElementById('password').value = 'Student@123';
+  document.getElementById('confirm_password').value = 'Student@123';
+
+  // Visual feedback
+  const card = document.querySelector('.hh-liquid-card');
+  if (card) {
+    card.style.boxShadow = '0 0 35px rgba(56, 189, 248, 0.45)';
+    setTimeout(() => {
+      card.style.boxShadow = '';
+    }, 1200);
+  }
+}
+</script>
+{% endblock %}

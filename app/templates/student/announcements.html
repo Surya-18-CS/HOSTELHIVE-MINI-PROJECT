@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Student Resident</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
+      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
+      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
+      <a href="{{ url_for('student.announcements') }}" class="hh-nav-link active"><i class="bi bi-megaphone"></i> Announcements</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+            <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Hostel Circulars & Notices</span>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Campus & Hostel Announcements</h2>
+          <p class="hh-page-subtitle">Official notifications published by the Chief Warden office for {{ student.hostel.name }} Hostel.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for ann in announcements %}
+          <div class="col-md-6">
+            <div class="hh-card h-100">
+              <div class="hh-card-body d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold">
+                      {{ ann.category }}
+                    </span>
+                    <span class="small text-muted">
+                      <i class="bi bi-calendar-check me-1"></i> {{ ann.publication_date.strftime('%d %B %Y') }}
+                    </span>
+                  </div>
+                  <h5 class="fw-bold text-dark mb-2">{{ ann.title }}</h5>
+                  <p class="text-muted small mb-0 lh-base">{{ ann.description }}</p>
+                </div>
+                <div class="pt-3 border-top mt-3 small text-muted d-flex justify-content-between">
+                  <span>Audience: {% if ann.hostel_id %}{{ student.hostel.name }} Hostel{% else %}All Hostels{% endif %}</span>
+                  <span class="text-success"><i class="bi bi-check-circle me-1"></i>Active Notice</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <div class="hh-card p-5 text-center text-muted">
+              <i class="bi bi-bell-slash fs-2 text-secondary d-block mb-2"></i>
+              No active announcements published at this time.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="hh-card p-5">
+        <div class="hh-stat-icon-wrapper hh-stat-icon-rose mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+          <i class="bi bi-shield-slash"></i>
+        </div>
+        <h2 class="fw-bold text-dark mb-2">403 — Unauthorized Access</h2>
+        <p class="text-muted mb-4">You do not possess the required role permissions to view this resource.</p>
+        <a href="{{ url_for('landing.index') }}" class="btn btn-hh-primary">Return to Homepage</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

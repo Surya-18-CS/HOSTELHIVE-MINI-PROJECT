@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Founder Command Center — HOSTELHIVE{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/liquid-glass.css') }}">
+  <style>
+    :root {
+      --fc-bg: #020617;
+      --fc-surface: #0b1120;
+      --fc-card: #0f172a;
+      --fc-card-hover: #131d35;
+      --fc-border: #1e293b;
+      --fc-border-light: #334155;
+      --fc-cyan: #06b6d4;
+      --fc-electric: #3b82f6;
+      --fc-emerald: #10b981;
+      --fc-amber: #f59e0b;
+      --fc-rose: #f43f5e;
+      --fc-text: #f8fafc;
+      --fc-text-muted: #94a3b8;
+    }
+
+    body {
+      background-color: var(--fc-bg);
+      color: var(--fc-text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Founder Layout Shell */
+    .fc-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .fc-sidebar {
+      width: 270px;
+      background-color: var(--fc-surface);
+      border-right: 1px solid var(--fc-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 1000;
+      transition: width 0.3s ease;
+    }
+
+    .fc-sidebar-brand {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--fc-border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .fc-brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.2rem;
+      box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+    }
+
+    .fc-sidebar-nav {
+      padding: 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex-grow: 1;
+    }
+
+    .fc-nav-header {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      padding: 0.75rem 0.75rem 0.35rem 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .fc-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      color: var(--fc-text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .fc-nav-link:hover {
+      background-color: var(--fc-card);
+      color: #fff;
+    }
+
+    .fc-nav-link.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.15) 0%, rgba(59, 130, 246, 0.1) 100%);
+      color: var(--fc-cyan);
+      border-left: 3px solid var(--fc-cyan);
+      font-weight: 600;
+    }
+
+    .fc-nav-link i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Main Content */
+    .fc-main {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-color: var(--fc-bg);
+    }
+
+    .fc-topbar {
+      height: 64px;
+      background-color: var(--fc-surface);
+      border-bottom: 1px solid var(--fc-border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    .fc-content {
+      padding: 2rem;
+      flex-grow: 1;
+    }
+
+    /* Cards */
+    .fc-card {
+      background-color: var(--fc-card);
+      border: 1px solid var(--fc-border);
+      border-radius: 12px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .fc-card:hover {
+      border-color: var(--fc-border-light);
+    }
+
+    .fc-card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--fc-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fc-card-body {
+      padding: 1.25rem;
+    }
+
+    /* Status Indicators */
+    .status-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--fc-emerald);
+      box-shadow: 0 0 8px var(--fc-emerald);
+      display: inline-block;
+      margin-right: 0.5rem;
+    }
+
+    /* Tables */
+    .table-dark-custom {
+      --bs-table-bg: transparent;
+      --bs-table-border-color: var(--fc-border);
+      color: var(--fc-text);
+      font-size: 0.875rem;
+    }
+
+    .table-dark-custom th {
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.725rem;
+      letter-spacing: 0.05em;
+      border-bottom-width: 1px;
+    }
+
+    /* Inputs */
+    .form-control-dark, .form-select-dark {
+      background-color: var(--fc-surface);
+      border: 1px solid var(--fc-border);
+      color: var(--fc-text);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.875rem;
+    }
+
+    .form-control-dark:focus, .form-select-dark:focus {
+      background-color: var(--fc-surface);
+      border-color: var(--fc-cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
+      color: #fff;
+    }
+
+    /* Badges */
+    .badge-cyan { background-color: rgba(6, 182, 212, 0.15); color: var(--fc-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-electric { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-emerald { background-color: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-amber { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-rose { background-color: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="fc-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="fc-sidebar">
+      <div class="fc-sidebar-brand">
+        <div class="fc-brand-icon">
+          <i class="bi bi-shield-shaded"></i>
+        </div>
+        <div>
+          <div class="fw-bold tracking-tight text-white fs-6">HOSTEL<span class="text-info">HIVE</span></div>
+          <div class="font-mono text-muted" style="font-size: 0.65rem;">FOUNDER // V2.0</div>
+        </div>
+      </div>
+
+      <nav class="fc-sidebar-nav">
+        <div class="fc-nav-header">Command & Ops</div>
+        <a href="{{ url_for('founder.dashboard') }}" class="fc-nav-link {% if request.endpoint == 'founder.dashboard' %}active{% endif %}">
+          <i class="bi bi-grid-1x2-fill"></i> Command Center
+        </a>
+        <a href="{{ url_for('founder.users') }}" class="fc-nav-link {% if request.endpoint == 'founder.users' %}active{% endif %}">
+          <i class="bi bi-people-fill"></i> User Control
+        </a>
+        <a href="{{ url_for('founder.hostels') }}" class="fc-nav-link {% if request.endpoint == 'founder.hostels' %}active{% endif %}">
+          <i class="bi bi-building"></i> Hostel Operations
+        </a>
+        <a href="{{ url_for('founder.complaints') }}" class="fc-nav-link {% if request.endpoint == 'founder.complaints' %}active{% endif %}">
+          <i class="bi bi-tools"></i> Complaint Overrides
+        </a>
+
+        <div class="fc-nav-header">AI & Automation</div>
+        <a href="{{ url_for('founder.ai_control') }}" class="fc-nav-link {% if request.endpoint == 'founder.ai_control' %}active{% endif %}">
+          <i class="bi bi-cpu-fill text-info"></i> AI Control Center
+        </a>
+        <a href="{{ url_for('founder.movements') }}" class="fc-nav-link {% if request.endpoint == 'founder.movements' %}active{% endif %}">
+          <i class="bi bi-broadcast-pin text-warning"></i> Movement & SMS
+        </a>
+        <a href="{{ url_for('founder.mess') }}" class="fc-nav-link {% if request.endpoint == 'founder.mess' %}active{% endif %}">
+          <i class="bi bi-cup-hot text-emerald"></i> Mess & Food AI
+        </a>
+        <a href="{{ url_for('founder.lost_found') }}" class="fc-nav-link {% if request.endpoint == 'founder.lost_found' %}active{% endif %}">
+          <i class="bi bi-search"></i> Lost & Found Hub
+        </a>
+
+        <div class="fc-nav-header">System Administration</div>
+        <a href="{{ url_for('founder.system_health') }}" class="fc-nav-link {% if request.endpoint == 'founder.system_health' %}active{% endif %}">
+          <i class="bi bi-activity text-success"></i> System Health
+        </a>
+        <a href="{{ url_for('founder.audit_logs') }}" class="fc-nav-link {% if request.endpoint == 'founder.audit_logs' %}active{% endif %}">
+          <i class="bi bi-shield-check text-cyan"></i> Audit Trail
+        </a>
+        <a href="{{ url_for('founder.settings') }}" class="fc-nav-link {% if request.endpoint == 'founder.settings' %}active{% endif %}">
+          <i class="bi bi-sliders"></i> Global Settings
+        </a>
+      </nav>
+
+      <div class="p-3 border-top border-secondary border-opacity-25 mt-auto">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <div class="avatar-sm bg-info bg-opacity-25 text-info rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <div style="line-height: 1.2;">
+              <div class="fw-semibold small text-white">{{ current_user.email.split('@')[0] }}</div>
+              <div class="font-mono text-muted" style="font-size: 0.65rem;">ROLE_FOUNDER</div>
+            </div>
+          </div>
+          <a href="{{ url_for('founder.logout') }}" class="btn btn-outline-danger btn-sm p-1 px-2" title="Terminate Session">
+            <i class="bi bi-box-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="fc-main">
+      <!-- Topbar -->
+      <header class="fc-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary text-white border-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-sm-inline">Back</span>
+          </button>
+          <a href="{{ url_for('founder.dashboard') }}" class="btn btn-sm btn-dark border border-secondary text-info d-inline-flex align-items-center gap-1" title="Command Center Home">
+            <i class="bi bi-house-door-fill"></i> <span class="d-none d-sm-inline">Home</span>
+          </a>
+          <span class="font-mono small text-muted ms-2 d-none d-md-inline">
+            <span class="status-pulse"></span>CLUSTER: <strong>KRISHNA • TUNGA • BHADRA • SHARAVATHI</strong>
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="font-mono small text-muted d-none d-md-block">
+            SECURITY PROTOCOL: <span class="badge badge-emerald">ACTIVE ENCRYPTED</span>
+          </div>
+          <a href="{{ url_for('landing.index') }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Public Site
+          </a>
+          <a href="{{ url_for('founder.logout') }}" class="btn btn-sm btn-outline-danger" title="Terminate Session">
+            <i class="bi bi-box-arrow-right me-1"></i> Log Out
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Flash Alerts -->
+      <div class="px-4 pt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show border-0 bg-opacity-25 mb-3" role="alert">
+                <i class="bi bi-info-circle me-1"></i> {{ message }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- Main Body Content -->
+      <div class="fc-content">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Universal Quick Navigation Dock (Back, Home, Top) -->
+  <div class="hh-floating-nav d-print-none" style="position: fixed; bottom: 24px; left: 24px; display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.18); padding: 6px 10px; border-radius: 9999px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); z-index: 1060;">
+    <button type="button" onclick="hhGoBack()" style="background: transparent; color: #F8FAFC; border: none; font-size: 0.8125rem; font-weight: 600; padding: 6px 12px; border-radius: 9999px; cursor: pointer;" title="Back to Previous Page (Alt + Left)">
+      <i class="bi bi-arrow-left me-1"></i> Back
+    </button>
+    <a href="{{ url_for('founder.dashboard') }}" style="background: transparent; color: #38BDF8; border: none; font-size: 0.8125rem; font-weight: 600; padding: 6px 12px; border-radius: 9999px; text-decoration: none;" title="Founder Command Center">
+      <i class="bi bi-house-door-fill me-1"></i> Home
+    </a>
+    <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" style="background: transparent; color: #94A3B8; border: none; font-size: 0.8125rem; font-weight: 600; padding: 6px 10px; border-radius: 9999px; cursor: pointer;" title="Scroll to Top">
+      <i class="bi bi-arrow-up"></i> Top
+    </button>
+    <a href="{{ url_for('founder.logout') }}" style="background: transparent; color: #F43F5E; border: none; font-size: 0.8125rem; font-weight: 600; padding: 6px 12px; border-radius: 9999px; text-decoration: none; border-left: 1px solid rgba(255,255,255,0.15);" title="Terminate Session">
+      <i class="bi bi-box-arrow-right me-1"></i> Logout
+    </a>
+  </div>
+
+  <script>
+    window.hhGoBack = function () {
+      if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+        window.history.back();
+      } else {
+        window.location.href = "{{ url_for('founder.dashboard') }}";
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

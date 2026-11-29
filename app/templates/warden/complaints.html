@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}Complaints & Triage — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link active"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('complaints.warden_verification_queue') }}" class="hh-nav-link"><i class="bi bi-shield-check"></i> Verification Queue</a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> Staff & Contractors</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Complaint Management & Task Triage</span>
+      </div>
+      <div class="hh-topbar-right d-flex gap-2">
+        <a href="{{ url_for('complaints.warden_work_done_queue') }}" class="btn btn-success btn-sm fw-semibold text-white">
+          <i class="bi bi-check2-circle me-1"></i> Work Done Queue
+        </a>
+        <a href="{{ url_for('complaints.warden_verification_queue') }}" class="btn btn-warning btn-sm fw-semibold text-dark">
+          <i class="bi bi-shield-exclamation me-1"></i> AI Verification Queue
+        </a>
+        <a href="{{ url_for('reports.export_csv', report_type='complaints') }}" class="btn btn-hh-secondary btn-sm">
+          <i class="bi bi-download me-1"></i> Export Complaints CSV
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header d-flex flex-wrap justify-content-between align-items-center">
+        <div>
+          <h2 class="hh-page-title">Maintenance Tickets Queue</h2>
+          <p class="hh-page-subtitle">AI-assisted complaint prioritization, fake detection, duplicate clustering, contractor assignment, and SLA tracking.</p>
+        </div>
+        <div class="mt-2 mt-md-0">
+          <a href="{{ url_for('complaints.warden_verification_queue') }}" class="btn btn-outline-warning btn-sm">
+            <i class="bi bi-shield-check me-1"></i>Open Verification Review Queue
+          </a>
+        </div>
+      </div>
+
+      <!-- Filters Form -->
+      <div class="hh-card p-3 mb-4 bg-white shadow-xs">
+        <form method="GET" action="{{ url_for('complaints.warden_complaints') }}" class="row g-2 align-items-center">
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" name="hostel">
+              <option value="">All Hostels</option>
+              {% for h in hostels %}
+                <option value="{{ h.id }}" {% if selected_hostel|int == h.id %}selected{% endif %}>{{ h.name }} Hostel</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" name="priority">
+              <option value="">All Priorities</option>
+              <option value="Highest Priority" {% if selected_priority == 'Highest Priority' %}selected{% endif %}>Highest Priority (Urgent)</option>
+              <option value="Medium Priority" {% if selected_priority == 'Medium Priority' %}selected{% endif %}>Medium Priority</option>
+              <option value="Low Priority" {% if selected_priority == 'Low Priority' %}selected{% endif %}>Low Priority</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" name="status">
+              <option value="">All Statuses</option>
+              <option value="Submitted" {% if selected_status == 'Submitted' %}selected{% endif %}>Submitted (Unassigned)</option>
+              <option value="Pending Warden Verification" {% if selected_status == 'Pending Warden Verification' %}selected{% endif %}>Pending Verification</option>
+              <option value="Assigned" {% if selected_status == 'Assigned' %}selected{% endif %}>Assigned</option>
+              <option value="In Progress" {% if selected_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+              <option value="Work Completed" {% if selected_status == 'Work Completed' %}selected{% endif %}>Work Completed (Worker Done)</option>
+              <option value="Resolved" {% if selected_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+              <option value="Declined" {% if selected_status == 'Declined' %}selected{% endif %}>Declined</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-hh-primary btn-sm flex-grow-1"><i class="bi bi-filter me-1"></i> Filter</button>
+            <a href="{{ url_for('complaints.warden_complaints') }}" class="btn btn-hh-secondary btn-sm">Reset</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Complaints Table with All Required Columns -->
+      <div class="hh-card shadow-sm">
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Complaint ID</th>
+                  <th>Student Name</th>
+                  <th>Hostel / Room</th>
+                  <th>Category</th>
+                  <th style="min-width: 220px;">Description</th>
+                  <th>AI Priority</th>
+                  <th>AI Authenticity</th>
+                  <th>Assigned Staff</th>
+                  <th>Status</th>
+                  <th>Submitted Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in complaints %}
+                  <tr>
+                    <td class="fw-bold text-primary font-monospace">{{ c.complaint_code }}</td>
+                    <td>
+                      <div class="fw-semibold text-dark">{{ c.student.full_name }}</div>
+                      <small class="text-muted">{{ c.student.student_id }}</small>
+                    </td>
+                    <td>
+                      <span class="hh-badge hh-badge-hostel-{{ c.hostel.name|lower }}">
+                        {{ c.hostel.name }}
+                      </span>
+                      <strong class="ms-1">{{ c.room_number }}</strong>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">{{ c.category }}</span>
+                    </td>
+                    <td>
+                      <div class="fw-bold text-dark text-truncate" style="max-width: 260px;">{{ c.title }}</div>
+                      <div class="text-muted small text-truncate" style="max-width: 260px;" title="{{ c.description }}">{{ c.description }}</div>
+                    </td>
+                    <td>
+                      {% if c.final_priority == 'Highest Priority' or c.final_priority == 'High Priority' %}
+                        <span class="hh-badge hh-badge-highest" title="{{ c.ai_priority_reason }}">
+                          <span class="hh-badge-dot"></span> High
+                        </span>
+                      {% elif c.final_priority == 'Medium Priority' %}
+                        <span class="hh-badge hh-badge-medium" title="{{ c.ai_priority_reason }}">
+                          <span class="hh-badge-dot"></span> Medium
+                        </span>
+                      {% else %}
+                        <span class="hh-badge hh-badge-low" title="{{ c.ai_priority_reason }}">
+                          <span class="hh-badge-dot"></span> Low
+                        </span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if c.ai_authenticity == 'Potentially Suspicious' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle" title="{{ c.ai_authenticity_reason }}">
+                          <i class="bi bi-shield-slash me-1"></i>Suspicious
+                        </span>
+                      {% elif c.ai_authenticity == 'Needs Verification' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" title="{{ c.ai_authenticity_reason }}">
+                          <i class="bi bi-shield-exclamation me-1"></i>Verify
+                        </span>
+                      {% else %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" title="{{ c.ai_authenticity_reason }}">
+                          <i class="bi bi-shield-check me-1"></i>Genuine
+                        </span>
+                      {% endif %}
+                      {% if c.ai_authenticity_reason %}
+                      <div class="text-muted text-truncate" style="font-size: 0.65rem; max-width: 140px;" title="{{ c.ai_authenticity_reason }}">
+                        {{ c.ai_authenticity_reason }}
+                      </div>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if c.assigned_employee %}
+                        <div class="small fw-semibold text-dark">{{ c.assigned_employee.full_name }}</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">{{ c.assigned_employee.specialization }}</div>
+                      {% else %}
+                        <span class="text-muted small">Unassigned</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if c.status == 'Resolved' %}
+                        <span class="badge bg-success text-white">Resolved</span>
+                      {% elif c.status == 'Work Completed' %}
+                        <span class="badge bg-warning-subtle text-dark border"><i class="bi bi-person-check-fill me-1"></i>Worker Done</span>
+                      {% elif c.status == 'In Progress' %}
+                        <span class="badge bg-primary text-white">In Progress</span>
+                      {% elif c.status == 'Assigned' %}
+                        <span class="badge bg-info text-dark">Assigned</span>
+                      {% elif c.status == 'Pending Warden Verification' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending Review</span>
+                      {% elif c.status == 'Declined' %}
+                        <span class="badge bg-danger text-white">Declined</span>
+                      {% else %}
+                        <span class="badge bg-secondary text-white">{{ c.status }}</span>
+                      {% endif %}
+                      {% if c.is_overdue %}
+                        <div class="badge bg-danger text-white mt-1 d-block" style="font-size: 0.65rem;">OVERDUE</div>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted font-monospace">
+                      {{ c.created_at.strftime('%d %b %Y') }}
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-1 flex-nowrap">
+                        {% if c.status != 'Resolved' %}
+                          <!-- 1-Click Quick Resolve Button -->
+                          <button type="button" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1 shadow-sm px-2 py-1 fw-bold text-nowrap" 
+                                  data-bs-toggle="modal" data-bs-target="#quickResolveModal{{ c.id }}" title="Mark Complaint as Solved">
+                            <i class="bi bi-check-circle-fill"></i> <span>Mark Solved</span>
+                          </button>
+                        {% else %}
+                          <span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2 d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-check-all fs-6"></i> Solved
+                          </span>
+                        {% endif %}
+
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-outline-secondary px-2 py-1" title="View Details">
+                          Inspect <i class="bi bi-chevron-right"></i>
+                        </a>
+                      </div>
+
+                      {% if c.status != 'Resolved' %}
+                      <!-- 1-Click Quick Resolve Modal -->
+                      <div class="modal fade" id="quickResolveModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-sm">
+                          <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div class="modal-header bg-success text-white py-2 px-3">
+                              <h6 class="modal-title fw-bold mb-0 text-white">
+                                <i class="bi bi-check-circle-fill me-1"></i> Mark as Solved
+                              </h6>
+                              <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('complaints.quick_resolve', complaint_id=c.id) }}">
+                              <input type="hidden" name="next" value="{{ request.full_path }}">
+                              <div class="modal-body p-3 text-start">
+                                <div class="mb-2">
+                                  <span class="badge bg-light text-dark border font-monospace">{{ c.complaint_code }}</span>
+                                  <span class="small fw-semibold text-dark d-block mt-1">{{ c.title }}</span>
+                                  <small class="text-muted">{{ c.student.full_name }} • {{ c.hostel.name }} Room {{ c.room_number }}</small>
+                                </div>
+                                <div class="mb-2">
+                                  <label class="form-label small fw-semibold text-muted mb-1">Resolution Note</label>
+                                  <input type="text" class="form-control form-control-sm" name="remarks" value="Work completed and verified on site." placeholder="e.g. Repaired and verified">
+                                </div>
+                                <p class="small text-muted mb-0" style="font-size: 0.72rem;">
+                                  <i class="bi bi-info-circle text-primary me-1"></i> Complaint will be marked <strong>Resolved</strong> and student will be invited to rate the service.
+                                </p>
+                              </div>
+                              <div class="modal-footer bg-light py-2 px-3 d-flex justify-content-between">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-sm btn-success fw-bold px-3">
+                                  <i class="bi bi-check2 me-1"></i> Confirm Solved
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="11" class="text-center py-5 text-muted">No maintenance complaints match the selected filters.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

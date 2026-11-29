@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block title %}My Complaints — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Student Resident</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <div class="hh-nav-section-title">Core Operations</div>
+      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link active"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
+      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
+      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
+      <div class="hh-nav-section-title">Support</div>
+      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
+      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
+      <a href="{{ url_for('student.profile') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> My Profile</a>
+    </nav>
+    <div class="hh-sidebar-footer">
+      <div class="hh-user-pill">
+        <div class="hh-user-avatar">{{ student.full_name[:2].upper() }}</div>
+        <div class="hh-user-info">
+          <span class="hh-user-name">{{ student.full_name }}</span>
+          <span class="hh-user-role">{{ student.hostel.name }} • {{ student.room_number }}</span>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+            <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Complaint Management</span>
+      </div>
+      <div class="hh-topbar-right">
+        <a href="{{ url_for('complaints.submit_complaint') }}" class="btn btn-hh-primary btn-sm">
+          <i class="bi bi-plus-circle me-1"></i> New Complaint
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Maintenance & Facility Complaints</h2>
+          <p class="hh-page-subtitle">Track real-time repair progress, assigned technicians, and AI priority triage.</p>
+        </div>
+      </div>
+
+      <div class="hh-card">
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Category & Title</th>
+                  <th>Room</th>
+                  <th>AI Priority</th>
+                  <th>Status</th>
+                  <th>Assigned Tech</th>
+                  <th>Submitted</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for c in complaints %}
+                  <tr>
+                    <td class="fw-bold text-primary font-monospace">{{ c.complaint_code }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ c.title }}</div>
+                      <div class="text-muted small">{{ c.category }} • {{ c.description[:60] }}...</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ c.room_number }}</span></td>
+                    <td>
+                      {% if c.final_priority == 'Highest Priority' %}
+                        <span class="hh-badge hh-badge-highest" title="{{ c.ai_priority_reason }}">
+                          <span class="hh-badge-dot"></span> Highest
+                        </span>
+                      {% elif c.final_priority == 'Medium Priority' %}
+                        <span class="hh-badge hh-badge-medium" title="{{ c.ai_priority_reason }}">
+                          <span class="hh-badge-dot"></span> Medium
+                        </span>
+                      {% else %}
+                        <span class="hh-badge hh-badge-low" title="{{ c.ai_priority_reason }}">
+                          <span class="hh-badge-dot"></span> Low
+                        </span>
+                      {% endif %}
+                      {% if c.priority_overridden_by_warden %}
+                        <div class="text-muted" style="font-size: 0.65rem;">(Warden modified)</div>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if c.status == 'Resolved' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Resolved</span>
+                      {% elif c.status == 'In Progress' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">In Progress</span>
+                      {% elif c.status == 'Assigned' %}
+                        <span class="badge bg-info-subtle text-info border border-info-subtle">Assigned</span>
+                      {% elif c.status == 'Submitted' %}
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Submitted</span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ c.status }}</span>
+                      {% endif %}
+                      {% if c.is_overdue %}
+                        <div class="badge bg-danger text-white mt-1" style="font-size: 0.65rem;">OVERDUE SLA</div>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if c.assigned_employee %}
+                        <div class="fw-semibold small text-dark">{{ c.assigned_employee.full_name }}</div>
+                        <div class="text-muted" style="font-size: 0.7rem;">{{ c.assigned_employee.designation }}</div>
+                      {% else %}
+                        <span class="text-muted small">Awaiting dispatch</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ c.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                      <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#trackModal{{ c.id }}" title="Track Live Lifecycle">
+                          <i class="bi bi-geo-alt-fill text-primary"></i> Track
+                        </button>
+                        {% if c.status == 'Resolved' %}
+                          {% if not c.student_rating %}
+                            <button class="btn btn-sm btn-outline-warning py-1 px-2" data-bs-toggle="modal" data-bs-target="#rateModal{{ c.id }}">
+                              <i class="bi bi-star"></i> Rate
+                            </button>
+                          {% else %}
+                            <span class="badge bg-warning-subtle text-dark border">
+                              {{ c.student_rating }}★
+                            </span>
+                          {% endif %}
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Live Uber-Style Progress Tracker Modal -->
+                  <div class="modal fade" id="trackModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                      <div class="modal-content border-0 shadow-lg">
+                        <div class="modal-header bg-light py-3">
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary font-monospace">{{ c.complaint_code }}</span>
+                            <h6 class="modal-title fw-bold mb-0">Live Resolution Journey</h6>
+                          </div>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                          <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                              <h5 class="fw-bold text-dark mb-1">{{ c.title }}</h5>
+                              <div class="text-muted small">
+                                <i class="bi bi-geo-alt me-1"></i> Room {{ c.room_number }} • Category: {{ c.category }}
+                              </div>
+                            </div>
+                            <div>
+                              {% if c.status == 'Resolved' %}
+                                <span class="badge bg-success fs-6"><i class="bi bi-check2-all me-1"></i>SOLVED</span>
+                              {% elif c.status == 'Work Completed' %}
+                                <span class="badge bg-warning text-dark fs-6"><i class="bi bi-hourglass-split me-1"></i>Awaiting Warden Sign-off</span>
+                              {% elif c.status == 'In Progress' %}
+                                <span class="badge bg-primary fs-6"><i class="bi bi-tools me-1"></i>In Progress</span>
+                              {% elif c.status == 'Assigned' %}
+                                <span class="badge bg-info fs-6"><i class="bi bi-person-check me-1"></i>Technician Assigned</span>
+                              {% else %}
+                                <span class="badge bg-secondary fs-6">Submitted</span>
+                              {% endif %}
+                            </div>
+                          </div>
+
+                          <!-- UBER-STYLE 5-STEP HORIZONTAL TRACKER -->
+                          <div class="hh-uber-tracker mb-4">
+                            <!-- Step 1: Logged -->
+                            <div class="hh-uber-step is-done">
+                              <div class="hh-uber-icon"><i class="bi bi-check-lg"></i></div>
+                              <span class="hh-uber-label">1. Logged</span>
+                              <span class="hh-uber-desc">{{ c.created_at.strftime('%d %b, %I:%M %p') }}</span>
+                            </div>
+
+                            <!-- Step 2: AI Triage -->
+                            <div class="hh-uber-step is-done">
+                              <div class="hh-uber-icon"><i class="bi bi-cpu-fill"></i></div>
+                              <span class="hh-uber-label">2. AI Triage</span>
+                              <span class="hh-uber-desc">{{ c.final_priority or c.priority }}</span>
+                            </div>
+
+                            <!-- Step 3: Technician Dispatched -->
+                            {% set is_assigned = c.assigned_employee or c.status in ['Assigned', 'In Progress', 'Work Completed', 'Resolved'] %}
+                            <div class="hh-uber-step {% if is_assigned %}is-done{% else %}is-active{% endif %}">
+                              <div class="hh-uber-icon">
+                                {% if is_assigned %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-person"></i>{% endif %}
+                              </div>
+                              <span class="hh-uber-label">3. Technician</span>
+                              <span class="hh-uber-desc">{% if c.assigned_employee %}{{ c.assigned_employee.full_name }}{% else %}Awaiting{% endif %}</span>
+                            </div>
+
+                            <!-- Step 4: Work Completed -->
+                            {% set is_work_done = c.status in ['Work Completed', 'Resolved'] %}
+                            {% set is_in_prog = c.status == 'In Progress' %}
+                            <div class="hh-uber-step {% if is_work_done %}is-done{% elif is_in_prog %}is-active{% endif %}">
+                              <div class="hh-uber-icon">
+                                {% if is_work_done %}<i class="bi bi-check-lg"></i>{% elif is_in_prog %}<i class="bi bi-tools"></i>{% else %}<i class="bi bi-wrench"></i>{% endif %}
+                              </div>
+                              <span class="hh-uber-label">4. Repair Done</span>
+                              <span class="hh-uber-desc">{% if is_work_done %}Completed{% elif is_in_prog %}On-Site{% else %}Pending{% endif %}</span>
+                            </div>
+
+                            <!-- Step 5: Official Warden Sign-Off -->
+                            {% set is_resolved = c.status == 'Resolved' %}
+                            {% set is_pending_warden = c.status == 'Work Completed' %}
+                            <div class="hh-uber-step {% if is_resolved %}is-done{% elif is_pending_warden %}is-active{% endif %}">
+                              <div class="hh-uber-icon">
+                                {% if is_resolved %}<i class="bi bi-patch-check-fill"></i>{% elif is_pending_warden %}<i class="bi bi-hourglass-split"></i>{% else %}<i class="bi bi-shield-check"></i>{% endif %}
+                              </div>
+                              <span class="hh-uber-label">5. Warden Done</span>
+                              <span class="hh-uber-desc">{% if is_resolved %}Approved{% elif is_pending_warden %}In Approval Queue{% else %}Awaiting{% endif %}</span>
+                            </div>
+                          </div>
+
+                          <!-- Assigned Staff & Resolution Context Card -->
+                          <div class="bg-light rounded p-3 border">
+                            <div class="row g-3">
+                              <div class="col-sm-6">
+                                <div class="small text-muted mb-1">Assigned Specialist:</div>
+                                {% if c.assigned_employee %}
+                                  <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                    <i class="bi bi-person-circle text-primary fs-5"></i>
+                                    <div>
+                                      <div>{{ c.assigned_employee.full_name }}</div>
+                                      <div class="small text-muted fw-normal">{{ c.assigned_employee.designation }} • {{ c.assigned_employee.phone_number }}</div>
+                                    </div>
+                                  </div>
+                                {% else %}
+                                  <div class="text-muted small">Warden dispatch in progress.</div>
+                                {% endif %}
+                              </div>
+                              <div class="col-sm-6">
+                                <div class="small text-muted mb-1">Technician Resolution Report:</div>
+                                {% if c.resolution_notes %}
+                                  <div class="small text-dark p-2 rounded bg-white border">
+                                    <i class="bi bi-chat-left-quote text-success me-1"></i> {{ c.resolution_notes }}
+                                  </div>
+                                {% else %}
+                                  <div class="text-muted small">No resolution notes logged yet.</div>
+                                {% endif %}
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                        <div class="modal-footer bg-light py-2">
+                          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Rating Modal -->
+                  {% if c.status == 'Resolved' and not c.student_rating %}
+                    <div class="modal fade" id="rateModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow">
+                          <div class="modal-header bg-light">
+                            <h6 class="modal-title fw-bold">Rate Service Resolution: {{ c.complaint_code }}</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <form method="POST" action="{{ url_for('complaints.rate_complaint', complaint_id=c.id) }}">
+                            <div class="modal-body p-4">
+                              <p class="small text-muted mb-3">Please rate the speed, quality, and resolution professionalism.</p>
+                              <div class="mb-3">
+                                <label class="form-label">Service Rating (1 to 5 Stars)</label>
+                                <select class="form-select" name="rating" required>
+                                  <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent Resolution</option>
+                                  <option value="4">⭐⭐⭐⭐ 4 Stars - Very Good</option>
+                                  <option value="3">⭐⭐⭐ 3 Stars - Average</option>
+                                  <option value="2">⭐⭐ 2 Stars - Below Expectations</option>
+                                  <option value="1">⭐ 1 Star - Unsatisfactory</option>
+                                </select>
+                              </div>
+                              <div class="mb-3">
+                                <label class="form-label">Feedback Remarks</label>
+                                <textarea class="form-control" name="feedback" rows="3" placeholder="Additional comments on the repair..."></textarea>
+                              </div>
+                            </div>
+                            <div class="modal-footer bg-light py-2">
+                              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                              <button type="submit" class="btn btn-hh-primary btn-sm">Submit Review</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  {% endif %}
+                {% else %}
+                  <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                      <i class="bi bi-shield-check fs-2 text-success d-block mb-2"></i>
+                      You currently have no registered facility complaints. Everything is running smoothly!
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

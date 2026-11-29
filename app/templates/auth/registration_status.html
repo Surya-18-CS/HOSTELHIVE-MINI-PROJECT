@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Account Status — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="hh-card text-center p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <a href="{{ url_for('landing.index') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Return Home">
+            <i class="bi bi-house-door-fill text-primary"></i> Home
+          </a>
+        </div>
+        <div class="mb-4">
+          {% if student.approval_status == 'pending' %}
+            <div class="hh-stat-icon-wrapper hh-stat-icon-amber mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+              <i class="bi bi-clock-history"></i>
+            </div>
+            <h3 class="fw-bold text-dark">Registration Pending Approval</h3>
+            <p class="text-muted">
+              Hello, <strong>{{ student.full_name }}</strong>! Your application for <strong>{{ student.hostel.name }} Hostel</strong> is currently awaiting warden verification.
+            </p>
+          {% elif student.approval_status == 'rejected' %}
+            <div class="hh-stat-icon-wrapper hh-stat-icon-rose mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+              <i class="bi bi-x-circle"></i>
+            </div>
+            <h3 class="fw-bold text-danger">Registration Application Declined</h3>
+            <p class="text-muted">
+              Reason specified by warden: <br>
+              <em class="text-dark fw-medium">"{{ student.rejection_reason or 'Verification requirements not satisfied.' }}"</em>
+            </p>
+          {% else %}
+            <div class="hh-stat-icon-wrapper hh-stat-icon-emerald mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+              <i class="bi bi-check-circle"></i>
+            </div>
+            <h3 class="fw-bold text-success">Account Approved!</h3>
+            <p class="text-muted">Your account is fully active. You can now access all portal functions.</p>
+          {% endif %}
+        </div>
+
+        <div class="bg-light rounded p-3 mb-4 text-start">
+          <div class="row g-2 small">
+            <div class="col-6 text-muted">Generated Student ID:</div>
+            <div class="col-6 fw-bold text-dark">{{ student.student_id }}</div>
+            <div class="col-6 text-muted">Selected Hostel:</div>
+            <div class="col-6 fw-bold text-dark">{{ student.hostel.name }} Hostel</div>
+            <div class="col-6 text-muted">Room Requested:</div>
+            <div class="col-6 fw-bold text-dark">{{ student.room_number }}</div>
+            <div class="col-6 text-muted">Registered Email:</div>
+            <div class="col-6 fw-bold text-dark text-truncate">{{ student.user.email }}</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2">
+          {% if student.approval_status == 'approved' %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-hh-primary">
+              <i class="bi bi-speedometer2 me-1"></i> Proceed to Dashboard
+            </a>
+          {% endif %}
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-hh-secondary">
+            <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

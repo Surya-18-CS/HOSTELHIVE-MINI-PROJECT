@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Parent & Guardian Portal Login — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-liquid-wrapper hh-theme-student" style="--primary-glow: rgba(16, 185, 129, 0.25);">
+  <!-- Dynamic Floating Liquid Mesh Background -->
+  <div class="hh-liquid-mesh">
+    <div class="hh-liquid-grid"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-1" style="background: radial-gradient(circle, rgba(16, 185, 129, 0.35) 0%, transparent 70%);"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-2" style="background: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, transparent 70%);"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-3" style="background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, transparent 70%);"></div>
+  </div>
+
+  <div class="hh-liquid-split-layout">
+    <!-- Left Showcase Panel -->
+    <div class="hh-liquid-split-showcase">
+      <div>
+        <a href="{{ url_for('landing.index') }}" class="hh-brand text-decoration-none">
+          <div class="hh-logo-icon shadow" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <i class="bi bi-shield-check fs-5 text-white"></i>
+          </div>
+          <div class="hh-brand-text">
+            <span class="hh-brand-title text-white">HOSTEL<span class="text-success" style="color: #34d399 !important;">HIVE</span></span>
+            <span class="hh-brand-tagline text-light opacity-75">Parent & Guardian Safety Window</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="my-auto py-5 pe-lg-4">
+        <span class="hh-liquid-badge mb-3" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7;">
+          <i class="bi bi-heart-pulse-fill me-1"></i> Dedicated Parent Portal
+        </span>
+        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
+          Peace of mind regarding your ward's campus living.
+        </h1>
+        <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
+          Real-time visibility into your child's hostel gate movements, daily dining menus, complaint resolution progress, and official circulars from the warden.
+        </p>
+
+        <!-- Liquid Feature Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-arrow-left-right text-success"></i> Real-time In/Out Outing Logs
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-calendar3 text-info"></i> Daily 4-Meal Mess Schedule
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-exclamation-octagon text-warning"></i> Son's Maintenance Complaints
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-megaphone text-primary"></i> Official Warden Circulars
+          </span>
+        </div>
+
+        <div class="border-top border-white border-opacity-10 pt-4 mt-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-success bg-opacity-25 p-2 rounded-circle text-success border border-success border-opacity-25">
+              <i class="bi bi-lock-fill fs-5"></i>
+            </div>
+            <div class="small text-light opacity-90">
+              <strong>Strict Privacy Protection:</strong> Parents can only access records belonging to their own son/daughter.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between text-secondary small pt-3 border-top border-white border-opacity-10">
+        <span class="opacity-75">Krishna • Tunga • Bhadra • Sharavathi</span>
+        <span class="opacity-75">&copy; {{ current_year }} HostelHive Digital Ecosystem</span>
+      </div>
+    </div>
+
+    <!-- Right Form Panel with Floating Liquid Glass Card -->
+    <div class="hh-liquid-split-form">
+      <div class="hh-liquid-card p-4 p-md-5 w-100" style="max-width: 480px;">
+        
+        <!-- Navigation Bar (Back & Home) -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-white border-opacity-10">
+          <button type="button" onclick="hhGoBack()" class="btn-liquid-pill" title="Go Back">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <a href="{{ url_for('landing.index') }}" class="btn-liquid-pill" title="Return to Main Home">
+            <i class="bi bi-house-door-fill text-success"></i> Home
+          </a>
+        </div>
+
+        <!-- Mobile Brand Title -->
+        <div class="d-lg-none text-center mb-4">
+          <a href="{{ url_for('landing.index') }}" class="hh-brand d-inline-flex text-decoration-none">
+            <div class="hh-logo-icon" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+              <i class="bi bi-shield-check fs-5 text-white"></i>
+            </div>
+            <span class="hh-brand-title text-white">HOSTEL<span class="text-success">HIVE</span></span>
+          </a>
+        </div>
+
+        <!-- Active Session Banner -->
+        {% if current_user.is_authenticated %}
+        <div class="hh-liquid-session-banner mb-4">
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-person-check-fill text-info fs-5"></i>
+              <div class="small text-white">
+                <div class="fw-semibold">{{ current_user.email }}</div>
+                <span class="badge bg-success text-uppercase" style="font-size: 0.65rem;">Role: {{ current_user.role }}</span>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              {% if current_user.role == 'parent' %}
+                <a href="{{ url_for('parent.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% elif current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% else %}
+                <a href="{{ url_for('landing.index') }}" class="btn-liquid-pill btn-liquid-pill-primary">Home</a>
+              {% endif %}
+              <a href="{{ url_for('auth.logout') }}" class="btn-liquid-pill btn-liquid-pill-danger">Log Out</a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Form Heading -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1 small">
+              <i class="bi bi-person-heart me-1"></i> PARENT ACCESS
+            </span>
+          </div>
+          <h3 class="fw-bold text-white mb-1 tracking-tight">Parent Sign In</h3>
+          <p class="text-light opacity-75 small mb-0">
+            Sign in using the Parent Name and Mobile Number provided by your ward during registration.
+          </p>
+        </div>
+
+        <!-- 1-Click Demo Autofill Box -->
+        <div class="hh-liquid-demo-panel mb-4" style="border-color: rgba(16, 185, 129, 0.3);">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-lightning-charge-fill text-warning"></i>
+              <span class="fw-bold small text-white">1-Click Evaluation Autofill</span>
+            </div>
+            <span class="badge bg-success text-white fw-bold" style="font-size: 0.65rem;">INSTANT</span>
+          </div>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click below to test Parent Portal with existing registered parent contacts:</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn-liquid-pill" style="border-color: rgba(52, 211, 153, 0.5);" onclick="fillParentDemo('6362143473', 'SURYA', 'STU-2026-1023')">
+              <i class="bi bi-person-check me-1 text-success"></i> SURYA (6362143473)
+            </button>
+            <button type="button" class="btn-liquid-pill" style="border-color: rgba(52, 211, 153, 0.5);" onclick="fillParentDemo('9845044001', 'Manoj Sharma', 'STU-2026-1001')">
+              <i class="bi bi-person-check me-1 text-primary"></i> Manoj Sharma (9845044001)
+            </button>
+            <button type="button" class="btn-liquid-pill" style="border-color: rgba(52, 211, 153, 0.5);" onclick="fillParentDemo('6362143473', 'Charan', 'STU-2026-1032')">
+              <i class="bi bi-person-check me-1 text-info"></i> Charan (6362143473)
+            </button>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.parent_login') }}">
+          <!-- Parent Phone Number -->
+          <div class="mb-3">
+            <label class="form-label text-light small fw-semibold" for="parent_phone">
+              Registered Parent Mobile Number <span class="text-danger">*</span>
+            </label>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-telephone"></i></span>
+              <input type="text" class="form-control hh-liquid-input" id="parent_phone" name="parent_phone" 
+                     placeholder="e.g. 9876543210 or +91 9876543210" 
+                     value="{{ form_data.parent_phone if form_data else '' }}" required autofocus>
+            </div>
+            <div class="form-text small text-light opacity-50" style="font-size: 0.75rem;">
+              The 10-digit number entered in the student profile for emergency & SMS alerts.
+            </div>
+          </div>
+
+          <!-- Parent Full Name -->
+          <div class="mb-3">
+            <label class="form-label text-light small fw-semibold" for="parent_name">
+              Parent / Guardian Full Name <span class="text-danger">*</span>
+            </label>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control hh-liquid-input" id="parent_name" name="parent_name" 
+                     placeholder="e.g. Rajesh Sharma" 
+                     value="{{ form_data.parent_name if form_data else '' }}" required>
+            </div>
+            <div class="form-text small text-light opacity-50" style="font-size: 0.75rem;">
+              Must match the name registered by your child during account creation.
+            </div>
+          </div>
+
+          <!-- Optional Helper: Ward Student ID or USN -->
+          <div class="mb-3">
+            <label class="form-label text-light small fw-semibold" for="student_identifier">
+              Son / Daughter's Student ID or USN <span class="text-light opacity-50 font-monospace small">(Optional)</span>
+            </label>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-mortarboard"></i></span>
+              <input type="text" class="form-control hh-liquid-input" id="student_identifier" name="student_identifier" 
+                     placeholder="e.g. STU-2026-1001 or 1MS22CS001"
+                     value="{{ form_data.student_identifier if form_data else '' }}">
+            </div>
+          </div>
+
+          <div class="mb-4 d-flex align-items-center">
+            <input class="form-check-input bg-dark border-secondary me-2" type="checkbox" id="remember" name="remember" checked>
+            <label class="form-check-label small text-light opacity-75" for="remember">Keep me signed in on this device</label>
+          </div>
+
+          <button type="submit" class="btn btn-liquid-primary w-100 py-2 fs-6" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <i class="bi bi-shield-check me-1"></i> Sign In to Parent Portal
+          </button>
+
+          <div class="text-center mt-4 pt-3 border-top border-white border-opacity-10">
+            <span class="text-light opacity-75 small">Are you a resident student?</span>
+            <a href="{{ url_for('auth.student_login') }}" class="fw-bold small ms-1 text-primary">Student Sign In</a>
+          </div>
+
+          <div class="text-center mt-2">
+            <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">
+              <i class="bi bi-arrow-left me-1"></i> Return to Main Homepage
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function fillParentDemo(phone, name, stuId) {
+    var pInput = document.getElementById('parent_phone');
+    var nInput = document.getElementById('parent_name');
+    var sInput = document.getElementById('student_identifier');
+    if (pInput) pInput.value = phone;
+    if (nInput) nInput.value = name;
+    if (sInput) sInput.value = stuId || '';
+    if (pInput) pInput.focus();
+  }
+</script>
+{% endblock %}

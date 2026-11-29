@@ -1,0 +1,153 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}Movement & SMS Telemetry — HOSTELHIVE FOUNDER{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white"><i class="bi bi-broadcast-pin text-warning me-2"></i>Movement Telemetry & Parent SMS Gateway</h2>
+    <p class="text-muted small mb-0 font-mono">GATE LOGISTICS // RESIDENT CHECK-IN/OUT • REAL-TIME PARENT ALERTS • CARRIER DELIVERY</p>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="fc-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <select name="hostel" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Hostels</option>
+        {% for h in hostels %}
+        <option value="{{ h.id }}" {% if selected_hostel|int == h.id %}selected{% endif %}>{{ h.name }} Hostel</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <select name="status" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Movement States</option>
+        <option value="outside" {% if selected_status == 'outside' %}selected{% endif %}>Currently Outside</option>
+        <option value="inside" {% if selected_status == 'inside' %}selected{% endif %}>Safely Returned (Inside)</option>
+      </select>
+    </div>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Live Movement Logs -->
+  <div class="col-12 col-xl-7">
+    <div class="fc-card h-100">
+      <div class="fc-card-header">
+        <div class="fw-bold text-white small text-uppercase font-mono">
+          <i class="bi bi-door-open text-info me-1"></i>Live Resident Outing Logs
+        </div>
+      </div>
+      <div class="fc-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark-custom align-middle mb-0 font-mono small">
+            <thead>
+              <tr>
+                <th>Resident</th>
+                <th>Hostel / Room</th>
+                <th>Destination & Reason</th>
+                <th>Exit Recorded</th>
+                <th>Return Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in movements %}
+              <tr>
+                <td>
+                  <div class="text-white fw-semibold">{{ m.student.full_name }}</div>
+                  <small class="text-muted">{{ m.student.student_id }}</small>
+                </td>
+                <td>
+                  {% set h_name = m.hostel.name if m.hostel else (m.student.hostel.name if m.student and m.student.hostel else 'Krishna') %}
+                  <span class="badge bg-secondary">{{ h_name }}</span>
+                  <strong class="ms-1">{{ m.student.room_number if m.student else '' }}</strong>
+                </td>
+                <td>
+                  <div class="text-white text-truncate" style="max-width: 200px;">{{ m.destination }}</div>
+                  <small class="text-muted text-truncate d-block" style="max-width: 200px;">{{ m.reason }}</small>
+                </td>
+                <td class="text-muted">{{ m.actual_exit_at.strftime('%d %b, %H:%M') }}</td>
+                <td>
+                  {% if m.is_active %}
+                  <span class="badge badge-amber"><i class="bi bi-geo-alt-fill me-1"></i>OUTSIDE</span>
+                  {% else %}
+                  <span class="badge badge-emerald"><i class="bi bi-check2-circle me-1"></i>RETURNED</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">No movement records match the current filter.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent SMS Dispatch Stream -->
+  <div class="col-12 col-xl-5">
+    <div class="fc-card h-100">
+      <div class="fc-card-header">
+        <div class="fw-bold text-white small text-uppercase font-mono">
+          <i class="bi bi-chat-text text-warning me-1"></i>Parent SMS Dispatch Stream
+        </div>
+      </div>
+      <div class="fc-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark-custom align-middle mb-0 font-mono small">
+            <thead>
+              <tr>
+                <th>Sent</th>
+                <th>Recipient</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in sms_logs %}
+              <tr>
+                <td class="text-muted">{{ s.sent_at.strftime('%H:%M:%S') }}</td>
+                <td class="text-info">{{ s.recipient_phone }}</td>
+                <td>
+                  {% if s.message_type == 'exit_sms' %}
+                  <span class="badge badge-rose">EXIT SMS</span>
+                  {% else %}
+                  <span class="badge badge-emerald">RETURN SMS</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.delivery_status in ['SENT', 'DELIVERED', 'DEMO_LOGGED'] %}
+                  <span class="badge badge-emerald">{{ s.delivery_status }}</span>
+                  {% else %}
+                  <span class="badge badge-rose">{{ s.delivery_status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.delivery_status == 'FAILED' %}
+                  <form method="POST" action="{{ url_for('founder.retry_sms', log_id=s.id) }}">
+                    <button type="submit" class="btn btn-xs btn-outline-warning">Retry</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">No SMS telemetry logs recorded yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

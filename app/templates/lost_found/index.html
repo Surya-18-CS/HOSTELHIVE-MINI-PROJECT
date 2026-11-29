@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}AI Lost & Found Portal — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Lost & Found AI</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      {% if current_user.role == 'student' %}
+        <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+        <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link active"><i class="bi bi-search"></i> Lost & Found</a>
+        <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
+      {% else %}
+        <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+        <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link active"><i class="bi bi-search"></i> Lost & Found AI</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          {% if current_user.role == 'student' %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+              <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% elif current_user.role == 'warden' %}
+            <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+              <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% else %}
+            <a href="{{ url_for('landing.index') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Main Home">
+              <i class="bi bi-house-door-fill"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% endif %}
+        </div>
+        <span class="fw-bold text-dark">Intelligent Lost & Found Recovery</span>
+      </div>
+      <div class="hh-topbar-right">
+        {% if current_user.role == 'student' %}
+          <a href="{{ url_for('lost_found.report_item') }}" class="btn btn-hh-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i> Report Lost or Found Item
+          </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Campus Lost & Found Matching Engine</h2>
+          <p class="hh-page-subtitle">Multimodal vision and semantic matching cross-referencing lost and found belongings across all hostels.</p>
+        </div>
+      </div>
+
+      <!-- AI Matches Section -->
+      {% if user_matches %}
+        <div class="hh-card mb-4 border-primary">
+          <div class="hh-card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="hh-card-title text-white">
+              <i class="bi bi-stars text-warning me-1"></i> AI Reciprocal Match Suggestions
+            </h5>
+            <span class="badge bg-white text-primary fw-bold">{{ user_matches|length }} Potential Match(es)</span>
+          </div>
+          <div class="hh-card-body p-0">
+            <div class="list-group list-group-flush">
+              {% for m in user_matches %}
+                <div class="list-group-item p-3">
+                  <div class="row align-items-center g-3">
+                    <div class="col-md-5">
+                      <div class="small text-danger fw-bold"><i class="bi bi-question-circle me-1"></i> Reported Lost:</div>
+                      <div class="fw-bold text-dark">{{ m.lost_item.item_name }}</div>
+                      <div class="small text-muted">{{ m.lost_item.category }} • {{ m.lost_item.color or '' }} • Location: {{ m.lost_item.location }}</div>
+                    </div>
+                    <div class="col-md-5">
+                      <div class="small text-success fw-bold"><i class="bi bi-check-circle me-1"></i> Reported Found:</div>
+                      <div class="fw-bold text-dark">{{ m.found_item.item_name }}</div>
+                      <div class="small text-muted">{{ m.found_item.category }} • {{ m.found_item.color or '' }} • Location: {{ m.found_item.location }}</div>
+                    </div>
+                    <div class="col-md-2 text-md-end">
+                      <span class="badge {% if m.match_score >= 80 %}bg-success{% elif m.match_score >= 60 %}bg-warning text-dark{% else %}bg-secondary{% endif %} px-2 py-1 mb-2 d-inline-block">
+                        {{ m.match_confidence }} ({{ m.match_score }}%)
+                      </span>
+                      {% if current_user.role == 'warden' and m.status != 'handed_over' %}
+                        <form method="POST" action="{{ url_for('lost_found.verify_match', match_id=m.id) }}">
+                          <input type="hidden" name="action" value="hand_over">
+                          <button type="submit" class="btn btn-hh-success btn-sm w-100">
+                            Mark Returned
+                          </button>
+                        </form>
+                      {% elif m.status == 'handed_over' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle d-block">Handed Over</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="mt-2 pt-2 border-top small text-primary">
+                    <i class="bi bi-info-circle me-1"></i> Matching Reasons: {{ m.matching_reasons }}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Lost and Found Catalogs Tabs -->
+      <ul class="nav nav-pills mb-4" id="lostFoundTabs" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active px-4 py-2" id="lost-tab" data-bs-toggle="pill" data-bs-target="#lostItemsPane">
+            <i class="bi bi-search me-1"></i> Lost Items ({{ lost_items|length }})
+          </button>
+        </li>
+        <li class="nav-item ms-2">
+          <button class="nav-link px-4 py-2" id="found-tab" data-bs-toggle="pill" data-bs-target="#foundItemsPane">
+            <i class="bi bi-box2-heart me-1"></i> Found Belongings ({{ found_items|length }})
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="lostFoundTabContent">
+        
+        <!-- Lost Items Pane -->
+        <div class="tab-pane fade show active" id="lostItemsPane">
+          <div class="row g-4">
+            {% for item in lost_items %}
+              <div class="col-md-6 col-lg-4">
+                <div class="hh-card h-100">
+                  {% if item.image_url %}
+                    <img src="{{ item.image_url }}" alt="{{ item.item_name }}" class="card-img-top border-bottom" style="height: 180px; object-fit: cover;">
+                  {% endif %}
+                  <div class="hh-card-body d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">LOST</span>
+                        <span class="small text-muted">{{ item.event_date.strftime('%d %b %Y') }}</span>
+                      </div>
+                      <h5 class="fw-bold text-dark mb-1">{{ item.item_name }}</h5>
+                      <div class="badge bg-secondary-subtle text-secondary mb-2">{{ item.category }}</div>
+                      <p class="small text-muted mb-2">{{ item.description }}</p>
+                      <div class="small text-muted">
+                        <i class="bi bi-geo-alt me-1"></i> Last seen: <strong>{{ item.location }}</strong>
+                      </div>
+                      {% if item.brand or item.color %}
+                        <div class="small text-muted mt-1">
+                          Specs: {{ item.color }} • {{ item.brand or 'Unspecified' }}
+                        </div>
+                      {% endif %}
+                    </div>
+                    <div class="pt-3 border-top mt-3 d-flex justify-content-between align-items-center">
+                      <span class="badge {% if item.status == 'returned' %}bg-success{% elif item.status == 'matched' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                        {{ item.status|capitalize }}
+                      </span>
+                      <span class="small text-muted">Reported by Resident</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="col-12 text-center py-5 text-muted">No active lost item reports registered.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Found Items Pane -->
+        <div class="tab-pane fade" id="foundItemsPane">
+          <div class="row g-4">
+            {% for item in found_items %}
+              <div class="col-md-6 col-lg-4">
+                <div class="hh-card h-100">
+                  {% if item.image_url %}
+                    <img src="{{ item.image_url }}" alt="{{ item.item_name }}" class="card-img-top border-bottom" style="height: 180px; object-fit: cover;">
+                  {% endif %}
+                  <div class="hh-card-body d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">FOUND</span>
+                        <span class="small text-muted">{{ item.event_date.strftime('%d %b %Y') }}</span>
+                      </div>
+                      <h5 class="fw-bold text-dark mb-1">{{ item.item_name }}</h5>
+                      <div class="badge bg-secondary-subtle text-secondary mb-2">{{ item.category }}</div>
+                      <p class="small text-muted mb-2">{{ item.description }}</p>
+                      <div class="small text-muted">
+                        <i class="bi bi-geo-alt me-1"></i> Found at: <strong>{{ item.location }}</strong>
+                      </div>
+                    </div>
+                    <div class="pt-3 border-top mt-3 d-flex justify-content-between align-items-center">
+                      <span class="badge {% if item.status == 'returned' %}bg-success{% elif item.status == 'matched' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                        {{ item.status|capitalize }}
+                      </span>
+                      <span class="small text-muted">Safe at Warden Office</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="col-12 text-center py-5 text-muted">No recovered items currently stored at the warden office.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

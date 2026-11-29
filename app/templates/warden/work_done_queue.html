@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Work Done Queue — Official Warden Resolution — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  
+  <!-- Warden Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="hh-sidebar-nav">
+      <div class="hh-nav-section-title">Administration</div>
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link">
+        <i class="bi bi-speedometer2"></i> Executive Overview
+      </a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link">
+        <i class="bi bi-person-check"></i> Registrations
+      </a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link">
+        <i class="bi bi-people"></i> Student Directory
+      </a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link">
+        <i class="bi bi-arrow-left-right"></i> Occupancy & Outings
+      </a>
+
+      <div class="hh-nav-section-title">Facilities & Staff</div>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link">
+        <i class="bi bi-tools"></i> Complaints & Triage
+      </a>
+      <a href="{{ url_for('complaints.warden_verification_queue') }}" class="hh-nav-link">
+        <i class="bi bi-shield-check text-warning"></i> Verification Queue
+      </a>
+      <a href="{{ url_for('complaints.warden_work_done_queue') }}" class="hh-nav-link active position-relative">
+        <i class="bi bi-check2-circle text-success"></i> Work Done Queue
+        {% if worker_done_count and worker_done_count > 0 %}
+          <span class="badge bg-success rounded-pill ms-auto">{{ worker_done_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link">
+        <i class="bi bi-calendar-check"></i> Mess & Food AI
+      </a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link">
+        <i class="bi bi-person-gear"></i> Staff & Contractors
+      </a>
+      <a href="{{ url_for('warden.contacts') }}" class="hh-nav-link">
+        <i class="bi bi-telephone-outbound"></i> Staff Directory
+      </a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link">
+        <i class="bi bi-search"></i> Lost & Found AI
+      </a>
+
+      <div class="hh-nav-section-title">AI Intelligence & Reports</div>
+      <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link">
+        <i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier
+      </a>
+      <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link">
+        <i class="bi bi-activity text-warning"></i> Predictive Maintenance
+      </a>
+      <a href="{{ url_for('reports.analytics') }}" class="hh-nav-link">
+        <i class="bi bi-pie-chart"></i> Visual Analytics
+      </a>
+      <a href="{{ url_for('warden.announcements') }}" class="hh-nav-link">
+        <i class="bi bi-megaphone"></i> Announcements
+      </a>
+    </nav>
+
+    <div class="hh-sidebar-footer">
+      <div class="hh-user-pill">
+        <div class="hh-user-avatar" style="background: linear-gradient(135deg, #6366F1, #312E81);">
+          WA
+        </div>
+        <div class="hh-user-info">
+          <span class="hh-user-name">Chief Warden</span>
+          <span class="hh-user-role">Superintendent</span>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="hh-main-content">
+    
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Work Done Queue — Official Resolution</span>
+      </div>
+      <div class="hh-topbar-right d-flex align-items-center gap-2">
+        <a href="{{ url_for('complaints.warden_complaints') }}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-tools me-1"></i> All Complaints
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm" title="Log Out">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      
+      <!-- Page Header -->
+      <div class="hh-page-header mb-4">
+        <div>
+          <h2 class="hh-page-title">
+            <i class="bi bi-check2-circle text-success me-2"></i>Work Done Queue
+          </h2>
+          <p class="hh-page-subtitle">
+            Repairs completed by technicians. Click <strong>"Done"</strong> in front of any complaint to officially resolve and close it.
+          </p>
+        </div>
+        <div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle fs-6 px-3 py-2">
+            <i class="bi bi-tools me-1"></i> {{ worker_done_count }} Task(s) Ready for Official Resolution
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Queue Table Card -->
+      <div class="hh-card border-2 border-success shadow-sm">
+        <div class="hh-card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <h5 class="hh-card-title fw-bold text-dark mb-0">
+            <i class="bi bi-clipboard2-check text-success me-1"></i> Technician Completed Repairs Awaiting Warden Approval
+          </h5>
+          <span class="text-muted small">Single-click official resolution</span>
+        </div>
+
+        <div class="hh-card-body p-0">
+          {% if complaints %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 140px;">Complaint ID</th>
+                    <th>Problem Title &amp; Category</th>
+                    <th>Hostel &amp; Room</th>
+                    <th>Resident Student</th>
+                    <th>Assigned Worker</th>
+                    <th>Worker Completion Report</th>
+                    <th class="text-end" style="min-width: 170px;">Official Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in complaints %}
+                    <tr>
+                      <td>
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="fw-bold font-monospace text-primary text-decoration-none">
+                          {{ c.complaint_code }}
+                        </a>
+                        <span class="badge bg-warning-subtle text-dark border d-block mt-1" style="font-size: 0.65rem;">
+                          <i class="bi bi-person-check-fill me-1"></i>Worker Done
+                        </span>
+                      </td>
+
+                      <td>
+                        <div class="fw-bold text-dark fs-6">{{ c.title }}</div>
+                        <span class="badge bg-light text-secondary border small">{{ c.category }}</span>
+                        {% if c.final_priority == 'Highest Priority' %}
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle small ms-1">Highest Priority</span>
+                        {% endif %}
+                      </td>
+
+                      <td>
+                        <span class="fw-semibold text-dark">{{ c.hostel.name }} Hostel</span>
+                        <div class="text-muted small">Room {{ c.room_number }}</div>
+                      </td>
+
+                      <td>
+                        <div class="fw-semibold text-dark small">{{ c.student.full_name }}</div>
+                        <div class="text-muted small" style="font-size: 0.72rem;">{{ c.student.phone_number or c.student.student_id }}</div>
+                      </td>
+
+                      <td>
+                        {% if c.assigned_employee %}
+                          <div class="fw-bold text-dark small">
+                            <i class="bi bi-person-fill text-primary me-1"></i>{{ c.assigned_employee.full_name }}
+                          </div>
+                          <div class="text-muted small" style="font-size: 0.72rem;">
+                            {{ c.assigned_employee.designation }} • {{ c.assigned_employee.specialization }}
+                          </div>
+                        {% else %}
+                          {% set ai_rec = c.get_ai_recommended_employee() %}
+                          {% if ai_rec %}
+                            <div class="fw-bold text-dark small">
+                              <i class="bi bi-robot text-primary me-1"></i>{{ ai_rec.full_name }}
+                            </div>
+                            <div class="text-muted small" style="font-size: 0.72rem;">
+                              {{ ai_rec.designation }} • {{ ai_rec.specialization }}
+                            </div>
+                          {% else %}
+                            <span class="text-muted small">Assigned Staff</span>
+                          {% endif %}
+                        {% endif %}
+                      </td>
+
+                      <td>
+                        <div class="p-2 bg-light rounded border small" style="max-width: 300px;">
+                          <i class="bi bi-chat-left-text text-success me-1"></i>
+                          <span class="text-dark">{{ c.resolution_remarks or 'Work completed on site by technician.' }}</span>
+                        </div>
+                        {% if c.resolution_image_url %}
+                          <div class="mt-1">
+                            <a href="{{ c.resolution_image_url }}" target="_blank" class="small text-decoration-none text-primary fw-semibold">
+                              <i class="bi bi-image me-1"></i>View Completion Photo
+                            </a>
+                          </div>
+                        {% endif %}
+                      </td>
+
+                      <td class="text-end">
+                        <!-- THE ONE DONE BUTTON IN FRONT OF DETAILS -->
+                        <form method="POST" action="{{ url_for('complaints.quick_resolve', complaint_id=c.id) }}" class="d-inline" onsubmit="return confirm('Officially resolve complaint {{ c.complaint_code }} and close it?');">
+                          <input type="hidden" name="next" value="{{ request.full_path }}">
+                          <input type="hidden" name="remarks" value="{{ c.resolution_remarks or 'Work verified and officially resolved by Chief Warden.' }}">
+                          <button type="submit" class="btn btn-success fw-bold px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1" title="Officially resolve complaint">
+                            <i class="bi bi-check-circle-fill fs-6"></i> Done
+                          </button>
+                        </form>
+
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-outline-secondary ms-1" title="Inspect Full Complaint">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-5 text-center text-muted">
+              <i class="bi bi-check2-circle fs-1 text-success d-block mb-2"></i>
+              <h5 class="fw-bold text-dark">All Completed Tasks are Up to Date!</h5>
+              <p class="small text-muted mb-0">No complaints currently waiting for warden resolution. When assigned workers submit their repairs as Done, they will appear here with an instant "Done" button for official approval.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

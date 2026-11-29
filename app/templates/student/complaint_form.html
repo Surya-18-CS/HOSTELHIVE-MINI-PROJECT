@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Submit New Complaint — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Student Resident</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link active"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
+      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
+      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 me-1" title="Go Back">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+          <i class="bi bi-house-door-fill text-primary"></i> Home
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          
+          <div class="hh-card shadow-sm">
+            <div class="hh-card-header bg-white py-3">
+              <h5 class="hh-card-title">
+                <i class="bi bi-tools text-primary"></i> Report Maintenance or Facility Issue
+              </h5>
+            </div>
+
+            <div class="hh-card-body p-4">
+              <!-- AI Triage Notice -->
+              <div class="alert alert-primary border-0 d-flex align-items-center gap-2 mb-4">
+                <i class="bi bi-cpu-fill fs-4 text-primary"></i>
+                <div class="small">
+                  <strong>AI Facility Triage Engine:</strong> Your description will be automatically analyzed by Gemini AI to classify priority (Highest, Medium, or Low). Critical electrical hazards or total water outages are escalated instantly to on-duty staff.
+                </div>
+              </div>
+
+              <form method="POST" action="{{ url_for('complaints.submit_complaint') }}" enctype="multipart/form-data">
+                
+                <!-- Pre-filled Student & Hostel Context -->
+                <div class="row g-2 mb-3 bg-light p-3 rounded border">
+                  <div class="col-md-4 small text-muted">
+                    Resident: <strong class="text-dark">{{ student.full_name }}</strong>
+                  </div>
+                  <div class="col-md-4 small text-muted">
+                    Hostel: <strong class="text-dark">{{ student.hostel.name }} Hostel</strong>
+                  </div>
+                  <div class="col-md-4 small text-muted">
+                    Default Room: <strong class="text-dark">{{ student.room_number }}</strong>
+                  </div>
+                </div>
+
+                <!-- Complaint Title -->
+                <div class="mb-3">
+                  <label class="form-label" for="title">Complaint Title <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="title" name="title" 
+                         placeholder="e.g. Electrical switchboard sparking beside desk" required>
+                </div>
+
+                <!-- Category & Room -->
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="category">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" id="category" name="category" required>
+                      <option value="" disabled selected>-- Select Issue Category --</option>
+                      {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label" for="room_number">Location / Room Number <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="room_number" name="room_number" 
+                           value="{{ student.room_number }}" required>
+                  </div>
+                </div>
+
+                <!-- Detailed Description -->
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label mb-0" for="description">Detailed Description <span class="text-danger">*</span></label>
+                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 d-inline-flex align-items-center gap-1 shadow-xs" onclick="hhStartVoiceInput('description', 'voiceStatusDesc')" title="Dictate with Microphone">
+                      <i class="bi bi-mic-fill text-danger"></i> <span>Speak Issue</span>
+                    </button>
+                  </div>
+                  <div id="voiceStatusDesc" class="small mb-1"></div>
+                  <textarea class="form-control" id="description" name="description" rows="4" 
+                            placeholder="Describe the exact problem, when it started, and whether there are immediate safety risks (water leak, burning smell, power outage, etc.)." required></textarea>
+                </div>
+
+                <!-- Photograph Upload -->
+                <div class="mb-4">
+                  <label class="form-label" for="photo">Upload Photograph (Optional)</label>
+                  <input class="form-control" type="file" id="photo" name="photo" accept="image/*" onchange="hhPreviewImage(this, 'photoPreviewContainer', 'photoPreviewImg')">
+                  <div class="form-text small text-muted">Clear photos help technicians bring the correct spare parts on the first visit.</div>
+                  <div id="photoPreviewContainer" class="d-none mt-2">
+                    <img id="photoPreviewImg" src="" alt="Upload Preview" class="rounded border shadow-xs" style="max-height: 160px; max-width: 100%; object-fit: contain;">
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                  <a href="{{ url_for('complaints.student_complaints') }}" class="btn btn-secondary btn-sm">Cancel</a>
+                  <button type="submit" class="btn btn-hh-primary px-4 py-2">
+                    <i class="bi bi-shield-check me-1"></i> Submit with AI Triage
+                  </button>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

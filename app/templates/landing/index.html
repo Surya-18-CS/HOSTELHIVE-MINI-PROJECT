@@ -1,0 +1,576 @@
+{% extends "base.html" %}
+
+{% block title %}HOSTELHIVE — Intelligent Campus Living{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="hh-landing-page">
+
+  <!-- Background Animated Gradient Liquid Mesh -->
+  <div class="hh-landing-mesh" aria-hidden="true">
+    <div class="hh-landing-grid"></div>
+    <div class="hh-landing-orb hh-landing-orb-1"></div>
+    <div class="hh-landing-orb hh-landing-orb-2"></div>
+    <div class="hh-landing-orb hh-landing-orb-3"></div>
+  </div>
+
+  <!-- Top Floating Frosted Navigation -->
+  <nav class="hh-landing-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a href="{{ url_for('landing.index') }}" class="hh-brand text-decoration-none">
+        <div class="hh-logo-icon shadow-sm">
+          <i class="bi bi-hexagon-fill fs-5 text-white"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span class="hh-brand-highlight">HIVE</span></span>
+          <span class="hh-brand-tagline">Intelligent Campus Living</span>
+        </div>
+      </a>
+
+      <div class="d-none d-md-flex align-items-center gap-2">
+        <a href="#portals" class="hh-landing-navlink">Four Portals</a>
+        <a href="#hostels" class="hh-landing-navlink">Residential Hostels</a>
+        <a href="#features" class="hh-landing-navlink">AI Capabilities</a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if current_user.is_authenticated %}
+          <div class="d-none d-sm-flex flex-column text-end me-1">
+            <span class="fw-bold small hh-nav-user-email lh-1">{{ current_user.email }}</span>
+            <span class="badge bg-primary text-uppercase ms-auto mt-1" style="font-size: 0.65rem;">{{ current_user.role }}</span>
+          </div>
+          {% if current_user.role == 'student' %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-hh-primary btn-sm px-3 shadow">
+              <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+          {% elif current_user.role == 'warden' %}
+            <a href="{{ url_for('warden.dashboard') }}" class="btn btn-hh-primary btn-sm px-3 shadow">
+              <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+          {% elif current_user.role == 'employee' %}
+            <a href="{{ url_for('employee.dashboard') }}" class="btn btn-hh-primary btn-sm px-3 shadow">
+              <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+          {% elif current_user.role == 'parent' %}
+            <a href="{{ url_for('parent.dashboard') }}" class="btn btn-hh-primary btn-sm px-3 shadow">
+              <i class="bi bi-shield-check me-1"></i> Parent Portal
+            </a>
+          {% else %}
+            <a href="{{ url_for('founder.dashboard') }}" class="btn btn-hh-primary btn-sm px-3 shadow">
+              <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+          {% endif %}
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle hh-nav-switch-btn" type="button" data-bs-toggle="dropdown" title="Switch Portal">
+              <i class="bi bi-arrow-repeat me-1"></i> Switch
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg p-2 hh-nav-dropdown-menu">
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.student_login') }}?switch=1">
+                  <i class="bi bi-mortarboard text-primary"></i>
+                  <div>
+                    <div class="fw-bold small">Student Portal</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">In/Out, Mess &amp; Complaints</div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.parent_login') }}?switch=1">
+                  <i class="bi bi-shield-check text-success"></i>
+                  <div>
+                    <div class="fw-bold small">Parent Portal</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">In/Out, Food &amp; Ward Tracking</div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.warden_login') }}?switch=1">
+                  <i class="bi bi-shield-lock text-indigo"></i>
+                  <div>
+                    <div class="fw-bold small">Warden Administration</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Occupancy &amp; Intelligence</div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.employee_login') }}?switch=1">
+                  <i class="bi bi-tools text-warning"></i>
+                  <div>
+                    <div class="fw-bold small">Employee Portal</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Task Execution &amp; Progress</div>
+                  </div>
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item rounded py-2 text-danger d-flex align-items-center gap-2" href="{{ url_for('auth.logout') }}">
+                  <i class="bi bi-box-arrow-right"></i>
+                  <div class="fw-bold small">Log Out of System</div>
+                </a>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{{ url_for('auth.student_register') }}" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex px-3 hh-nav-register-btn">
+            <i class="bi bi-person-plus me-1"></i> Register
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-hh-primary btn-sm dropdown-toggle px-3 shadow" type="button" data-bs-toggle="dropdown">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Portal Login
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg p-2 hh-nav-dropdown-menu">
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.student_login') }}">
+                  <i class="bi bi-mortarboard text-primary"></i>
+                  <div>
+                    <div class="fw-bold small">Student Portal</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">In/Out, Mess &amp; Complaints</div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.parent_login') }}">
+                  <i class="bi bi-shield-check text-success"></i>
+                  <div>
+                    <div class="fw-bold small">Parent Portal</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">In/Out, Food &amp; Ward Tracking</div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.warden_login') }}">
+                  <i class="bi bi-shield-lock text-indigo"></i>
+                  <div>
+                    <div class="fw-bold small">Warden Administration</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Occupancy &amp; Intelligence</div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.employee_login') }}">
+                  <i class="bi bi-tools text-warning"></i>
+                  <div>
+                    <div class="fw-bold small">Employee Portal</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Task Execution &amp; Progress</div>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hh-hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hh-hero-badge">
+            <i class="bi bi-stars text-warning"></i> Powered by Google Gemini AI &amp; MySQL 8
+          </div>
+          <h1 class="hh-hero-headline">
+            One Hostel.<br>
+            One Platform.<br>
+            <span class="hh-gradient-text">Smarter Living.</span>
+          </h1>
+          <p class="hh-hero-subtitle">
+            HostelHive brings students, wardens, parents, and technicians together through intelligent digital hostel operations. Real-time gate movement tracking, automated parent SMS alerts, and AI-powered facility repair triage.
+          </p>
+
+          <!-- Primary Hero Portals Navigation -->
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('auth.student_login') }}" class="btn btn-hh-primary px-4 py-3 fw-bold shadow-lg d-inline-flex align-items-center gap-2">
+              <i class="bi bi-mortarboard-fill"></i> Enter Student Portal
+            </a>
+            <a href="{{ url_for('auth.parent_login') }}" class="btn hh-hero-btn-parent px-4 py-3 fw-bold d-inline-flex align-items-center gap-2">
+              <i class="bi bi-shield-check"></i> Parent Access
+            </a>
+            <a href="{{ url_for('auth.warden_login') }}" class="btn hh-hero-btn-warden px-4 py-3 fw-bold d-inline-flex align-items-center gap-2">
+              <i class="bi bi-shield-lock-fill"></i> Warden Access
+            </a>
+          </div>
+
+          <!-- Social Proof Metric Tiles Grid -->
+          <div class="row g-3 hh-hero-stats">
+            <div class="col-3">
+              <div class="hh-hero-stat-card">
+                <div class="fw-bold fs-4 hh-hero-stat-number">4</div>
+                <div class="hh-hero-stat-label">Campus Hostels</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="hh-hero-stat-card">
+                <div class="fw-bold fs-4 text-primary">1-Tap</div>
+                <div class="hh-hero-stat-label">Outing Register</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="hh-hero-stat-card">
+                <div class="fw-bold fs-4 text-success">9 AI</div>
+                <div class="hh-hero-stat-label">Smart Engines</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="hh-hero-stat-card">
+                <div class="fw-bold fs-4 text-amber">100%</div>
+                <div class="hh-hero-stat-label">Safety Alert</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Console Interactive Mockup -->
+        <div class="col-lg-6">
+          <div class="hh-hero-preview-frame">
+            <div class="hh-preview-browser-bar">
+              <div class="hh-browser-dot hh-dot-red"></div>
+              <div class="hh-browser-dot hh-dot-yellow"></div>
+              <div class="hh-browser-dot hh-dot-green"></div>
+              <div class="hh-browser-url">
+                <i class="bi bi-lock-fill text-success"></i> https://hostelhive.edu/student/dashboard
+              </div>
+            </div>
+
+            <div class="hh-preview-screen">
+              <!-- Simulated Student Live Banner -->
+              <div class="hh-preview-status-banner">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 d-inline-flex align-items-center gap-1">
+                    <span class="hh-pulse-dot hh-pulse-green"></span> STATUS: INSIDE HOSTEL
+                  </span>
+                  <span class="small text-white-50">Krishna Hostel • Room A-204</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-bold fs-5 text-white">Rahul Sharma</div>
+                    <div class="small text-white-50">ID: STU-2026-1001 • CSE Department</div>
+                  </div>
+                  <button class="btn btn-warning btn-sm fw-bold px-3 shadow" disabled>
+                    <i class="bi bi-box-arrow-right me-1"></i> GOING OUT
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mini Live Grid -->
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="hh-preview-mini-card">
+                    <div class="hh-preview-mini-label text-cyan">AI COMPLAINT TRIAGE</div>
+                    <div class="d-flex align-items-center justify-content-between mt-1">
+                      <span class="fw-semibold small text-white text-truncate">Switchboard Spark</span>
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Highest</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="hh-preview-mini-card">
+                    <div class="hh-preview-mini-label text-amber">TODAY'S DINNER MENU</div>
+                    <div class="fw-semibold small mt-1 text-white text-truncate">Paneer Butter Masala &amp; Phulka</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HiveMate Mini Interaction Bubble -->
+              <div class="hh-preview-ai-bubble">
+                <div class="d-flex align-items-center gap-2 small text-cyan fw-bold mb-1">
+                  <i class="bi bi-stars text-warning"></i> HiveMate AI Campus Companion:
+                </div>
+                <div class="small text-light" style="font-size: 0.85rem; line-height: 1.5;">
+                  "Night gate curfew is 8:30 PM. Outings trigger automated real-time SMS notifications to your verified parent contact."
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Dedicated Portal Access Points -->
+  <section id="portals" class="py-5" style="position: relative; z-index: 1;">
+    <div class="container py-4">
+      <div class="hh-section-header">
+        <span class="hh-section-pill"><i class="bi bi-shield-lock me-1"></i> Dedicated Access</span>
+        <h2 class="hh-section-title">Four Independent Portals</h2>
+        <p class="hh-section-desc">Role-based security ensuring clean separation between residents, parents, unified warden administration, and maintenance technicians.</p>
+      </div>
+
+      <div class="row g-4 hh-portal-cards-row">
+        <!-- 1. Student Portal -->
+        <div class="col-md-6 col-lg-3">
+          <div class="hh-portal-card-liquid hh-card-student">
+            <div>
+              <div class="hh-portal-icon-box hh-portal-icon-student">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <h3 class="hh-portal-title">Student Portal</h3>
+              <p class="hh-portal-desc">
+                Submit maintenance tickets with AI triage, register one-tap outings, check the 7-day mess menu, submit dining ratings, and search lost belongings.
+              </p>
+            </div>
+            <div>
+              <a href="{{ url_for('auth.student_login') }}" class="btn btn-hh-portal-student w-100 py-2 fw-semibold">
+                Student Portal <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+              <div class="text-center mt-3">
+                <a href="{{ url_for('auth.student_register') }}" class="small hh-portal-link text-decoration-none">New resident? Register here</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Parent Portal -->
+        <div class="col-md-6 col-lg-3">
+          <div class="hh-portal-card-liquid hh-card-parent">
+            <div>
+              <div class="hh-portal-icon-box hh-portal-icon-parent">
+                <i class="bi bi-shield-check"></i>
+              </div>
+              <h3 class="hh-portal-title">Parent Portal</h3>
+              <p class="hh-portal-desc">
+                Dedicated parent safety portal. Monitor your ward's gate movements, 7-day food menu, maintenance complaints filed by your ward, and official notices.
+              </p>
+            </div>
+            <div>
+              <a href="{{ url_for('auth.parent_login') }}" class="btn btn-hh-portal-parent w-100 py-2 fw-semibold">
+                Parent Access <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+              <div class="text-center mt-3">
+                <span class="small hh-portal-subtext"><i class="bi bi-shield-check me-1 text-success"></i>Verified parent phone auth</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Warden Portal -->
+        <div class="col-md-6 col-lg-3">
+          <div class="hh-portal-card-liquid hh-card-warden">
+            <div>
+              <div class="hh-portal-icon-box hh-portal-icon-warden">
+                <i class="bi bi-shield-lock-fill"></i>
+              </div>
+              <h3 class="hh-portal-title">Warden Admin</h3>
+              <p class="hh-portal-desc">
+                Unified operations across all 4 hostels, registration approvals, AI duplicate incident clustering, employee dispatch, and official Work Done sign-off queue.
+              </p>
+            </div>
+            <div>
+              <a href="{{ url_for('auth.warden_login') }}" class="btn btn-hh-portal-warden w-100 py-2 fw-semibold">
+                Warden Command <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+              <div class="text-center mt-3">
+                <span class="small hh-portal-subtext"><i class="bi bi-lock me-1 text-primary"></i>Centralized administration</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Employee Portal -->
+        <div class="col-md-6 col-lg-3">
+          <div class="hh-portal-card-liquid hh-card-employee">
+            <div>
+              <div class="hh-portal-icon-box hh-portal-icon-employee">
+                <i class="bi bi-tools"></i>
+              </div>
+              <h3 class="hh-portal-title">Employee Portal</h3>
+              <p class="hh-portal-desc">
+                For electricians, plumbers, network technicians, and carpenters. Accept assigned tasks, log progress remarks, upload completion photos, and close tickets.
+              </p>
+            </div>
+            <div>
+              <a href="{{ url_for('auth.employee_login') }}" class="btn btn-hh-portal-employee w-100 py-2 fw-semibold">
+                Staff Portal <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+              <div class="text-center mt-3">
+                <span class="small hh-portal-subtext"><i class="bi bi-person-badge me-1 text-warning"></i>Field technician access</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Residential Hostels -->
+  <section id="hostels" class="py-5" style="position: relative; z-index: 1;">
+    <div class="container py-4">
+      <div class="hh-section-header">
+        <span class="hh-section-pill"><i class="bi bi-building me-1"></i> Residential Infrastructure</span>
+        <h2 class="hh-section-title">The Four Hostel Houses</h2>
+        <p class="hh-section-desc">HostelHive manages housing allocations, maintenance, and live headcounts across four dedicated residential halls unified under 1 chief warden.</p>
+      </div>
+
+      <div class="row g-4">
+        {% for h in hostels %}
+        <div class="col-md-6 col-lg-3">
+          <div class="hh-hostel-house-card hh-house-{{ h.code|lower if h.code else 'generic' }}">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge px-3 py-2 fw-bold font-monospace hh-hostel-code-badge">
+                  <i class="bi bi-building me-1"></i> {{ h.code }}
+                </span>
+                <span class="small text-success fw-semibold"><i class="bi bi-shield-check me-1"></i>Active</span>
+              </div>
+              <h4 class="fw-bold mb-2 hh-hostel-title">{{ h.name }} Hostel</h4>
+              <p class="hh-hostel-desc mb-3">{{ h.description }}</p>
+
+              <!-- Hostel Occupancy Meter -->
+              <div class="hh-hostel-occupancy-wrap mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="hh-hostel-meta-label">Campus Occupancy</span>
+                  <span class="fw-bold text-success">
+                    {% if loop.index == 1 %}96% Filled{% elif loop.index == 2 %}92% Filled{% elif loop.index == 3 %}90% Filled{% else %}95% Filled{% endif %}
+                  </span>
+                </div>
+                <div class="progress hh-hostel-progress" style="height: 6px;">
+                  <div class="progress-bar bg-primary" role="progressbar" 
+                       style="width: {% if loop.index == 1 %}96%{% elif loop.index == 2 %}92%{% elif loop.index == 3 %}90%{% else %}95%{% endif %};" 
+                       aria-valuenow="95" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-top pt-3 mt-2 hh-hostel-divider">
+              <div class="d-flex justify-content-between small mb-2">
+                <span class="hh-hostel-meta-label">Resident Capacity:</span>
+                <span class="hh-hostel-meta-value">{{ h.capacity }} Beds</span>
+              </div>
+              <div class="d-flex justify-content-between small">
+                <span class="hh-hostel-meta-label">Chief Warden:</span>
+                <span class="hh-hostel-meta-value">{{ h.warden_name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Complete 9 AI Capabilities Bento Grid -->
+  <section id="features" class="py-5" style="position: relative; z-index: 1;">
+    <div class="container py-4">
+      <div class="hh-section-header">
+        <span class="hh-section-pill"><i class="bi bi-cpu me-1"></i> Intelligence Layer</span>
+        <h2 class="hh-section-title">Nine Deep AI Capabilities</h2>
+        <p class="hh-section-desc">HostelHive integrates Google Gemini AI models alongside explainable rule-based engines for zero-failure campus operations.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-rose"><i class="bi bi-shield-exclamation"></i></div>
+            <h5 class="hh-ai-card-title">1. AI Priority Triage</h5>
+            <p class="hh-ai-card-desc">Evaluates complaint severity (fire, electric, flooding) to assign Highest, Medium, or Low priority with explainable safety reasoning.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-violet"><i class="bi bi-shield-check"></i></div>
+            <h5 class="hh-ai-card-title">2. Fake &amp; Fraud Detection</h5>
+            <p class="hh-ai-card-desc">Scans submitted complaints for contradictions, category mismatches, spam patterns, and duplicates to flag for human warden review.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-blue"><i class="bi bi-layers-half"></i></div>
+            <h5 class="hh-ai-card-title">3. Duplicate Incident Grouping</h5>
+            <p class="hh-ai-card-desc">Detects clusters of identical issues (e.g. 10 students reporting water failure in Krishna) without deleting original resident records.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-amber"><i class="bi bi-person-gear"></i></div>
+            <h5 class="hh-ai-card-title">4. Smart Staff Assignment</h5>
+            <p class="hh-ai-card-desc">Ranks employees by technical certifications, years of experience, trade specialization, assigned hostel, and active workload.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-cyan"><i class="bi bi-eye"></i></div>
+            <h5 class="hh-ai-card-title">5. Vision Lost &amp; Found</h5>
+            <p class="hh-ai-card-desc">Analyzes photos of wallets, phones, and keys, extracting brand, color, and distinguishing marks to suggest reciprocal matches.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-teal"><i class="bi bi-pie-chart"></i></div>
+            <h5 class="hh-ai-card-title">6. Mess Feedback Analysis</h5>
+            <p class="hh-ai-card-desc">Batch-aggregates hundreds of student meal reviews, identifying dining trends, hygiene flags, and vendor quality recommendations.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-purple"><i class="bi bi-robot"></i></div>
+            <h5 class="hh-ai-card-title">7. HiveMate AI Companion</h5>
+            <p class="hh-ai-card-desc">Database-grounded RAG assistant answering queries about today's mess dishes, complaints, outings, and hostel rules.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-indigo"><i class="bi bi-file-earmark-bar-graph"></i></div>
+            <h5 class="hh-ai-card-title">8. Warden Intelligence Dossiers</h5>
+            <p class="hh-ai-card-desc">Executive-level reports summarizing occupancy, SLA breaches, contractor speed, and student satisfaction in rich Markdown.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="hh-ai-bento-card">
+            <div class="hh-ai-icon-bubble hh-ai-bubble-emerald"><i class="bi bi-activity"></i></div>
+            <h5 class="hh-ai-card-title">9. Predictive Maintenance</h5>
+            <p class="hh-ai-card-desc">Monitors equipment failure frequency (water pumps, corridor panels) to recommend preventive inspection before major breakdowns.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modern Collegiate Footer -->
+  <footer class="hh-landing-footer">
+    <div class="container">
+      <div class="row g-4 align-items-center justify-content-between">
+        <div class="col-md-6">
+          <div class="hh-brand hh-brand-dark mb-2">
+            <div class="hh-logo-icon shadow-sm">
+              <i class="bi bi-hexagon-fill fs-5 text-white"></i>
+            </div>
+            <div class="hh-brand-text">
+              <span class="hh-brand-title text-white">HOSTEL<span class="hh-brand-highlight">HIVE</span></span>
+              <span class="hh-brand-tagline">Intelligent Campus Living</span>
+            </div>
+          </div>
+          <p class="hh-footer-desc mb-0">
+            Centralized AI-Powered Hostel Operations Platform for Krishna, Tunga, Bhadra, and Sharavathi Halls.
+          </p>
+        </div>
+
+        <div class="col-md-6 text-md-end">
+          <div class="d-flex flex-wrap gap-2 justify-content-md-end mb-2">
+            <span class="badge hh-footer-badge">Python 3.12</span>
+            <span class="badge hh-footer-badge">Flask</span>
+            <span class="badge hh-footer-badge">MySQL 8</span>
+            <span class="badge hh-footer-badge hh-footer-badge-ai">Google Gemini AI</span>
+            <span class="badge hh-footer-badge">Bootstrap 5.3</span>
+          </div>
+          <div class="hh-footer-copyright">
+            Computer Science &amp; Engineering College Project • &copy; {{ current_year }} HOSTELHIVE.
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+{% endblock %}

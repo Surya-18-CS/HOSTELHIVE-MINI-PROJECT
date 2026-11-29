@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Warden Administration Login — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-liquid-wrapper hh-theme-warden">
+  <!-- Dynamic Floating Liquid Mesh Background -->
+  <div class="hh-liquid-mesh">
+    <div class="hh-liquid-grid"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-1"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-2"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-3"></div>
+  </div>
+
+  <div class="hh-liquid-split-layout">
+    <!-- Left Showcase Panel -->
+    <div class="hh-liquid-split-showcase">
+      <div>
+        <a href="{{ url_for('landing.index') }}" class="hh-brand text-decoration-none">
+          <div class="hh-logo-icon shadow" style="background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);">
+            <i class="bi bi-shield-lock-fill fs-5 text-white"></i>
+          </div>
+          <div class="hh-brand-text">
+            <span class="hh-brand-title text-white">HOSTEL<span class="text-indigo" style="color: #A5B4FC;">HIVE</span></span>
+            <span class="hh-brand-tagline text-light opacity-75">Administration & Security</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="my-auto py-5 pe-lg-4">
+        <span class="hh-liquid-badge hh-liquid-badge-warden mb-3">
+          <i class="bi bi-shield-check me-1"></i> Authorized Administrative Terminal
+        </span>
+        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
+          Centralized Hostel Operations & Oversight
+        </h1>
+        <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
+          Real-time multi-hostel headcounts across Krishna, Tunga, Bhadra, and Sharavathi. Review registration applications, dispatch maintenance work orders, and generate AI operational dossiers.
+        </p>
+
+        <!-- Liquid Feature Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-people-fill text-info"></i> Quad-Hostel Occupancy
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-clipboard2-check text-warning"></i> Registration Verification
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-file-earmark-bar-graph text-success"></i> Gemini AI Intelligence
+          </span>
+        </div>
+
+        <div class="border-top border-white border-opacity-10 pt-4 mt-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-indigo bg-opacity-25 p-2 rounded-circle text-info border border-indigo border-opacity-25" style="background: rgba(99, 102, 241, 0.2);">
+              <i class="bi bi-lock-fill fs-5 text-warning"></i>
+            </div>
+            <div class="small text-light opacity-90">
+              <strong>Audit Trail Protected:</strong> Administrative sessions and actions are cryptographically verified and recorded in the immutable audit log.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between text-secondary small pt-3 border-top border-white border-opacity-10">
+        <span class="opacity-75">Official Warden Portal</span>
+        <span class="opacity-75">&copy; {{ current_year }} HostelHive Institutional Command</span>
+      </div>
+    </div>
+
+    <!-- Right Form Panel with Floating Liquid Glass Card -->
+    <div class="hh-liquid-split-form">
+      <div class="hh-liquid-card p-4 p-md-5 w-100" style="max-width: 480px;">
+        
+        <!-- Navigation Bar (Back & Home) -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-white border-opacity-10">
+          <button type="button" onclick="hhGoBack()" class="btn-liquid-pill" title="Go Back">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <a href="{{ url_for('landing.index') }}" class="btn-liquid-pill" title="Return to Main Home">
+            <i class="bi bi-house-door-fill" style="color: #A5B4FC;"></i> Home
+          </a>
+        </div>
+
+        <!-- Mobile Brand Title -->
+        <div class="d-lg-none text-center mb-4">
+          <a href="{{ url_for('landing.index') }}" class="hh-brand d-inline-flex text-decoration-none">
+            <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);">
+              <i class="bi bi-shield-lock-fill fs-5 text-white"></i>
+            </div>
+            <span class="hh-brand-title text-white">HOSTEL<span style="color: #A5B4FC;">HIVE</span></span>
+          </a>
+        </div>
+
+        <!-- Active Session Banner -->
+        {% if current_user.is_authenticated %}
+        <div class="hh-liquid-session-banner mb-4">
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check text-info fs-5"></i>
+              <div class="small text-white">
+                <div class="fw-semibold">{{ current_user.email }}</div>
+                <span class="badge bg-indigo text-uppercase" style="font-size: 0.65rem; background: #6366F1;">Role: {{ current_user.role }}</span>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              {% if current_user.role == 'warden' %}
+                <a href="{{ url_for('warden.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-warden">Dashboard</a>
+              {% elif current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% elif current_user.role == 'employee' %}
+                <a href="{{ url_for('employee.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% else %}
+                <a href="{{ url_for('founder.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% endif %}
+              <a href="{{ url_for('auth.logout') }}" class="btn-liquid-pill btn-liquid-pill-danger">Log Out</a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Form Heading -->
+        <div class="mb-4">
+          <h3 class="fw-bold text-white mb-1 tracking-tight">Warden Authentication</h3>
+          <p class="text-light opacity-75 small mb-0">Sign in with your registered institutional administrative email.</p>
+        </div>
+
+        <!-- 1-Click Demo Autofill Box -->
+        <div class="hh-liquid-demo-panel mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-lightning-charge-fill text-warning"></i>
+              <span class="fw-bold small text-white">Evaluation / Demo Autofill</span>
+            </div>
+            <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.65rem;">1-CLICK</span>
+          </div>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click below to test administrative and approval features:</p>
+          <button type="button" class="btn-liquid-pill btn-liquid-pill-warden w-100 justify-content-center" onclick="fillWardenDemo('warden@hostelhive.edu', 'Warden@123')">
+            <i class="bi bi-shield-lock-fill me-1"></i> Warden Administrator (warden@hostelhive.edu)
+          </button>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.warden_login') }}">
+          <div class="mb-3">
+            <label class="form-label text-light small fw-semibold" for="email">Institutional Email</label>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-envelope-at"></i></span>
+              <input type="email" class="form-control hh-liquid-input" id="email" name="email" 
+                     placeholder="e.g. warden@hostelhive.edu" required autofocus>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label text-light small fw-semibold mb-0" for="password">Administrative Password</label>
+              <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none" style="color: #A5B4FC;">Forgot password?</a>
+            </div>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-shield-key"></i></span>
+              <input type="password" class="form-control hh-liquid-input" id="password" name="password" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="mb-4 d-flex align-items-center">
+            <input class="form-check-input bg-dark border-secondary me-2" type="checkbox" id="remember" name="remember">
+            <label class="form-check-label small text-light opacity-75" for="remember">Maintain secure administrative session</label>
+          </div>
+
+          <button type="submit" class="btn btn-liquid-primary btn-liquid-warden w-100 py-2 fs-6">
+            <i class="bi bi-shield-lock me-1"></i> Authenticate to Administration
+          </button>
+
+          <div class="text-center mt-4 pt-3 border-top border-white border-opacity-10">
+            <span class="text-light opacity-75 small">Are you a parent / guardian?</span>
+            <a href="{{ url_for('auth.parent_login') }}" class="fw-bold small ms-1 text-success" style="color: #34d399 !important;">Parent Portal Sign In</a>
+          </div>
+
+          <div class="text-center mt-2">
+            <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">
+              <i class="bi bi-arrow-left me-1"></i> Return to Main Homepage
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function fillWardenDemo(email, password) {
+    var emailInput = document.getElementById('email');
+    var pwdInput = document.getElementById('password');
+    if (emailInput && pwdInput) {
+      emailInput.value = email;
+      pwdInput.value = password;
+      emailInput.focus();
+    }
+  }
+</script>
+{% endblock %}

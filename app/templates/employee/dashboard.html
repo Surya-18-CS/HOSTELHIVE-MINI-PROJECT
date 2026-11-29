@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Work Orders Dashboard — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  
+  <!-- Employee Sidebar -->
+  <aside class="hh-sidebar" style="background-color: #062C24;">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('employee.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #10B981 0%, #047857 100%);">
+          <i class="bi bi-tools fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Staff Operations</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="hh-sidebar-nav">
+      <div class="hh-nav-section-title">My Tasks</div>
+      <a href="{{ url_for('employee.dashboard') }}" class="hh-nav-link active">
+        <i class="bi bi-clipboard2-check"></i> Work Orders Queue
+        {% if pending_tasks|length > 0 %}
+          <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ pending_tasks|length }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link">
+        <i class="bi bi-stars text-warning"></i> HiveMate Staff AI
+      </a>
+    </nav>
+
+    <div class="hh-sidebar-footer">
+      <div class="hh-user-pill">
+        <div class="hh-user-avatar" style="background: #10B981;">
+          {{ employee.full_name[:2].upper() }}
+        </div>
+        <div class="hh-user-info">
+          <span class="hh-user-name">{{ employee.full_name }}</span>
+          <span class="hh-user-role">{{ employee.designation }}</span>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+    </div>
+  </aside>
+
+  <main class="hh-main-content">
+    
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back (Alt + Left)">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('employee.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Staff Home">
+            <i class="bi bi-house-door-fill text-success"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Technician Field Operations</span>
+      </div>
+      <div class="hh-topbar-right d-flex align-items-center gap-2">
+        <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace">
+          {{ employee.employee_id }} • {{ employee.specialization }}
+        </span>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" title="Log Out">
+          <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      
+      <!-- Technician Profile Summary Banner -->
+      <div class="hh-card mb-4 bg-white p-4">
+        <div class="row align-items-center g-3">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-primary text-white">{{ employee.specialization }}</span>
+              {% if employee.assigned_hostel %}
+                <span class="hh-badge hh-badge-hostel-{{ employee.assigned_hostel.name|lower }}">
+                  Stationed at {{ employee.assigned_hostel.name }} Hostel
+                </span>
+              {% else %}
+                <span class="badge bg-light text-muted border">Campus-wide Roving</span>
+              {% endif %}
+            </div>
+            <h3 class="fw-bold text-dark mb-1">{{ employee.full_name }} ({{ employee.designation }})</h3>
+            <p class="text-muted small mb-0">
+              Credentials: <strong>{{ employee.technical_qualification or employee.educational_qualification or 'Verified Facility Technician' }}</strong> • 
+              Experience: <strong>{{ employee.work_experience_years }} Years</strong> • 
+              Phone: <strong>{{ employee.phone_number }}</strong>
+            </p>
+          </div>
+
+          <div class="col-md-4 text-md-end">
+            <div class="d-inline-block text-start bg-light p-3 rounded border">
+              <div class="small text-muted">ACTIVE WORKLOAD</div>
+              <div class="fs-4 fw-bold text-primary">{{ employee.current_workload }} Active Ticket(s)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Announcements for Staff -->
+      {% if announcements %}
+        <div class="hh-card mb-4 bg-white border-start border-4 border-info">
+          <div class="p-3">
+            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-megaphone-fill text-info me-2"></i>Campus & Hostel Operational Notices</h6>
+            <div class="row g-2">
+              {% for ann in announcements %}
+                <div class="col-md-6">
+                  <div class="p-2 bg-light rounded border">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge bg-secondary-subtle text-secondary small">{{ ann.category }}</span>
+                      <span class="text-muted small">{{ ann.publication_date.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <div class="fw-semibold text-dark small">{{ ann.title }}</div>
+                    <div class="text-muted small">{{ ann.description[:120] }}{% if ann.description|length > 120 %}...{% endif %}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Quick Metrics -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Total Assigned</div>
+              <div class="hh-stat-value">{{ tasks|length }}</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-blue"><i class="bi bi-list-task"></i></div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Pending / In Progress</div>
+              <div class="hh-stat-value text-warning">{{ pending_tasks|length }}</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Completed Repairs</div>
+              <div class="hh-stat-value text-success">{{ completed_tasks|length }}</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-emerald"><i class="bi bi-check2-circle"></i></div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Urgent Safety Tasks</div>
+              <div class="hh-stat-value text-danger">{{ urgent_tasks|length }}</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-rose"><i class="bi bi-lightning-fill"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assigned Work Orders List -->
+      <div class="hh-card">
+        <div class="hh-card-header bg-white">
+          <h5 class="hh-card-title text-dark">
+            <i class="bi bi-wrench-adjustable text-success"></i> Assigned Maintenance Work Orders
+          </h5>
+        </div>
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Order Code</th>
+                  <th>Hostel & Location</th>
+                  <th>Task Title & Scope</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Deadline</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for t in tasks %}
+                  <tr>
+                    <td class="fw-bold text-success font-monospace">{{ t.task_code }}</td>
+                    <td>
+                      <span class="hh-badge hh-badge-hostel-{{ t.hostel.name|lower }}">
+                        {{ t.hostel.name }} Hostel
+                      </span>
+                      {% if t.related_complaint %}
+                        <div class="small fw-semibold mt-1">Room {{ t.related_complaint.room_number }}</div>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ t.title }}</div>
+                      <div class="text-muted small">{{ t.description[:80] }}...</div>
+                    </td>
+                    <td>
+                      {% if t.priority == 'Highest Priority' %}
+                        <span class="hh-badge hh-badge-highest">Highest</span>
+                      {% elif t.priority == 'Medium Priority' %}
+                        <span class="hh-badge hh-badge-medium">Medium</span>
+                      {% else %}
+                        <span class="hh-badge hh-badge-low">Low</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if t.status in ['Completed', 'Verified'] %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ t.status }}</span>
+                      {% elif t.status == 'In Progress' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">In Progress</span>
+                      {% else %}
+                        <span class="badge bg-warning-subtle text-dark border">{{ t.status }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted">
+                      {{ t.deadline_at.strftime('%d %b, %I:%M %p') if t.deadline_at else 'Standard' }}
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-1">
+                        <!-- View Details Modal Trigger -->
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#viewTaskModal{{ t.id }}" title="View Full Scope & Photos">
+                          <i class="bi bi-eye"></i> Details
+                        </button>
+
+                        {% if t.status not in ['Verified'] %}
+                          {% if t.status != 'Completed' %}
+                            <!-- Button trigger update modal -->
+                            <button type="button" class="btn btn-sm btn-success fw-bold d-inline-flex align-items-center gap-1 shadow-xs" data-bs-toggle="modal" data-bs-target="#updateTaskModal{{ t.id }}" title="Update work or mark Done for Warden">
+                              <i class="bi bi-check-circle-fill"></i> Update / Done
+                            </button>
+                          {% else %}
+                            <span class="badge bg-warning-subtle text-dark border px-2 py-1" title="Submitted to Chief Warden for official resolution">
+                              <i class="bi bi-hourglass-split me-1"></i> Done (Sent to Warden)
+                            </span>
+                          {% endif %}
+                        {% else %}
+                          <span class="text-success small fw-semibold ms-1"><i class="bi bi-check-all"></i> Verified</span>
+                        {% endif %}
+                      </div>
+
+                      <!-- Modal for Task Details -->
+                      <div class="modal fade" id="viewTaskModal{{ t.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                          <div class="modal-content border-0 shadow">
+                            <div class="modal-header bg-dark text-white">
+                              <div>
+                                <h6 class="modal-title fw-bold mb-0">Work Order: {{ t.task_code }}</h6>
+                                <span class="small text-white-50">{{ t.hostel.name }} Hostel • Assigned by Warden</span>
+                              </div>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4 text-start">
+                              <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                  <label class="small text-muted fw-bold">ORDER TITLE</label>
+                                  <div class="fw-bold text-dark">{{ t.title }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                  <label class="small text-muted fw-bold">HOSTEL & LOCATION</label>
+                                  <div class="fw-semibold text-dark">{{ t.hostel.name }} Room {{ t.related_complaint.room_number if t.related_complaint else 'General' }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                  <label class="small text-muted fw-bold">CURRENT STATUS</label>
+                                  <div>
+                                    <span class="badge bg-secondary">{{ t.status }}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div class="mb-3">
+                                <label class="small text-muted fw-bold">WORK SCOPE & INSTRUCTIONS</label>
+                                <div class="p-3 bg-light rounded border text-dark font-monospace small" style="white-space: pre-wrap;">{{ t.description }}</div>
+                              </div>
+
+                              {% if t.related_complaint and t.related_complaint.image_url %}
+                                <div class="mb-3">
+                                  <label class="small text-muted fw-bold">RESIDENT ATTACHED PHOTOGRAPH</label>
+                                  <div class="mt-1">
+                                    <a href="{{ t.related_complaint.image_url }}" target="_blank">
+                                      <img src="{{ t.related_complaint.image_url }}" alt="Complaint Photo" class="img-fluid rounded border" style="max-height: 220px; object-fit: cover;">
+                                    </a>
+                                    <div class="small text-muted mt-1">Click image to open in full resolution.</div>
+                                  </div>
+                                </div>
+                              {% endif %}
+
+                              {% if t.completion_image_url %}
+                                <div class="mb-3">
+                                  <label class="small text-muted fw-bold">TECHNICIAN COMPLETION PHOTO</label>
+                                  <div class="mt-1">
+                                    <a href="{{ t.completion_image_url }}" target="_blank">
+                                      <img src="{{ t.completion_image_url }}" alt="Completion Photo" class="img-fluid rounded border" style="max-height: 220px; object-fit: cover;">
+                                    </a>
+                                  </div>
+                                </div>
+                              {% endif %}
+
+                              {% if t.completion_remarks %}
+                                <div class="mb-3">
+                                  <label class="small text-muted fw-bold">SUBMITTED COMPLETION REMARKS</label>
+                                  <div class="p-2 bg-success-subtle text-success-emphasis rounded border border-success-subtle small">
+                                    {{ t.completion_remarks }}
+                                  </div>
+                                </div>
+                              {% endif %}
+
+                              <!-- Update logs -->
+                              {% if t.updates.count() > 0 %}
+                                <div class="mt-4">
+                                  <label class="small text-muted fw-bold">UPDATE TIMELINE</label>
+                                  <ul class="list-group list-group-flush small border rounded">
+                                    {% for upd in t.updates %}
+                                      <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                          <span class="badge bg-secondary me-2">{{ upd.status }}</span>
+                                          <span>{{ upd.remarks or 'Status updated' }}</span>
+                                        </div>
+                                        <span class="text-muted">{{ upd.created_at.strftime('%d %b %H:%M') }}</span>
+                                      </li>
+                                    {% endfor %}
+                                  </ul>
+                                </div>
+                              {% endif %}
+                            </div>
+                            <div class="modal-footer bg-light py-2">
+                              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Modal for Task Progress Update -->
+                      <div class="modal fade" id="updateTaskModal{{ t.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                          <div class="modal-content border-0 shadow">
+                            <div class="modal-header bg-dark text-white">
+                              <h6 class="modal-title fw-bold">Update Order: {{ t.task_code }}</h6>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('employee.update_task', task_id=t.id) }}" enctype="multipart/form-data">
+                              <div class="modal-body p-4 text-start">
+                                <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis small py-2 mb-3">
+                                  <i class="bi bi-info-circle me-1"></i><strong>Workflow Note:</strong> Mark status as <strong>Completed (Work Done)</strong> when your repairs are finished. This submits your completion to the Chief Warden for official final resolution.
+                                </div>
+                                <div class="mb-3">
+                                  <label class="form-label">Update Work Status <span class="text-danger">*</span></label>
+                                  <select class="form-select" name="status" required>
+                                    <option value="Accepted" {% if t.status == 'Accepted' %}selected{% endif %}>Accepted (Received task)</option>
+                                    <option value="In Progress" {% if t.status == 'In Progress' %}selected{% endif %}>In Progress (Work in execution)</option>
+                                    <option value="Completed" {% if t.status == 'Completed' %}selected{% endif %}>Completed (Work Done — Submit to Warden)</option>
+                                  </select>
+                                </div>
+                                <div class="mb-3">
+                                  <label class="form-label">Technician Work Remarks</label>
+                                  <textarea class="form-control" name="remarks" rows="3" placeholder="Describe parts replaced, wiring tested, or maintenance work completed...">{{ t.completion_remarks or '' }}</textarea>
+                                </div>
+                                <div class="mb-3">
+                                  <label class="form-label">Upload Completion Photograph</label>
+                                  <input type="file" class="form-control" name="completion_photo" accept="image/*">
+                                  <div class="form-text small text-muted">Upload a clear photo of the repaired socket, tap, or equipment.</div>
+                                </div>
+                              </div>
+                              <div class="modal-footer bg-light py-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-hh-success btn-sm">Save Progress</button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                      <i class="bi bi-clipboard-check fs-2 text-success d-block mb-2"></i>
+                      You currently have zero active tasks assigned.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

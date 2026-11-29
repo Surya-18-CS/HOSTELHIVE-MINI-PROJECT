@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0B132B">
+  <meta name="format-detection" content="telephone=no">
+  <title>{% block title %}{{ app_name }} — Intelligent Campus Living{% endblock %}</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563EB'><path d='M12 2L2 9.5V21H22V9.5L12 2ZM12 6.5L18 11V19H6V11L12 6.5Z'/></svg>">
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Prevent theme flash script -->
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('hh-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        var savedScale = localStorage.getItem('hh-dock-scale');
+        if (savedScale) {
+          document.documentElement.style.setProperty('--hh-dock-scale', savedScale);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  
+  <!-- Bootstrap 5.3 & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <!-- HostelHive Design System & Liquid Glass CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/liquid-glass.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- Flash Messages Banner Container -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="position-fixed top-0 end-0 p-3" style="z-index: 1090; max-width: 420px;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-lg border-0 mb-2" role="alert">
+            <div class="d-flex align-items-center gap-2">
+              {% if category == 'success' %}
+                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+              {% elif category == 'danger' or category == 'error' %}
+                <i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
+              {% elif category == 'warning' %}
+                <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+              {% else %}
+                <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+              {% endif %}
+              <div class="small fw-medium">{{ message }}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <!-- Floating Universal Quick Navigation Dock (Back, Home, Top) -->
+  <div class="hh-floating-nav d-print-none" id="hhFloatingNav">
+    <!-- Draggable Grip Handle -->
+    <div class="hh-drag-handle" id="hhNavDragHandle" title="Drag to move dock anywhere (Double-click to reset)" aria-label="Drag Handle">
+      <i class="bi bi-grip-vertical"></i>
+    </div>
+
+    <button type="button" onclick="hhGoBack()" class="hh-nav-pill-btn" title="Back to Previous Page (Alt + Left)">
+      <i class="bi bi-arrow-left"></i>
+      <span>Back</span>
+    </button>
+    
+    {% if current_user.is_authenticated %}
+      {% if current_user.role == 'student' %}
+        <a href="{{ url_for('student.dashboard') }}" class="hh-nav-pill-btn" title="Student Dashboard">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Home</span>
+        </a>
+      {% elif current_user.role == 'warden' %}
+        <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-pill-btn" title="Warden Dashboard">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Home</span>
+        </a>
+      {% elif current_user.role == 'employee' %}
+        <a href="{{ url_for('employee.dashboard') }}" class="hh-nav-pill-btn" title="Staff Dashboard">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Home</span>
+        </a>
+      {% elif current_user.role == 'parent' %}
+        <a href="{{ url_for('parent.dashboard') }}" class="hh-nav-pill-btn" title="Parent Portal">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Home</span>
+        </a>
+      {% elif current_user.role in ['founder', 'superadmin'] %}
+        <a href="{{ url_for('founder.dashboard') }}" class="hh-nav-pill-btn" title="Command Center">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Home</span>
+        </a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('landing.index') }}" class="hh-nav-pill-btn" title="Main Home">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Home</span>
+      </a>
+    {% endif %}
+    
+    <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hh-nav-pill-btn d-none d-sm-inline-flex" title="Scroll to Top">
+      <i class="bi bi-arrow-up"></i>
+      <span>Top</span>
+    </button>
+
+    <!-- Dark / Light Theme Toggle -->
+    <button type="button" onclick="hhToggleTheme()" class="hh-nav-pill-btn" id="hhThemeToggleBtn" title="Toggle Dark / Light Theme">
+      <i class="bi bi-moon-stars-fill text-warning" id="hhThemeIcon"></i>
+      <span id="hhThemeLabel">Theme</span>
+    </button>
+
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('auth.logout') }}" class="hh-nav-pill-btn text-danger border-start ps-2" title="Log Out / Switch Account">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </a>
+    {% endif %}
+
+    <!-- Resize Grip Handle & Real-Time Size Indicator -->
+    <div class="hh-dock-size-pill" id="hhDockSizePill" aria-hidden="true">100%</div>
+    <div class="hh-resize-handle" id="hhNavResizeHandle" title="Resize Dock: Drag to resize smoothly • Click to cycle sizes • Double-click to reset" aria-label="Resize Handle">
+      <i class="bi bi-arrows-angle-expand"></i>
+    </div>
+  </div>
+
+  <!-- Floating HiveMate AI Launcher for Authenticated Users -->
+  {% if current_user.is_authenticated %}
+    <a href="{{ url_for('hive_mate.chat') }}" class="hh-hivemate-fab" id="hhHivemateFab" title="Ask HiveMate AI Companion (Drag to move)" aria-label="Ask HiveMate">
+      <i class="bi bi-stars"></i>
+    </a>
+  {% endif %}
+
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- HostelHive Core JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

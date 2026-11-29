@@ -1,0 +1,120 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}All-Hostel Operations — HOSTELHIVE FOUNDER{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white"><i class="bi bi-building text-info me-2"></i>Campus Residence Operations</h2>
+    <p class="text-muted small mb-0 font-mono">ALL-HOSTEL CLUSTER MATRIX // KRISHNA • TUNGA • BHADRA • SHARAVATHI</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for item in hostel_data %}
+  {% set h = item.hostel %}
+  <div class="col-12 col-lg-6">
+    <div class="fc-card h-100 p-4">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <span class="badge badge-cyan font-mono mb-1">{{ h.code }}</span>
+          <h4 class="fw-bold text-white mb-1">{{ h.name }} Hostel</h4>
+          <p class="text-muted small mb-0">{{ h.description }}</p>
+        </div>
+        <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#editHostelModal{{ h.id }}">
+          <i class="bi bi-gear-fill me-1"></i>Configure
+        </button>
+      </div>
+
+      <!-- Occupancy Telemetry -->
+      <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 mb-3 font-mono">
+        <div class="row g-2 text-center">
+          <div class="col-3 border-end border-secondary border-opacity-25">
+            <div class="text-muted small">CAPACITY</div>
+            <div class="h5 fw-bold text-white mb-0">{{ h.capacity }}</div>
+          </div>
+          <div class="col-3 border-end border-secondary border-opacity-25">
+            <div class="text-muted small">RESIDENTS</div>
+            <div class="h5 fw-bold text-info mb-0">{{ item.total_students }}</div>
+          </div>
+          <div class="col-3 border-end border-secondary border-opacity-25">
+            <div class="text-muted small">INSIDE</div>
+            <div class="h5 fw-bold text-success mb-0">{{ item.inside }}</div>
+          </div>
+          <div class="col-3">
+            <div class="text-muted small">OUTSIDE</div>
+            <div class="h5 fw-bold text-warning mb-0">{{ item.outside }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Administration & Staff -->
+      <div class="mb-3 font-mono small">
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+          <span class="text-muted">Chief Warden:</span>
+          <span class="text-white fw-semibold">{{ h.warden_name or 'Not Assigned' }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+          <span class="text-muted">Contact Phone:</span>
+          <span class="text-info">{{ h.contact_number or '—' }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+          <span class="text-muted">Open Tickets:</span>
+          <span class="text-warning fw-bold">{{ item.open_complaints }} / {{ item.total_complaints }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Assigned Employees:</span>
+          <span class="text-white">{{ item.employees|length }} technicians</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Pills -->
+      <div class="d-flex gap-2 mt-auto pt-2">
+        <a href="{{ url_for('founder.complaints', hostel=h.id) }}" class="btn btn-sm btn-outline-secondary flex-grow-1">
+          <i class="bi bi-tools me-1"></i>Tickets ({{ item.open_complaints }})
+        </a>
+        <a href="{{ url_for('founder.movements', hostel=h.id) }}" class="btn btn-sm btn-outline-secondary flex-grow-1">
+          <i class="bi bi-door-open me-1"></i>Movement Logs
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configure Hostel Modal -->
+  <div class="modal fade" id="editHostelModal{{ h.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-secondary text-white">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title font-mono text-info"><i class="bi bi-gear-fill me-2"></i>Configure {{ h.name }} Hostel</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form method="POST" action="{{ url_for('founder.update_hostel', hostel_id=h.id) }}">
+          <div class="modal-body text-start">
+            <div class="mb-3">
+              <label class="form-label small text-muted">Hostel Capacity (Beds)</label>
+              <input type="number" name="capacity" class="form-control form-control-dark" value="{{ h.capacity }}" required min="50">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small text-muted">Hostel Warden Name</label>
+              <input type="text" name="warden_name" class="form-control form-control-dark" value="{{ h.warden_name or '' }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small text-muted">Official Contact Number</label>
+              <input type="text" name="contact_number" class="form-control form-control-dark" value="{{ h.contact_number or '' }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small text-muted">Facility Description</label>
+              <textarea name="description" class="form-control form-control-dark" rows="3">{{ h.description or '' }}</textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-info">Update Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

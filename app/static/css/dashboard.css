@@ -1,0 +1,574 @@
+/* ==============================================================================
+   HOSTELHIVE DASHBOARD LAYOUT & WIDGETS
+   ============================================================================== */
+
+.hh-dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Sidebar */
+.hh-sidebar {
+  width: 260px;
+  background-color: var(--hh-navy-900);
+  color: #FFFFFF;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 1020;
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hh-sidebar-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hh-sidebar-nav {
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+}
+
+.hh-nav-section-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 12px 12px 6px;
+  margin-top: 8px;
+}
+
+.hh-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--hh-radius-sm);
+  color: #94A3B8;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.hh-nav-link i {
+  font-size: 1.125rem;
+  width: 20px;
+  text-align: center;
+}
+
+.hh-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.hh-nav-link.active {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.25) 0%, rgba(37, 99, 235, 0.05) 100%);
+  color: #60A5FA;
+  font-weight: 600;
+  border-left: 3px solid #3B82F6;
+}
+
+.hh-sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hh-user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.hh-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.hh-user-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hh-user-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hh-user-role {
+  font-size: 0.6875rem;
+  color: #94A3B8;
+  text-transform: capitalize;
+}
+
+/* Main Content Area */
+.hh-main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--hh-surface-bg);
+}
+
+/* Topbar */
+.hh-topbar {
+  height: 64px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 16px -4px rgba(11, 19, 43, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 1010;
+  transition: all 0.2s ease;
+}
+
+.hh-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hh-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Page Body Container */
+.hh-page-body {
+  padding: 28px;
+  flex-grow: 1;
+}
+
+/* Page Header */
+.hh-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hh-page-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--hh-navy-950);
+  margin: 0;
+}
+
+.hh-page-subtitle {
+  font-size: 0.875rem;
+  color: var(--hh-text-muted);
+  margin-top: 4px;
+}
+
+/* ==============================================================================
+   DASHBOARD STAT METRIC CARDS — COLLEGIATE BENTO ACCENT SYSTEM
+   ============================================================================== */
+.hh-stat-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: var(--hh-radius-lg);
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.hh-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.09);
+  border-color: #CBD5E1;
+}
+
+/* Subtle Top Identity Accent Stripe */
+.hh-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: transparent;
+  transition: all 0.25s ease;
+}
+
+.hh-stat-card:has(.hh-stat-icon-blue)::before { background: linear-gradient(90deg, #2563EB, #60A5FA); }
+.hh-stat-card:has(.hh-stat-icon-amber)::before { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+.hh-stat-card:has(.hh-stat-icon-emerald)::before { background: linear-gradient(90deg, #10B981, #34D399); }
+.hh-stat-card:has(.hh-stat-icon-violet)::before { background: linear-gradient(90deg, #6366F1, #A78BFA); }
+.hh-stat-card:has(.hh-stat-icon-rose)::before { background: linear-gradient(90deg, #EF4444, #F87171); }
+
+.hh-stat-label {
+  font-size: 0.78125rem;
+  font-weight: 700;
+  color: var(--hh-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.hh-stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--hh-navy-950);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hh-stat-subtext {
+  font-size: 0.75rem;
+  color: var(--hh-text-muted);
+  margin-top: 6px;
+}
+
+.hh-stat-icon-wrapper {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--hh-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.hh-stat-icon-blue { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); color: #1D4ED8; border: 1px solid #BFDBFE; }
+.hh-stat-icon-emerald { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); color: #047857; border: 1px solid #A7F3D0; }
+.hh-stat-icon-amber { background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); color: #B45309; border: 1px solid #FDE68A; }
+.hh-stat-icon-rose { background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%); color: #B91C1C; border: 1px solid #FECACA; }
+.hh-stat-icon-violet { background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); color: #4338CA; border: 1px solid #C7D2FE; }
+
+/* Dark mode stat icon overrides */
+[data-bs-theme="dark"] .hh-stat-icon-blue { background: rgba(37, 99, 235, 0.18) !important; color: #60A5FA !important; border-color: rgba(59, 130, 246, 0.35) !important; }
+[data-bs-theme="dark"] .hh-stat-icon-emerald { background: rgba(16, 185, 129, 0.18) !important; color: #34D399 !important; border-color: rgba(16, 185, 129, 0.35) !important; }
+[data-bs-theme="dark"] .hh-stat-icon-amber { background: rgba(245, 158, 11, 0.18) !important; color: #FBBF24 !important; border-color: rgba(245, 158, 11, 0.35) !important; }
+[data-bs-theme="dark"] .hh-stat-icon-rose { background: rgba(239, 68, 68, 0.18) !important; color: #F87171 !important; border-color: rgba(239, 68, 68, 0.35) !important; }
+[data-bs-theme="dark"] .hh-stat-icon-violet { background: rgba(99, 102, 241, 0.18) !important; color: #A78BFA !important; border-color: rgba(99, 102, 241, 0.35) !important; }
+[data-bs-theme="dark"] .hh-stat-card { background: rgba(15, 23, 42, 0.82) !important; border-color: rgba(255, 255, 255, 0.1) !important; }
+
+/* ==============================================================================
+   PROMINENT HOSTEL MOVEMENT CARD (STUDENT DASHBOARD)
+   ============================================================================== */
+.hh-movement-banner {
+  background: linear-gradient(135deg, #0B132B 0%, #1C2541 100%);
+  color: #FFFFFF;
+  border-radius: var(--hh-radius-lg);
+  padding: 24px;
+  box-shadow: var(--hh-shadow-lg);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.hh-movement-banner::after {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hh-movement-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: var(--hh-radius-full);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.hh-status-dot-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #10B981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulse-green 1.8s infinite;
+}
+
+.hh-status-dot-outside {
+  background-color: #F59E0B;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+  animation: pulse-amber 1.8s infinite;
+}
+
+@keyframes pulse-green {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@keyframes pulse-amber {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+.hh-btn-going-out {
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+  color: #FFFFFF;
+  border: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: var(--hh-radius-sm);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hh-btn-going-out:hover {
+  background: #B45309;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.5);
+  color: #FFFFFF;
+}
+
+.hh-btn-im-back {
+  background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  border: none;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: var(--hh-radius-sm);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hh-btn-im-back:hover {
+  background: #047857;
+  transform: translateY(-2px);
+  color: #FFFFFF;
+}
+
+/* ==============================================================================
+   RESPONSIVE DESIGN SYSTEM — ALL DEVICES (MOBILE, TABLET, LAPTOP, DESKTOP)
+   ============================================================================== */
+
+/* Backdrop for Mobile Sidebar Drawer */
+.hh-sidebar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1055;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.hh-sidebar-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Tablet & Mobile Breakpoint (<= 991.98px) */
+@media (max-width: 991.98px) {
+  .hh-dashboard-wrapper {
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .hh-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 85vw;
+    height: 100vh;
+    z-index: 1060;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+    box-shadow: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hh-sidebar.show {
+    transform: translateX(0);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.65);
+  }
+
+  .hh-main-content {
+    width: 100%;
+    min-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .hh-topbar {
+    padding: 0 16px;
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hh-page-body {
+    padding: 20px 16px;
+    width: 100%;
+  }
+
+  .hh-page-header {
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  .hh-page-title {
+    font-size: 1.35rem;
+  }
+
+  .hh-stat-card {
+    padding: 16px;
+  }
+
+  .hh-stat-value {
+    font-size: 1.5rem;
+  }
+}
+
+/* Smartphone Breakpoint (<= 576px) */
+@media (max-width: 576px) {
+  .hh-topbar {
+    padding: 10px 12px;
+  }
+
+  .hh-topbar-left {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hh-topbar-right {
+    gap: 8px;
+  }
+
+  .hh-page-body {
+    padding: 14px 10px;
+  }
+
+  .hh-page-title {
+    font-size: 1.2rem;
+  }
+
+  .hh-page-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .hh-movement-banner {
+    padding: 18px 14px;
+    border-radius: var(--hh-radius-md);
+  }
+
+  .hh-btn-going-out,
+  .hh-btn-im-back {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .hh-floating-nav {
+    bottom: 12px;
+    left: 12px;
+    padding: 4px 6px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .hh-nav-pill-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .hh-nav-pill-btn span {
+    display: inline;
+  }
+
+  .hh-hivemate-fab {
+    bottom: 14px;
+    right: 14px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.25rem;
+  }
+
+  .modal-dialog {
+    margin: 8px;
+    max-width: calc(100% - 16px);
+  }
+
+  /* Ensure touch friendly inputs & buttons (min 42px) */
+  .form-control, .form-select, .btn {
+    min-height: 42px;
+    font-size: 0.95rem;
+  }
+
+  /* Tables smooth horizontal touch scroll */
+  .table-responsive {
+    border-radius: var(--hh-radius-md);
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 12px;
+  }
+}
+

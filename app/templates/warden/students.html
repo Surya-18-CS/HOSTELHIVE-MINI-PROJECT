@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Student Resident Directory — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link active"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> Staff & Contractors</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Approved Resident Directory</span>
+      </div>
+      <div class="hh-topbar-right d-flex align-items-center gap-2">
+        <a href="{{ url_for('auth.student_register') }}" class="btn btn-hh-primary btn-sm d-inline-flex align-items-center gap-1">
+          <i class="bi bi-person-plus-fill"></i> Register New Student
+        </a>
+        <a href="{{ url_for('reports.export_csv', report_type='students') }}" class="btn btn-hh-secondary btn-sm">
+          <i class="bi bi-download me-1"></i> Export Residents CSV
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Active Student Residents</h2>
+          <p class="hh-page-subtitle">Search registered students, review hostel assignments, and verify parent phone numbers for automated SMS alerts.</p>
+        </div>
+      </div>
+
+      <!-- Filters & Search Bar -->
+      <div class="hh-card p-3 mb-4 bg-white">
+        <form method="GET" action="{{ url_for('warden.students') }}" class="row g-2 align-items-center">
+          <div class="col-md-3">
+            <input type="text" class="form-control form-control-sm" name="q" value="{{ search_query or '' }}" placeholder="Search name, ID, USN, room...">
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" name="hostel">
+              <option value="">All Hostels</option>
+              {% for h in hostels %}
+                <option value="{{ h.id }}" {% if selected_hostel|int == h.id %}selected{% endif %}>{{ h.name }} Hostel</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" name="branch">
+              <option value="">All Academic Branches</option>
+              {% for b in branches %}
+                <option value="{{ b.id }}" {% if selected_branch|int == b.id %}selected{% endif %}>{{ b.code }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-hh-primary btn-sm flex-grow-1"><i class="bi bi-filter me-1"></i> Filter</button>
+            <a href="{{ url_for('warden.students') }}" class="btn btn-hh-secondary btn-sm">Reset</a>
+          </div>
+        </form>
+      </div>
+
+      <!-- Residents Table -->
+      <div class="hh-card">
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Full Name</th>
+                  <th>USN</th>
+                  <th>Hostel & Room</th>
+                  <th>Department</th>
+                  <th>Current Movement</th>
+                  <th>Parent Contact (SMS Status)</th>
+                  <th>Verification</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in students %}
+                  {% set parent = s.parent_contacts.first() %}
+                  <tr>
+                    <td class="fw-bold text-primary font-monospace">{{ s.student_id }}</td>
+                    <td class="fw-bold text-dark">{{ s.full_name }}</td>
+                    <td class="font-monospace small">{{ s.usn or '—' }}</td>
+                    <td>
+                      <span class="hh-badge hh-badge-hostel-{{ s.hostel.name|lower }}">
+                        {{ s.hostel.name }}
+                      </span>
+                      <strong class="ms-1">{{ s.room_number }}</strong>
+                    </td>
+                    <td>{{ s.branch.code }} (Yr {{ s.year_of_study }})</td>
+                    <td>
+                      {% if s.current_movement_status == 'INSIDE' %}
+                        <span class="hh-badge hh-badge-inside">INSIDE</span>
+                      {% else %}
+                        <span class="hh-badge hh-badge-outside">OUTSIDE</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if parent %}
+                        <div class="fw-semibold small text-dark">{{ parent.parent_name }} ({{ parent.relationship }})</div>
+                        <div class="text-muted small">{{ parent.parent_phone }}</div>
+                      {% else %}
+                        <span class="text-muted small">Not submitted by student</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if parent %}
+                        {% if parent.is_verified %}
+                          <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="bi bi-shield-check me-1"></i> SMS Active
+                          </span>
+                        {% else %}
+                          <form method="POST" action="{{ url_for('warden.verify_parent_contact', student_id=s.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-outline-success btn-sm py-1 px-2" title="Verify parent phone to enable automated exit SMS">
+                              <i class="bi bi-check-lg me-1"></i> Verify Phone
+                            </button>
+                          </form>
+                        {% endif %}
+                      {% else %}
+                        <span class="text-muted small">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                      No matching student residents found.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Student Resident</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{{ url_for('student.notifications') }}" class="hh-nav-link active"><i class="bi bi-bell"></i> Notifications</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+            <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Notification Center</span>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Notifications & System Updates</h2>
+          <p class="hh-page-subtitle">Real-time alerts regarding registration approvals, complaint assignments, and movement logs.</p>
+        </div>
+      </div>
+
+      <div class="hh-card">
+        <div class="hh-card-body p-0">
+          <div class="list-group list-group-flush">
+            {% for n in notifications %}
+              <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                <div class="p-2 rounded-circle bg-primary-subtle text-primary mt-1">
+                  <i class="bi bi-bell-fill"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <h6 class="fw-bold text-dark mb-0">{{ n.title }}</h6>
+                    <span class="text-muted small">{{ n.created_at.strftime('%d %b, %I:%M %p') }}</span>
+                  </div>
+                  <p class="text-muted small mb-1">{{ n.message }}</p>
+                  {% if n.link_url %}
+                    <a href="{{ n.link_url }}" class="small fw-semibold text-primary">View details <i class="bi bi-arrow-right"></i></a>
+                  {% endif %}
+                </div>
+              </div>
+            {% else %}
+              <div class="p-5 text-center text-muted">
+                <i class="bi bi-bell-slash fs-2 text-secondary d-block mb-2"></i>
+                You're all caught up! No unread notifications.
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

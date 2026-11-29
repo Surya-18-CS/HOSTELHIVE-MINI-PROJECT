@@ -1,0 +1,217 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}Complaint Override Center — HOSTELHIVE FOUNDER{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white"><i class="bi bi-tools text-info me-2"></i>Global Complaint & Incident Control</h2>
+    <p class="text-muted small mb-0 font-mono">EXECUTIVE OVERRIDE CONSOLE // PRIORITY • AUTHENTICITY • WORKFLOW REASSIGNMENT</p>
+  </div>
+</div>
+
+<!-- Filters Form -->
+<div class="fc-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-center">
+    <div class="col-md-3">
+      <select name="hostel" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Hostels</option>
+        {% for h in hostels %}
+        <option value="{{ h.id }}" {% if selected_hostel|int == h.id %}selected{% endif %}>{{ h.name }} Hostel</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="priority" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Priorities</option>
+        <option value="Highest Priority" {% if selected_priority == 'Highest Priority' %}selected{% endif %}>Highest Priority (Urgent)</option>
+        <option value="Medium Priority" {% if selected_priority == 'Medium Priority' %}selected{% endif %}>Medium Priority</option>
+        <option value="Low Priority" {% if selected_priority == 'Low Priority' %}selected{% endif %}>Low Priority</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="authenticity" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Authenticity</option>
+        <option value="Likely Genuine" {% if selected_authenticity == 'Likely Genuine' %}selected{% endif %}>Likely Genuine</option>
+        <option value="Needs Verification" {% if selected_authenticity == 'Needs Verification' %}selected{% endif %}>Needs Verification</option>
+        <option value="Potentially Suspicious" {% if selected_authenticity == 'Potentially Suspicious' %}selected{% endif %}>Potentially Suspicious</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="Submitted" {% if selected_status == 'Submitted' %}selected{% endif %}>Submitted</option>
+        <option value="Pending Warden Verification" {% if selected_status == 'Pending Warden Verification' %}selected{% endif %}>Pending Verification</option>
+        <option value="Assigned" {% if selected_status == 'Assigned' %}selected{% endif %}>Assigned</option>
+        <option value="In Progress" {% if selected_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+        <option value="Resolved" {% if selected_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+        <option value="Declined" {% if selected_status == 'Declined' %}selected{% endif %}>Declined</option>
+      </select>
+    </div>
+  </form>
+</div>
+
+<!-- Complaints Table -->
+<div class="fc-card">
+  <div class="fc-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Resident / Room</th>
+            <th>Incident Title & Description</th>
+            <th>AI Priority</th>
+            <th>AI Authenticity</th>
+            <th>Assigned Staff</th>
+            <th>Status</th>
+            <th>Submitted</th>
+            <th class="text-end">Executive Override</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          <tr>
+            <td class="font-mono text-info fw-bold">{{ c.complaint_code }}</td>
+            <td>
+              <div class="text-white small fw-semibold">{{ c.student.full_name }}</div>
+              <small class="text-muted font-mono">{{ c.hostel.name }} • Room {{ c.room_number }}</small>
+            </td>
+            <td>
+              <div class="fw-semibold text-white text-truncate" style="max-width: 240px;">{{ c.title }}</div>
+              <small class="text-muted text-truncate d-block" style="max-width: 240px;" title="{{ c.description }}">{{ c.description }}</small>
+            </td>
+            <td>
+              {% if c.final_priority in ['Highest Priority', 'High Priority'] %}
+              <span class="badge badge-rose" title="{{ c.ai_priority_reason }}"><i class="bi bi-lightning-fill"></i> High</span>
+              {% elif c.final_priority == 'Medium Priority' %}
+              <span class="badge badge-electric" title="{{ c.ai_priority_reason }}">Medium</span>
+              {% else %}
+              <span class="badge badge-emerald" title="{{ c.ai_priority_reason }}">Low</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.ai_authenticity == 'Potentially Suspicious' %}
+              <span class="badge badge-rose" title="{{ c.ai_authenticity_reason }}"><i class="bi bi-shield-slash"></i> Suspicious</span>
+              {% elif c.ai_authenticity == 'Needs Verification' %}
+              <span class="badge badge-amber" title="{{ c.ai_authenticity_reason }}"><i class="bi bi-shield-exclamation"></i> Verify</span>
+              {% else %}
+              <span class="badge badge-emerald" title="{{ c.ai_authenticity_reason }}"><i class="bi bi-shield-check"></i> Genuine</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.assigned_employee %}
+              <div class="small text-white">{{ c.assigned_employee.full_name }}</div>
+              <small class="text-muted">{{ c.assigned_employee.specialization }}</small>
+              {% else %}
+              <span class="text-muted small">Unassigned</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-dark border border-secondary">{{ c.status }}</span>
+              {% if c.is_overdue %}
+              <div class="badge badge-rose mt-1 d-block" style="font-size: 0.6rem;">OVERDUE</div>
+              {% endif %}
+            </td>
+            <td class="small font-mono text-muted">{{ c.created_at.strftime('%d %b %Y') }}</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#overrideModal{{ c.id }}">
+                <i class="bi bi-sliders2 me-1"></i>Override
+              </button>
+
+              <!-- Modal Override -->
+              <div class="modal fade" id="overrideModal{{ c.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content bg-dark border-secondary text-white text-start">
+                    <div class="modal-header border-secondary">
+                      <h6 class="modal-title font-mono text-info"><i class="bi bi-sliders2 me-2"></i>Executive Override: {{ c.complaint_code }}</h6>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('founder.override_complaint', complaint_id=c.id) }}">
+                      <div class="modal-body">
+                        <!-- Action Selector -->
+                        <div class="mb-3">
+                          <label class="form-label small text-muted">Override Action Type</label>
+                          <select name="action" class="form-select form-select-dark" id="overrideActionSelect{{ c.id }}" onchange="updateOverrideFields({{ c.id }})">
+                            <option value="priority">Override Priority Level</option>
+                            <option value="status">Force Status Change</option>
+                            <option value="assign">Reassign Staff / Contractor</option>
+                          </select>
+                        </div>
+
+                        <!-- Priority Selection -->
+                        <div class="mb-3" id="priorityField{{ c.id }}">
+                          <label class="form-label small text-muted">New Priority Level</label>
+                          <select name="new_priority" class="form-select form-select-dark">
+                            <option value="Highest Priority" {% if c.final_priority == 'Highest Priority' %}selected{% endif %}>Highest Priority (Immediate Life/Safety SLA)</option>
+                            <option value="Medium Priority" {% if c.final_priority == 'Medium Priority' %}selected{% endif %}>Medium Priority (Standard SLA)</option>
+                            <option value="Low Priority" {% if c.final_priority == 'Low Priority' %}selected{% endif %}>Low Priority (Scheduled Maintenance)</option>
+                          </select>
+                        </div>
+
+                        <!-- Status Selection -->
+                        <div class="mb-3 d-none" id="statusField{{ c.id }}">
+                          <label class="form-label small text-muted">New Status Target</label>
+                          <select name="new_status" class="form-select form-select-dark">
+                            <option value="Submitted">Submitted (Unassigned)</option>
+                            <option value="Pending Warden Verification">Pending Verification</option>
+                            <option value="Assigned">Assigned</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved (Close Ticket)</option>
+                            <option value="Declined">Declined</option>
+                          </select>
+                        </div>
+
+                        <!-- Staff Reassignment Selection -->
+                        <div class="mb-3 d-none" id="assignField{{ c.id }}">
+                          <label class="form-label small text-muted">Assign Qualified Technician</label>
+                          <select name="employee_id" class="form-select form-select-dark">
+                            {% for emp in employees %}
+                            <option value="{{ emp.id }}" {% if c.assigned_employee_id == emp.id %}selected{% endif %}>{{ emp.full_name }} ({{ emp.designation }} • {{ emp.specialization }})</option>
+                            {% endfor %}
+                          </select>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label small text-muted">Override Justification (Logged to Audit Trail)</label>
+                          <input type="text" name="remarks" class="form-control form-control-dark" placeholder="Executive decision rationale..." required>
+                        </div>
+                      </div>
+                      <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-info">Apply Override</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="9" class="text-center py-4 text-muted small font-mono">No maintenance complaints match the specified query filters.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateOverrideFields(id) {
+  var action = document.getElementById('overrideActionSelect' + id).value;
+  document.getElementById('priorityField' + id).classList.add('d-none');
+  document.getElementById('statusField' + id).classList.add('d-none');
+  document.getElementById('assignField' + id).classList.add('d-none');
+
+  if (action === 'priority') {
+    document.getElementById('priorityField' + id).classList.remove('d-none');
+  } else if (action === 'status') {
+    document.getElementById('statusField' + id).classList.remove('d-none');
+  } else if (action === 'assign') {
+    document.getElementById('assignField' + id).classList.remove('d-none');
+  }
+}
+</script>
+{% endblock %}

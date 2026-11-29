@@ -1,0 +1,121 @@
+{% extends "parent/base_parent.html" %}
+
+{% block parent_title %}Complaint {{ complaint.complaint_code }} — Parent Portal — HOSTELHIVE{% endblock %}
+{% block topbar_title %}Ticket Details: {{ complaint.complaint_code }}{% endblock %}
+
+{% block parent_body %}
+<!-- Breadcrumb Navigation -->
+<div class="mb-4">
+  <a href="{{ url_for('parent.complaints') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i> Back to Son's Complaints
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Complaint Overview & Description -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+        <div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">{{ complaint.complaint_code }}</span>
+          <span class="badge bg-light text-dark border ms-1">{{ complaint.category }}</span>
+        </div>
+        <div>
+          {% if complaint.status == 'Resolved' or complaint.status == 'Verified' %}
+            <span class="badge bg-success text-white px-3 py-2"><i class="bi bi-check-circle me-1"></i>{{ complaint.status }}</span>
+          {% elif complaint.status == 'In Progress' %}
+            <span class="badge bg-info text-dark px-3 py-2"><i class="bi bi-gear me-1"></i>In Progress</span>
+          {% elif complaint.status == 'Assigned' %}
+            <span class="badge bg-primary text-white px-3 py-2"><i class="bi bi-person-check me-1"></i>Assigned</span>
+          {% else %}
+            <span class="badge bg-secondary text-white px-3 py-2">{{ complaint.status }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <h4 class="fw-bold text-dark mb-3">{{ complaint.title }}</h4>
+
+        <div class="p-3 rounded-3 bg-light border mb-4">
+          <div class="text-muted small fw-semibold text-uppercase mb-1">Issue Description</div>
+          <div class="text-dark" style="line-height: 1.6; white-space: pre-wrap;">{{ complaint.description }}</div>
+        </div>
+
+        {% if complaint.image_url %}
+        <div class="mb-4">
+          <div class="text-muted small fw-semibold text-uppercase mb-2">Photo Evidence Attached by Student</div>
+          <img src="{{ url_for('uploaded_file', filename=complaint.image_url) }}" alt="Issue Photo" class="img-fluid rounded-3 border" style="max-height: 320px;">
+        </div>
+        {% endif %}
+
+        {% if complaint.ai_triage %}
+        <div class="p-3 rounded-3 border mb-4" style="background: rgba(14, 165, 233, 0.05); border-color: rgba(14, 165, 233, 0.2) !important;">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-cpu text-info fs-5"></i>
+            <strong class="text-dark small">Gemini AI Automated Maintenance Analysis</strong>
+          </div>
+          <div class="small text-muted mb-1"><strong>Action Category:</strong> {{ complaint.ai_triage.suggested_category }}</div>
+          <div class="small text-muted mb-1"><strong>Urgency Level:</strong> {{ complaint.ai_triage.urgency_level }}</div>
+          <div class="small text-muted"><strong>Summary:</strong> {{ complaint.ai_triage.summary }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Resolution Notes if any -->
+        {% if complaint.resolution_remarks %}
+        <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <strong class="text-success small">Technician Completion &amp; Resolution Remarks</strong>
+          </div>
+          <div class="small text-dark">{{ complaint.resolution_remarks }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Ticket Meta & Assigned Staff -->
+  <div class="col-lg-4">
+    <!-- Ticket Details Card -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-bottom py-3 px-4">
+        <h5 class="fw-bold mb-0 text-dark">Ticket Metadata</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3 pb-3 border-bottom">
+          <div class="text-muted small">Submitted By:</div>
+          <div class="fw-bold text-dark">{{ student.full_name }}</div>
+          <div class="small text-muted font-monospace">{{ student.student_id }} • Room {{ complaint.room_number }}</div>
+        </div>
+
+        <div class="mb-3 pb-3 border-bottom">
+          <div class="text-muted small">Submission Timestamp:</div>
+          <div class="fw-semibold text-dark">{{ complaint.created_at.strftime('%d %B %Y') }}</div>
+          <div class="small text-muted font-monospace">{{ complaint.created_at.strftime('%I:%M %p') }}</div>
+        </div>
+
+        <div class="mb-3 pb-3 border-bottom">
+          <div class="text-muted small">Assigned Maintenance Staff:</div>
+          {% if complaint.assigned_employee %}
+            <div class="fw-bold text-dark">{{ complaint.assigned_employee.full_name }}</div>
+            <div class="small text-success fw-semibold">{{ complaint.assigned_employee.designation }}</div>
+            <div class="small text-muted font-monospace mt-1"><i class="bi bi-telephone-fill me-1"></i>{{ complaint.assigned_employee.phone_number }}</div>
+          {% else %}
+            <div class="text-muted font-italic small">Pending warden task allocation</div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div class="text-muted small">Target Resolution Deadline:</div>
+          <div class="small text-dark font-monospace">
+            {% if complaint.deadline_at %}
+              {{ complaint.deadline_at.strftime('%d %b %Y, %I:%M %p') }}
+            {% else %}
+              Standard 24-48 Hour SLA
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

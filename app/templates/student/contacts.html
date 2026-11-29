@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Hostel Staff Contacts — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Student Resident</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
+      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
+      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
+      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link active"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
+      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
+      <a href="{{ url_for('student.profile') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> My Profile</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+            <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Staff Contact Directory</span>
+      </div>
+      <div class="hh-topbar-right">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+          {{ student.hostel.name }} Hostel Staff
+        </span>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">{{ student.hostel.name }} Hostel Staff Contacts</h2>
+          <p class="hh-page-subtitle">Direct mobile contact directory for your room keeper, ward boy, and on-duty facility supervisors.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for contact in contacts %}
+          <div class="col-md-6 col-lg-4">
+            <div class="hh-card h-100">
+              <div class="hh-card-body d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-secondary-subtle text-secondary fw-semibold">
+                      {{ contact.designation }}
+                    </span>
+                    {% if contact.is_emergency %}
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                        <i class="bi bi-lightning-fill"></i> 24x7 Emergency
+                      </span>
+                    {% endif %}
+                  </div>
+                  
+                  <h5 class="fw-bold text-dark mb-1">{{ contact.name }}</h5>
+                  <div class="text-muted small mb-3">
+                    <i class="bi bi-geo-alt me-1"></i> Area: {{ contact.assigned_block }}<br>
+                    <i class="bi bi-clock me-1"></i> Duty Shift: {{ contact.duty_timing }}
+                  </div>
+                </div>
+
+                <div class="pt-3 border-top mt-2">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="text-muted" style="font-size: 0.7rem;">MOBILE NUMBER</div>
+                      <div class="fw-bold text-dark">{{ contact.phone_number }}</div>
+                    </div>
+                    <!-- One-Tap Mobile Call Button -->
+                    <a href="tel:{{ contact.phone_number }}" class="btn btn-hh-success btn-sm px-3">
+                      <i class="bi bi-telephone-fill me-1"></i> Call
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <div class="hh-card p-5 text-center text-muted">
+              <i class="bi bi-person-x fs-2 d-block mb-2 text-secondary"></i>
+              No specific staff records configured for this hostel block yet. Please contact the Chief Warden office.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

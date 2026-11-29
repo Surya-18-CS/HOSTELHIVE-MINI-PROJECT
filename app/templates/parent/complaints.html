@@ -1,0 +1,144 @@
+{% extends "parent/base_parent.html" %}
+
+{% block parent_title %}Ward Complaints — Parent Portal — HOSTELHIVE{% endblock %}
+{% block topbar_title %}Son's Hostel Maintenance Complaints{% endblock %}
+
+{% block parent_body %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">Maintenance &amp; Facility Issues</h3>
+    <p class="text-muted small mb-0">
+      Track complaints filed exclusively by your son <strong>{{ student.full_name }}</strong> (Room {{ student.room_number }}, {{ student.hostel.name }} Hostel).
+    </p>
+  </div>
+  <div>
+    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 fw-semibold">
+      <i class="bi bi-lock-fill me-1"></i> Strictly Isolated to Ward Records
+    </span>
+  </div>
+</div>
+
+<!-- Metrics Bar -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+      <span class="text-muted small fw-semibold text-uppercase">Total Submitted</span>
+      <h3 class="fw-bold text-dark mb-0 mt-1">{{ complaints|length }}</h3>
+      <span class="small text-muted">All-time tickets</span>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+      <span class="text-muted small fw-semibold text-uppercase">Resolved / Verified</span>
+      <h3 class="fw-bold text-success mb-0 mt-1">
+        {{ complaints|selectattr('status', 'in', ['Resolved', 'Verified'])|list|length }}
+      </h3>
+      <span class="small text-success"><i class="bi bi-check-circle me-1"></i>Successfully closed</span>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+      <span class="text-muted small fw-semibold text-uppercase">In Progress / Assigned</span>
+      <h3 class="fw-bold text-info mb-0 mt-1">
+        {{ complaints|selectattr('status', 'in', ['Assigned', 'In Progress'])|list|length }}
+      </h3>
+      <span class="small text-info"><i class="bi bi-tools me-1"></i>Staff active</span>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+      <span class="text-muted small fw-semibold text-uppercase">Pending Triage</span>
+      <h3 class="fw-bold text-warning mb-0 mt-1">
+        {{ complaints|selectattr('status', 'equalto', 'Submitted')|list|length }}
+      </h3>
+      <span class="small text-warning"><i class="bi bi-hourglass-split me-1"></i>Awaiting assignment</span>
+    </div>
+  </div>
+</div>
+
+<!-- Complaints Table -->
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-ticket-detailed text-warning me-2"></i>Tickets Registered by {{ student.full_name }}</h5>
+    <span class="badge bg-light text-dark border">{{ complaints|length }} Tickets</span>
+  </div>
+  <div class="card-body p-0">
+    {% if complaints %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light small text-muted text-uppercase">
+            <tr>
+              <th class="ps-4">Ticket Code</th>
+              <th>Category</th>
+              <th>Title &amp; Summary</th>
+              <th>Assigned Staff</th>
+              <th>Status</th>
+              <th>Submitted Date</th>
+              <th class="pe-4 text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            {% for c in complaints %}
+            <tr>
+              <td class="ps-4 font-monospace fw-bold text-primary">{{ c.complaint_code }}</td>
+              <td>
+                <span class="badge bg-light text-dark border">{{ c.category }}</span>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">{{ c.title }}</div>
+                <div class="text-muted text-truncate" style="max-width: 320px; font-size: 0.75rem;">
+                  {{ c.description }}
+                </div>
+              </td>
+              <td>
+                {% if c.assigned_employee %}
+                  <div class="fw-semibold text-dark">{{ c.assigned_employee.full_name }}</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">{{ c.assigned_employee.designation }}</div>
+                {% else %}
+                  <span class="text-muted small font-italic">Unassigned</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if c.status == 'Resolved' or c.status == 'Verified' %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                    <i class="bi bi-check-circle me-1"></i>{{ c.status }}
+                  </span>
+                {% elif c.status == 'In Progress' %}
+                  <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">
+                    <i class="bi bi-gear-wide-connected me-1"></i>{{ c.status }}
+                  </span>
+                {% elif c.status == 'Assigned' %}
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                    <i class="bi bi-person-check me-1"></i>{{ c.status }}
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                    <i class="bi bi-hourglass-split me-1"></i>{{ c.status }}
+                  </span>
+                {% endif %}
+              </td>
+              <td class="text-nowrap text-muted">
+                {{ c.created_at.strftime('%d %b %Y') }}
+                <div style="font-size: 0.72rem;">{{ c.created_at.strftime('%I:%M %p') }}</div>
+              </td>
+              <td class="pe-4 text-end">
+                <a href="{{ url_for('parent.complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-outline-primary py-1 px-3">
+                  <i class="bi bi-eye me-1"></i> Details
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-5 text-center text-muted">
+        <i class="bi bi-check2-circle fs-1 text-success opacity-50 mb-2"></i>
+        <h5 class="fw-bold text-dark">No Complaints on Record</h5>
+        <p class="mb-0 small">Your ward {{ student.full_name }} has not reported any maintenance or room issues.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

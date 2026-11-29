@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements Manager — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('warden.announcements') }}" class="hh-nav-link active"><i class="bi bi-megaphone"></i> Announcements</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Hostel Broadcasts & Circulars</span>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Campus & Hostel Announcements</h2>
+          <p class="hh-page-subtitle">Publish official circulars with automated notification dispatch to student resident dashboards.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Publish Announcement Form -->
+        <div class="col-lg-5">
+          <div class="hh-card">
+            <div class="hh-card-header bg-white">
+              <h5 class="hh-card-title text-primary"><i class="bi bi-send text-primary"></i> Publish Announcement</h5>
+            </div>
+            <div class="hh-card-body p-4">
+              <form method="POST" action="{{ url_for('warden.announcements') }}">
+                <div class="mb-3">
+                  <label class="form-label">Announcement Title <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" name="title" placeholder="e.g. Water Tank Sanitization Notice" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Category</label>
+                  <select class="form-select" name="category" required>
+                    <option value="General">General Notice</option>
+                    <option value="Maintenance">Maintenance Alert</option>
+                    <option value="Mess">Mess / Dining Update</option>
+                    <option value="Events">Hostel Events & Sports</option>
+                    <option value="Emergency">Emergency / Urgency</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Target Hostel</label>
+                  <select class="form-select" name="hostel_id">
+                    <option value="">All 4 Hostels (Campus-wide)</option>
+                    {% for h in hostels %}
+                      <option value="{{ h.id }}">{{ h.name }} Hostel Only</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Full Circular Description <span class="text-danger">*</span></label>
+                  <textarea class="form-control" name="description" rows="4" placeholder="Detailed message for residents..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-hh-primary w-100 py-2">
+                  <i class="bi bi-broadcast me-1"></i> Broadcast to Students
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Published Notices List -->
+        <div class="col-lg-7">
+          <div class="hh-card">
+            <div class="hh-card-header bg-white">
+              <h5 class="hh-card-title"><i class="bi bi-archive text-primary"></i> Active Announcements</h5>
+            </div>
+            <div class="hh-card-body p-0">
+              <div class="list-group list-group-flush">
+                {% for a in announcements %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge bg-secondary-subtle text-secondary">{{ a.category }}</span>
+                      <span class="small text-muted">{{ a.publication_date.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1">{{ a.title }}</h6>
+                    <p class="small text-muted mb-2">{{ a.description }}</p>
+                    <div class="small text-muted">
+                      Target: <strong>{% if a.hostel %}{{ a.hostel.name }} Hostel{% else %}All Hostels{% endif %}</strong>
+                    </div>
+                  </div>
+                {% else %}
+                  <div class="p-4 text-center text-muted small">No announcements published yet.</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

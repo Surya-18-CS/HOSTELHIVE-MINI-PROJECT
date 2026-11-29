@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Predictive Maintenance Analytics — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
+      <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link"><i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier</a>
+      <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link active"><i class="bi bi-activity text-warning"></i> Predictive Maintenance</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Predictive Facility Maintenance</span>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">AI Predictive Equipment Health & Outage Prevention</h2>
+          <p class="hh-page-subtitle">Historical complaint frequency analysis identifying failing water pumps, electrical panels, and plumbing pipelines before breakdown.</p>
+        </div>
+      </div>
+
+      <!-- Overview Alert -->
+      <div class="alert alert-warning border-0 d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-activity fs-4 text-warning"></i>
+        <div class="small">
+          <strong>Explainable Trend Detection:</strong> The system clusters recurring complaint records across Krishna, Tunga, Bhadra, and Sharavathi hostels. Wardens review and approve all preventive dispatches.
+        </div>
+      </div>
+
+      <!-- Insights Grid -->
+      <div class="row g-4 mb-4">
+        {% for ins in insights %}
+          <div class="col-lg-6">
+            <div class="hh-card h-100 {% if ins.risk_level in ['High', 'Critical'] %}border-danger{% else %}border-warning{% endif %}">
+              <div class="hh-card-header bg-white">
+                <div class="d-flex justify-content-between align-items-center w-100">
+                  <span class="hh-badge hh-badge-hostel-{{ ins.hostel.name|lower }}">
+                    {{ ins.hostel.name }} Hostel
+                  </span>
+                  {% if ins.risk_level == 'High' or ins.risk_level == 'Critical' %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold">
+                      <i class="bi bi-exclamation-triangle-fill me-1"></i> High Failure Risk
+                    </span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle fw-bold">
+                      Moderate Risk
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="hh-card-body d-flex flex-column justify-content-between">
+                <div>
+                  <h5 class="fw-bold text-dark mb-1">{{ ins.equipment_name }}</h5>
+                  <div class="text-muted small mb-3">Category: {{ ins.category }} • {{ ins.incident_count }} recurring incident(s) in last 60 days</div>
+                  
+                  <div class="bg-light p-3 rounded border mb-3 small">
+                    <strong class="text-dark d-block mb-1">Historical Evidence:</strong>
+                    <span class="text-muted">{{ ins.observation_summary }}</span>
+                  </div>
+
+                  <div class="bg-white p-3 rounded border border-warning-subtle small">
+                    <strong class="text-warning-emphasis d-block mb-1"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Recommended Action:</strong>
+                    <span class="text-dark">{{ ins.preventive_recommendation }}</span>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-top mt-3">
+                  <form method="POST" action="{{ url_for('reports.action_maintenance_insight', insight_id=ins.id) }}">
+                    <button type="submit" class="btn btn-hh-primary btn-sm w-100">
+                      <i class="bi bi-check-circle me-1"></i> Approve & Dispatch Preventive Task
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <div class="hh-card p-5 text-center text-muted">
+              <i class="bi bi-check-circle fs-2 text-success d-block mb-2"></i>
+              No recurring equipment breakdown patterns detected across any hostel. Facility equipment operating within normal reliability parameters.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

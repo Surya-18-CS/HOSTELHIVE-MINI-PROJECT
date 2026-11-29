@@ -1,0 +1,468 @@
+{% extends "parent/base_parent.html" %}
+
+{% block parent_title %}Parent Dashboard — HOSTELHIVE{% endblock %}
+{% block topbar_title %}Parent Safety Overview{% endblock %}
+
+{% block parent_body %}
+<!-- Top Welcome Banner -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+  <div class="card-body p-4 text-white">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1 small">
+            <i class="bi bi-shield-check me-1"></i> VERIFIED PARENT SESSION
+          </span>
+          <span class="text-light opacity-50 small font-monospace">{{ contact.parent_phone }}</span>
+        </div>
+        <h2 class="fw-bold text-white mb-2" style="letter-spacing: -0.02em;">
+          Welcome, {{ contact.parent_name }}
+        </h2>
+        <p class="text-light opacity-75 mb-0" style="font-size: 0.95rem;">
+          You are viewing official hostel records for your son/ward: 
+          <strong class="text-white">{{ student.full_name }}</strong> 
+          ({{ student.student_id }}{% if student.usn %} • USN: {{ student.usn }}{% endif %}), 
+          resident of <strong class="text-warning">{{ student.hostel.name }} Hostel (Room {{ student.room_number }})</strong>.
+        </p>
+      </div>
+
+      <div class="col-lg-4 text-lg-end">
+        {% if student.current_movement_status == 'INSIDE' %}
+          <div class="p-3 rounded-3 border border-success border-opacity-25 d-inline-block text-start" style="background: rgba(16, 185, 129, 0.12);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="spinner-grow spinner-grow-sm text-success"></span>
+              <strong class="text-success small">STATUS: INSIDE HOSTEL</strong>
+            </div>
+            <div class="small text-light opacity-90">
+              Clocked safely within {{ student.hostel.name }} hostel premises.
+            </div>
+          </div>
+        {% else %}
+          <div class="p-3 rounded-3 border border-warning border-opacity-25 d-inline-block text-start" style="background: rgba(245, 158, 11, 0.15);">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="spinner-grow spinner-grow-sm text-warning"></span>
+              <strong class="text-warning small">STATUS: CURRENTLY OUTSIDE</strong>
+            </div>
+            <div class="small text-light opacity-90">
+              <strong>Departed At:</strong> {{ active_movement.actual_exit_at.strftime('%I:%M %p, %d %b') if active_movement else 'Recently' }}<br>
+              <strong>Destination:</strong> {{ active_movement.destination if active_movement else 'External' }}<br>
+              <strong>Expected Return:</strong> {{ active_movement.expected_return_at.strftime('%I:%M %p, %d %b') if active_movement else 'Today' }}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 1-Tap Telegram Movement Alerts Card -->
+{% if contact and contact.telegram_chat_id %}
+  <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(14, 165, 233, 0.08)); border: 1px solid rgba(16, 185, 129, 0.3) !important;">
+    <div class="card-body p-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+          <i class="bi bi-telegram fs-4"></i>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h6 class="fw-bold mb-0 text-dark">Telegram Movement Alerts: ACTIVE</h6>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+              <i class="bi bi-check-circle-fill me-1"></i> Connected (Chat ID: {{ contact.telegram_chat_id }})
+            </span>
+          </div>
+          <small class="text-muted d-block mt-1">
+            Real-time physical gate alerts are delivered directly to your Telegram when {{ student.full_name }} checks in or out.
+          </small>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ telegram_auto_link }}" target="_blank" class="btn btn-sm btn-outline-success fw-semibold d-inline-flex align-items-center gap-1 text-decoration-none">
+          <i class="bi bi-telegram"></i> Open Chat
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#parentQrModal">
+          <i class="bi bi-qr-code"></i> Show QR
+        </button>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.12)); border: 1px solid rgba(14, 165, 233, 0.35) !important;">
+    <div class="card-body p-4">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+            <span class="badge bg-primary px-3 py-1 fw-bold"><i class="bi bi-lightning-charge-fill me-1"></i>1-TAP DIRECT SETUP</span>
+            <span class="badge bg-warning-subtle text-dark border"><i class="bi bi-clock me-1"></i>Alerts Not Connected Yet</span>
+          </div>
+          <h4 class="fw-bold text-dark mb-1">
+            <i class="bi bi-telegram text-primary me-1"></i> Connect Telegram for Live Movement Alerts
+          </h4>
+          <p class="text-muted small mb-0" style="line-height: 1.5;">
+            Receive automatic physical gate alerts whenever <strong>{{ student.full_name }}</strong> checks OUT or returns IN through the hostel security gate. 
+            <strong>No typing or complicated setup required!</strong> Just tap the button below and press <strong>START</strong> in Telegram.
+          </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <div class="d-flex flex-column flex-sm-row flex-lg-column gap-2 justify-content-lg-end">
+            <a href="{{ telegram_auto_link }}" target="_blank" class="btn btn-primary fw-bold py-2 px-4 shadow d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none">
+              <i class="bi bi-telegram fs-5"></i> Tap to Connect on Telegram
+            </a>
+            <button type="button" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#parentQrModal">
+              <i class="bi bi-qr-code me-1"></i> Or Scan QR Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<!-- 4 Authorized Section Cards -->
+<div class="row g-3 mb-4">
+  <!-- 1. In & Out Section -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-shadow transition-all" style="border-top: 4px solid #10b981 !important;">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Movement Section</span>
+          <h4 class="fw-bold mb-0 text-dark">{{ total_outings }}</h4>
+          <span class="small text-muted">Total Recorded Outings</span>
+        </div>
+        <div class="rounded-3 p-2 bg-success bg-opacity-10 text-success fs-4">
+          <i class="bi bi-arrow-left-right"></i>
+        </div>
+      </div>
+      <a href="{{ url_for('parent.movements') }}" class="btn btn-sm btn-outline-success w-100 mt-auto fw-semibold">
+        View In/Out History <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. Food Menu -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-shadow transition-all" style="border-top: 4px solid #0ea5e9 !important;">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Dining Section</span>
+          <h4 class="fw-bold mb-0 text-dark">4 Meals</h4>
+          <span class="small text-muted">Today's {{ today_weekday }} Menu</span>
+        </div>
+        <div class="rounded-3 p-2 bg-info bg-opacity-10 text-info fs-4">
+          <i class="bi bi-calendar3"></i>
+        </div>
+      </div>
+      <a href="{{ url_for('parent.mess') }}" class="btn btn-sm btn-outline-info w-100 mt-auto fw-semibold">
+        View Weekly Menu <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- 3. Complaints by Son Only -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-shadow transition-all" style="border-top: 4px solid #f59e0b !important;">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Ward's Complaints</span>
+          <h4 class="fw-bold mb-0 text-dark">{{ total_complaints }}</h4>
+          <span class="small text-muted">{{ pending_complaints }} Active • {{ resolved_complaints }} Resolved</span>
+        </div>
+        <div class="rounded-3 p-2 bg-warning bg-opacity-10 text-warning fs-4">
+          <i class="bi bi-exclamation-octagon"></i>
+        </div>
+      </div>
+      <a href="{{ url_for('parent.complaints') }}" class="btn btn-sm btn-outline-warning w-100 mt-auto fw-semibold text-dark">
+        View Son's Tickets <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- 4. Announcements -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-shadow transition-all" style="border-top: 4px solid #6366f1 !important;">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <span class="text-muted small fw-semibold text-uppercase">Warden Circulars</span>
+          <h4 class="fw-bold mb-0 text-dark">{{ recent_announcements|length }}</h4>
+          <span class="small text-muted">Official Notices</span>
+        </div>
+        <div class="rounded-3 p-2 bg-primary bg-opacity-10 text-primary fs-4">
+          <i class="bi bi-megaphone"></i>
+        </div>
+      </div>
+      <a href="{{ url_for('parent.announcements') }}" class="btn btn-sm btn-outline-primary w-100 mt-auto fw-semibold">
+        View Circulars <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Row: Movement Preview & Dining Preview -->
+<div class="row g-4 mb-4">
+  <!-- Recent In/Out Gate Movements -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-arrow-left-right text-success fs-5"></i>
+          <h5 class="fw-bold mb-0 text-dark">Recent Gate In/Out Activity</h5>
+        </div>
+        <a href="{{ url_for('parent.movements') }}" class="small fw-semibold text-success text-decoration-none">
+          Full Register <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_movements %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-muted text-uppercase">
+                <tr>
+                  <th class="ps-4">Destination</th>
+                  <th>Exit Time</th>
+                  <th>Return Time</th>
+                  <th class="pe-4 text-end">Status</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                {% for m in recent_movements %}
+                <tr>
+                  <td class="ps-4">
+                    <strong class="text-dark">{{ m.destination }}</strong>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ m.reason }}</div>
+                  </td>
+                  <td>
+                    <span class="fw-semibold text-dark">{{ m.actual_exit_at.strftime('%I:%M %p') }}</span>
+                    <div class="text-muted" style="font-size: 0.72rem;">{{ m.actual_exit_at.strftime('%d %b %Y') }}</div>
+                  </td>
+                  <td>
+                    {% if m.actual_return_at %}
+                      <span class="text-success fw-semibold">{{ m.actual_return_at.strftime('%I:%M %p') }}</span>
+                      <div class="text-muted" style="font-size: 0.72rem;">{{ m.actual_return_at.strftime('%d %b %Y') }}</div>
+                    {% else %}
+                      <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Outside</span>
+                      <div class="text-muted" style="font-size: 0.72rem;">Exp: {{ m.expected_return_at.strftime('%I:%M %p') }}</div>
+                    {% endif %}
+                  </td>
+                  <td class="pe-4 text-end">
+                    {% if m.is_active %}
+                      <span class="badge bg-warning text-dark">Active Outing</span>
+                    {% elif m.is_overdue %}
+                      <span class="badge bg-danger">Overdue Return</span>
+                    {% else %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">Returned Safely</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-5 text-center text-muted">
+            <i class="bi bi-shield-check fs-1 text-success opacity-50 mb-2"></i>
+            <p class="mb-0">No gate outings recorded yet. Your ward has remained safely on hostel campus.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Mess Menu Preview -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-calendar3 text-info fs-5"></i>
+          <h5 class="fw-bold mb-0 text-dark">Today's Dining ({{ today_weekday }})</h5>
+        </div>
+        <a href="{{ url_for('parent.mess') }}" class="small fw-semibold text-info text-decoration-none">
+          Weekly Menu <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="card-body p-3">
+        {% if today_meals %}
+          <div class="d-flex flex-column gap-2">
+            {% for meal in today_meals %}
+            <div class="p-3 rounded-3 border bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge {% if meal.meal_type == 'Breakfast' %}bg-primary{% elif meal.meal_type == 'Lunch' %}bg-success{% elif 'Snack' in meal.meal_type %}bg-warning text-dark{% else %}bg-dark{% endif %}">
+                  {{ meal.meal_type }}
+                </span>
+                <span class="small text-muted font-monospace"><i class="bi bi-clock me-1"></i>{{ meal.timing_text }}</span>
+              </div>
+              <div class="small fw-semibold text-dark mt-1">{{ meal.items_text }}</div>
+              {% if meal.notes %}
+                <div class="text-muted small mt-1" style="font-size: 0.75rem;"><i class="bi bi-info-circle me-1"></i>{{ meal.notes }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-egg-fried fs-1 text-muted opacity-50 mb-2"></i>
+            <p class="mb-0 small">Today's dining menu is being updated by the mess supervisor.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Row: Son's Complaints & Chief Warden Emergency Contact -->
+<div class="row g-4">
+  <!-- Son's Complaints Preview -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-exclamation-octagon text-warning fs-5"></i>
+          <h5 class="fw-bold mb-0 text-dark">Complaints Filed by Your Ward (Son Only)</h5>
+        </div>
+        <a href="{{ url_for('parent.complaints') }}" class="small fw-semibold text-warning text-dark text-decoration-none">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_complaints %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-muted text-uppercase">
+                <tr>
+                  <th class="ps-4">Ticket</th>
+                  <th>Category</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th class="pe-4 text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                {% for c in recent_complaints %}
+                <tr>
+                  <td class="ps-4 font-monospace fw-bold text-primary">{{ c.complaint_code }}</td>
+                  <td><span class="badge bg-light text-dark border">{{ c.category }}</span></td>
+                  <td>
+                    <div class="fw-semibold text-dark">{{ c.title }}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Room: {{ c.room_number }} • Submitted: {{ c.created_at.strftime('%d %b %Y') }}</div>
+                  </td>
+                  <td>
+                    {% if c.status == 'Resolved' or c.status == 'Verified' %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">{{ c.status }}</span>
+                    {% elif c.status == 'In Progress' %}
+                      <span class="badge bg-info-subtle text-info border border-info-subtle">{{ c.status }}</span>
+                    {% elif c.status == 'Assigned' %}
+                      <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ c.status }}</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ c.status }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="pe-4 text-end">
+                    <a href="{{ url_for('parent.complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-light border py-1 px-2">
+                      <i class="bi bi-eye"></i> Details
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted">
+            <i class="bi bi-check-circle-fill text-success fs-1 opacity-50 mb-2"></i>
+            <p class="mb-0 small">No maintenance issues filed by {{ student.full_name }}. Everything in room {{ student.room_number }} is functioning normally.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Hostel & Chief Warden Emergency Contact -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card-header border-bottom py-3 px-4">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-telephone-inbound text-primary me-2"></i>Hostel Administration</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3 pb-3 border-bottom">
+          <div class="text-muted small">Resident Hostel House:</div>
+          <div class="fw-bold text-dark fs-5">{{ student.hostel.name }} Hostel</div>
+          <div class="small text-muted">{{ student.hostel.description or 'Campus Residence Hall' }}</div>
+        </div>
+
+        <div class="mb-3 pb-3 border-bottom">
+          <div class="text-muted small">Chief Warden:</div>
+          <div class="fw-bold text-dark">{{ student.hostel.warden_name or 'Dr. S. K. Narayana' }}</div>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <i class="bi bi-telephone-fill text-success"></i>
+            <a href="tel:{{ student.hostel.contact_number or '+918023456789' }}" class="text-decoration-none fw-semibold font-monospace small">
+              {{ student.hostel.contact_number or '+91 80 2345 6789' }}
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-muted small mb-1">Campus Curfew Rules:</div>
+          <div class="small text-muted" style="line-height: 1.5;">
+            Standard evening gate closure is <strong>8:30 PM</strong>. Overnight outings require prior warden digital authorization.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Parent Telegram QR Modal -->
+<div class="modal fade" id="parentQrModal" tabindex="-1" aria-labelledby="parentQrModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="modal-header text-white py-3 px-4" style="background: linear-gradient(135deg, #0284c7, #2563eb);">
+        <div class="d-flex align-items-center gap-2">
+          <div class="p-2 bg-white bg-opacity-20 rounded-circle text-white">
+            <i class="bi bi-telegram fs-4"></i>
+          </div>
+          <div>
+            <h5 class="modal-title fw-bold mb-0 text-white" id="parentQrModalLabel">1-Tap Telegram Connection</h5>
+            <small class="text-white-50">Instant gate movement notifications for {{ student.full_name }}</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-semibold mb-3">
+          <i class="bi bi-lightning-charge-fill me-1"></i> ZERO SETUP REQUIRED
+        </span>
+        <p class="text-muted small mb-3">
+          Scan this QR code from your phone or tap the button below. When Telegram opens, just press <strong>START</strong>!
+        </p>
+
+        <div class="d-inline-block p-3 bg-white rounded-4 shadow-sm border mb-3">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ telegram_auto_link|urlencode }}" 
+               alt="Telegram Auto-Link QR Code" class="img-fluid rounded-3" style="width: 180px; height: 180px;">
+          <div class="small text-muted mt-2 fw-semibold"><i class="bi bi-camera me-1"></i>Scan with phone camera</div>
+        </div>
+
+        <div class="d-grid gap-2 mb-3">
+          <a href="{{ telegram_auto_link }}" target="_blank" class="btn btn-primary fw-bold py-2 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm text-decoration-none">
+            <i class="bi bi-telegram fs-5"></i> Open Direct Link in Telegram
+          </a>
+        </div>
+
+        <div class="input-group mb-2">
+          <input type="text" class="form-control form-control-sm font-monospace bg-light text-muted" id="parentTgLinkInput" value="{{ telegram_auto_link }}" readonly>
+          <button class="btn btn-outline-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('{{ telegram_auto_link }}'); this.innerText='Copied!';">
+            <i class="bi bi-clipboard me-1"></i> Copy
+          </button>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 text-start mt-3 border">
+          <div class="fw-bold small text-dark mb-1"><i class="bi bi-info-circle text-primary me-1"></i> What happens when you tap START?</div>
+          <p class="small text-muted mb-0">
+            Telegram securely sends your chat ID to the HostelHive bot. The bot links your account immediately and sends you a confirmation card. You don't need to type anything!
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

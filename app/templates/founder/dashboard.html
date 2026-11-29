@@ -1,0 +1,288 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}Owner Command Center — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white">
+      <i class="bi bi-grid-1x2-fill text-info me-2"></i>Executive Command Center
+    </h2>
+    <p class="text-muted small mb-0 font-mono">HOSTELHIVE OPERATIONAL MATRIX // REAL-TIME SYSTEM TELEMETRY</p>
+  </div>
+  <div class="d-flex gap-2 mt-3 mt-md-0">
+    <div class="dropdown">
+      <button class="btn btn-sm btn-outline-info dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-funnel me-1"></i>Hostel Scope: <strong>{{ selected_hostel or 'All 4 Hostels' }}</strong>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-dark">
+        <li><a class="dropdown-item" href="{{ url_for('founder.dashboard') }}">All Hostels (Global Cluster)</a></li>
+        {% for h in hostels %}
+        <li><a class="dropdown-item" href="{{ url_for('founder.dashboard', hostel=h.name) }}">{{ h.name }} Hostel</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <a href="{{ url_for('founder.users') }}" class="btn btn-sm btn-primary">
+      <i class="bi bi-person-plus-fill me-1"></i>Provision Account
+    </a>
+  </div>
+</div>
+
+<!-- Primary Metric Tiles -->
+<div class="row g-3 mb-4">
+  <!-- Total Students -->
+  <div class="col-6 col-lg-3">
+    <div class="fc-card p-3">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small text-uppercase font-mono">Resident Students</span>
+        <span class="badge badge-cyan"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="h2 fw-bold text-white mb-1">{{ total_students }}</div>
+      <div class="small text-muted font-mono">
+        <span class="text-info">{{ students_inside }} inside</span> • <span class="text-warning">{{ students_outside }} out</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Staff -->
+  <div class="col-6 col-lg-3">
+    <div class="fc-card p-3">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small text-uppercase font-mono">Wardens & Staff</span>
+        <span class="badge badge-electric"><i class="bi bi-person-badge"></i></span>
+      </div>
+      <div class="h2 fw-bold text-white mb-1">{{ total_wardens + total_employees }}</div>
+      <div class="small text-muted font-mono">
+        {{ total_wardens }} Wardens • {{ total_employees }} Technicians
+      </div>
+    </div>
+  </div>
+
+  <!-- High-Priority Complaints -->
+  <div class="col-6 col-lg-3">
+    <div class="fc-card p-3">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small text-uppercase font-mono">Urgent Incidents</span>
+        <span class="badge badge-rose"><i class="bi bi-exclamation-triangle"></i></span>
+      </div>
+      <div class="h2 fw-bold text-danger mb-1">{{ high_priority_complaints }}</div>
+      <div class="small text-muted font-mono">
+        {{ pending_verifications }} pending verification
+      </div>
+    </div>
+  </div>
+
+  <!-- AI & System Invocations -->
+  <div class="col-6 col-lg-3">
+    <div class="fc-card p-3">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small text-uppercase font-mono">AI Invocations</span>
+        <span class="badge badge-emerald"><i class="bi bi-cpu"></i></span>
+      </div>
+      <div class="h2 fw-bold text-success mb-1">{{ ai_invocations }}</div>
+      <div class="small text-muted font-mono">
+        {{ active_ai_modules }}/{{ total_ai_modules }} modules active ({{ ai_fallbacks }} fallbacks)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 Hostels Operations Cluster Cards -->
+<div class="row g-3 mb-4">
+  {% for s in hostel_stats %}
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="fc-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="fw-bold mb-0 text-white">{{ s.hostel.name }} Hostel</h5>
+        <span class="badge bg-secondary font-mono small">{{ s.hostel.code }}</span>
+      </div>
+      <p class="small text-muted mb-2 text-truncate">{{ s.hostel.description }}</p>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small font-mono text-muted mb-1">
+          <span>Capacity: {{ s.students }}/{{ s.hostel.capacity }}</span>
+          <span class="text-info">{{ s.occupancy_pct }}%</span>
+        </div>
+        <div class="progress bg-dark" style="height: 6px;">
+          <div class="progress-bar bg-info" style="width: {{ s.occupancy_pct }}%;"></div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between border-top border-secondary border-opacity-25 pt-2 small font-mono">
+        <div>
+          <span class="text-success"><i class="bi bi-door-closed"></i> {{ s.inside }} in</span>
+          <span class="text-warning ms-2"><i class="bi bi-door-open"></i> {{ s.outside }} out</span>
+        </div>
+        <div>
+          {% if s.urgent > 0 %}
+          <span class="badge badge-rose">{{ s.urgent }} urgent</span>
+          {% else %}
+          <span class="badge badge-emerald">Normal</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Middle Section: Urgent Incidents Queue & System Telemetry -->
+<div class="row g-4 mb-4">
+  <!-- Urgent Tickets Queue -->
+  <div class="col-12 col-lg-8">
+    <div class="fc-card h-100">
+      <div class="fc-card-header">
+        <div class="fw-bold text-white small text-uppercase font-mono">
+          <i class="bi bi-lightning-charge-fill text-danger me-1"></i>Active High-Priority Incidents
+        </div>
+        <a href="{{ url_for('founder.complaints', priority='Highest Priority') }}" class="btn btn-xs btn-outline-info">View All</a>
+      </div>
+      <div class="fc-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Hostel & Room</th>
+                <th>Incident Title</th>
+                <th>AI Authenticity</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in urgent_complaints %}
+              <tr>
+                <td class="font-mono text-info fw-bold">{{ c.complaint_code }}</td>
+                <td>
+                  <span class="badge bg-secondary font-mono">{{ c.hostel.name }}</span>
+                  <strong class="ms-1">{{ c.room_number }}</strong>
+                </td>
+                <td>
+                  <div class="fw-semibold text-white text-truncate" style="max-width: 240px;">{{ c.title }}</div>
+                  <small class="text-muted">{{ c.category }}</small>
+                </td>
+                <td>
+                  {% if c.ai_authenticity == 'Potentially Suspicious' %}
+                  <span class="badge badge-rose">Suspicious</span>
+                  {% elif c.ai_authenticity == 'Needs Verification' %}
+                  <span class="badge badge-amber">Needs Verification</span>
+                  {% else %}
+                  <span class="badge badge-emerald">Genuine</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge bg-dark border border-secondary">{{ c.status }}</span>
+                </td>
+                <td>
+                  <a href="{{ url_for('founder.complaints') }}" class="btn btn-sm btn-outline-info p-1 px-2">
+                    Override <i class="bi bi-chevron-right"></i>
+                  </a>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted small font-mono">
+                  <i class="bi bi-check2-circle text-success fs-4 d-block mb-1"></i>
+                  Zero active emergency tickets. All facilities functioning normally.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick System Telemetry & Gateways -->
+  <div class="col-12 col-lg-4">
+    <div class="fc-card h-100">
+      <div class="fc-card-header">
+        <div class="fw-bold text-white small text-uppercase font-mono">
+          <i class="bi bi-hdd-network text-info me-1"></i>System Diagnostics
+        </div>
+      </div>
+      <div class="fc-card-body">
+        <ul class="list-group list-group-flush bg-transparent">
+          <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between align-items-center">
+            <span class="small text-muted font-mono">MySQL Engine Status:</span>
+            <span class="badge badge-emerald"><i class="bi bi-check-circle me-1"></i>ONLINE</span>
+          </li>
+          <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between align-items-center">
+            <span class="small text-muted font-mono">Gemini AI Client:</span>
+            {% if gemini_key_set %}
+            <span class="badge badge-emerald"><i class="bi bi-lightning-charge me-1"></i>READY</span>
+            {% else %}
+            <span class="badge badge-amber">FALLBACK ACTIVE</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between align-items-center">
+            <span class="small text-muted font-mono">SMS Notification Gateway:</span>
+            <span class="badge badge-cyan font-mono">{{ sms_provider }} MODE</span>
+          </li>
+          <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between align-items-center">
+            <span class="small text-muted font-mono">SMS Dispatches (Success/Fail):</span>
+            <span class="font-mono text-white small">{{ sms_sent }} / {{ sms_failed }}</span>
+          </li>
+          <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between align-items-center">
+            <span class="small text-muted font-mono">Pending Resident Approvals:</span>
+            <span class="badge badge-amber">{{ pending_approvals }} Students</span>
+          </li>
+        </ul>
+
+        <div class="d-grid gap-2 mt-4">
+          <a href="{{ url_for('founder.ai_control') }}" class="btn btn-outline-info btn-sm">
+            <i class="bi bi-sliders me-1"></i>Open AI Control Center
+          </a>
+          <a href="{{ url_for('founder.system_health') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-cpu me-1"></i>View Diagnostic Logs
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Section: Recent Audit Trail Feed -->
+<div class="fc-card">
+  <div class="fc-card-header">
+    <div class="fw-bold text-white small text-uppercase font-mono">
+      <i class="bi bi-shield-check text-cyan me-1"></i>Privileged Operations Audit Log
+    </div>
+    <a href="{{ url_for('founder.audit_logs') }}" class="btn btn-xs btn-outline-secondary">Full Audit Trail</a>
+  </div>
+  <div class="fc-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark-custom align-middle mb-0 font-mono small">
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Initiator</th>
+            <th>Module</th>
+            <th>Action Description</th>
+            <th>Target Record</th>
+            <th>IP Address</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in recent_audits %}
+          <tr>
+            <td class="text-muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td class="text-info">{{ a.user.email if a.user else 'System/Anonymous' }}</td>
+            <td><span class="badge bg-dark border">{{ a.module }}</span></td>
+            <td class="text-white">{{ a.action }}</td>
+            <td class="text-muted">{{ a.record_id or '—' }}</td>
+            <td class="text-muted">{{ a.ip_address or '127.0.0.1' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-3 text-muted">No audit operations logged yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

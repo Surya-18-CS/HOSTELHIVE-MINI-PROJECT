@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Registration Approvals — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Warden Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link active"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> Staff & Contractors</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Resident Registration Approvals</span>
+      </div>
+      <div class="hh-topbar-right">
+        <a href="{{ url_for('auth.student_register') }}" class="btn btn-hh-primary btn-sm d-inline-flex align-items-center gap-1">
+          <i class="bi bi-person-plus-fill"></i> Register New Student
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Pending Student Onboarding Queue</h2>
+          <p class="hh-page-subtitle">Verify student applications, confirm room numbers, assign missing USNs, or decline unverified registrations.</p>
+        </div>
+      </div>
+
+      <!-- Pending Queue Card -->
+      <div class="hh-card mb-5">
+        <div class="hh-card-header bg-white">
+          <h5 class="hh-card-title text-warning">
+            <i class="bi bi-clock-history text-warning"></i> Awaiting Verification ({{ pending_students|length }})
+          </h5>
+        </div>
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Applicant Name</th>
+                  <th>Hostel Selection</th>
+                  <th>Room</th>
+                  <th>Department & Year</th>
+                  <th>Phone / Email</th>
+                  <th>USN (Optional)</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in pending_students %}
+                  <tr>
+                    <td class="fw-bold text-primary font-monospace">{{ s.student_id }}</td>
+                    <td class="fw-bold text-dark">{{ s.full_name }}</td>
+                    <td>
+                      <span class="hh-badge hh-badge-hostel-{{ s.hostel.name|lower }}">
+                        {{ s.hostel.name }} Hostel
+                      </span>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ s.room_number }}</span></td>
+                    <td class="small">{{ s.branch.code }} • Year {{ s.year_of_study }}</td>
+                    <td class="small text-muted">{{ s.phone_number }}<br>{{ s.user.email }}</td>
+                    <td class="small font-monospace text-dark">{{ s.usn or 'Pending' }}</td>
+                    <td>
+                      <div class="d-flex gap-2">
+                        <!-- Quick Approve Button (Opens Modal with optional room/USN adjustment) -->
+                        <button type="button" class="btn btn-hh-success btn-sm" data-bs-toggle="modal" data-bs-target="#approveModal{{ s.id }}">
+                          <i class="bi bi-check2 me-1"></i> Approve
+                        </button>
+                        <!-- Reject Button -->
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal{{ s.id }}">
+                          <i class="bi bi-x me-1"></i> Reject
+                        </button>
+                      </div>
+
+                      <!-- Approve Modal -->
+                      <div class="modal fade" id="approveModal{{ s.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                          <div class="modal-content border-0 shadow">
+                            <div class="modal-header bg-success text-white">
+                              <h6 class="modal-title fw-bold">Approve Registration: {{ s.full_name }}</h6>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('warden.approval_action', student_id=s.id) }}">
+                              <input type="hidden" name="action" value="approve">
+                              <div class="modal-body p-4 text-start">
+                                <p class="small text-muted mb-3">Review details and confirm allocation for {{ s.hostel.name }} Hostel.</p>
+                                <div class="mb-3">
+                                  <label class="form-label">Confirmed Room Number</label>
+                                  <input type="text" class="form-control" name="room_number" value="{{ s.room_number }}" required>
+                                </div>
+                                <div class="mb-3">
+                                  <label class="form-label">Update USN (If available)</label>
+                                  <input type="text" class="form-control" name="usn" value="{{ s.usn or '' }}" placeholder="Enter USN if assigned">
+                                </div>
+                              </div>
+                              <div class="modal-footer bg-light py-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-hh-success btn-sm">Confirm Approval</button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Reject Modal -->
+                      <div class="modal fade" id="rejectModal{{ s.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                          <div class="modal-content border-0 shadow">
+                            <div class="modal-header bg-danger text-white">
+                              <h6 class="modal-title fw-bold">Decline Registration: {{ s.full_name }}</h6>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('warden.approval_action', student_id=s.id) }}">
+                              <input type="hidden" name="action" value="reject">
+                              <div class="modal-body p-4 text-start">
+                                <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                                <textarea class="form-control" name="rejection_reason" rows="3" required placeholder="Specify why the registration cannot be approved..."></textarea>
+                              </div>
+                              <div class="modal-footer bg-light py-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-danger btn-sm">Reject Application</button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                      <i class="bi bi-person-check fs-2 text-success d-block mb-2"></i>
+                      All submitted student registrations have been reviewed and approved!
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

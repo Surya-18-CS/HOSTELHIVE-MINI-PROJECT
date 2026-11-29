@@ -1,0 +1,651 @@
+{% extends "base.html" %}
+
+{% block title %}Warden Executive Command — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  
+  <!-- Warden Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="hh-sidebar-nav">
+      <div class="hh-nav-section-title">Administration</div>
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link active">
+        <i class="bi bi-speedometer2"></i> Executive Overview
+      </a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link position-relative">
+        <i class="bi bi-person-check"></i> Registrations
+        {% if pending_registrations > 0 %}
+          <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ pending_registrations }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link">
+        <i class="bi bi-people"></i> Student Directory
+      </a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link">
+        <i class="bi bi-arrow-left-right"></i> Occupancy & Outings
+        {% if overdue_count > 0 %}
+          <span class="badge bg-danger rounded-pill ms-auto">{{ overdue_count }}</span>
+        {% endif %}
+      </a>
+
+      <div class="hh-nav-section-title">Facilities & Staff</div>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link">
+        <i class="bi bi-tools"></i> Complaints & Triage
+        {% if highest_priority_complaints > 0 %}
+          <span class="badge bg-danger rounded-pill ms-auto">{{ highest_priority_complaints }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('complaints.warden_verification_queue') }}" class="hh-nav-link">
+        <i class="bi bi-shield-check text-warning"></i> Verification Queue
+        {% if pending_verifications_count and pending_verifications_count > 0 %}
+          <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ pending_verifications_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('complaints.warden_work_done_queue') }}" class="hh-nav-link position-relative">
+        <i class="bi bi-check2-circle text-success"></i> Work Done Queue
+        {% if worker_done_count and worker_done_count > 0 %}
+          <span class="badge bg-success rounded-pill ms-auto">{{ worker_done_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link">
+        <i class="bi bi-calendar-check"></i> Mess & Food AI
+      </a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link">
+        <i class="bi bi-person-gear"></i> Staff & Contractors
+      </a>
+      <a href="{{ url_for('warden.contacts') }}" class="hh-nav-link">
+        <i class="bi bi-telephone-outbound"></i> Staff Directory
+      </a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link">
+        <i class="bi bi-search"></i> Lost & Found AI
+      </a>
+
+      <div class="hh-nav-section-title">AI Intelligence & Reports</div>
+      <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link">
+        <i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier
+      </a>
+      <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link">
+        <i class="bi bi-activity text-warning"></i> Predictive Maintenance
+      </a>
+      <a href="{{ url_for('reports.analytics') }}" class="hh-nav-link">
+        <i class="bi bi-pie-chart"></i> Visual Analytics
+      </a>
+      <a href="{{ url_for('warden.announcements') }}" class="hh-nav-link">
+        <i class="bi bi-megaphone"></i> Announcements
+      </a>
+    </nav>
+
+    <div class="hh-sidebar-footer">
+      <div class="hh-user-pill">
+        <div class="hh-user-avatar" style="background: linear-gradient(135deg, #6366F1, #312E81);">
+          WA
+        </div>
+        <div class="hh-user-info">
+          <span class="hh-user-name">Chief Warden</span>
+          <span class="hh-user-role">Superintendent</span>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="hh-main-content">
+    
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle"><i class="bi bi-list fs-5"></i></button>
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back (Alt + Left)">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Centralized Hostel Command</span>
+        <span class="badge bg-secondary-subtle text-secondary ms-2 d-none d-sm-inline-block">Academic Year 2026</span>
+      </div>
+      <div class="hh-topbar-right d-flex align-items-center gap-2">
+        <a href="{{ url_for('reports.intelligence_reports') }}" class="btn btn-sm btn-primary">
+          <i class="bi bi-stars me-1"></i> AI Intelligence Report
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" title="Log Out">
+          <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      
+      <!-- Page Header -->
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Executive Operations Overview</h2>
+          <p class="hh-page-subtitle">Real-time status across Krishna, Tunga, Bhadra, and Sharavathi Hostels.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('reports.export_csv', report_type='complaints') }}" class="btn btn-hh-secondary btn-sm">
+            <i class="bi bi-download me-1"></i> Export Complaints
+          </a>
+          <a href="{{ url_for('reports.export_csv', report_type='movements') }}" class="btn btn-hh-secondary btn-sm">
+            <i class="bi bi-download me-1"></i> Export Outings
+          </a>
+        </div>
+      </div>
+
+      <!-- High-Level Metric Tiles Grid -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Approved Residents</div>
+              <div class="hh-stat-value">{{ total_approved }}</div>
+              <div class="hh-stat-subtext">Active student accounts</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-blue">
+              <i class="bi bi-people-fill"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Currently Inside</div>
+              <div class="hh-stat-value text-success">{{ inside_count }}</div>
+              <div class="hh-stat-subtext">Secure on campus</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-emerald">
+              <i class="bi bi-building-check"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Currently Outside</div>
+              <div class="hh-stat-value text-warning">{{ outside_count }}</div>
+              <div class="hh-stat-subtext">Active outings logged</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-amber">
+              <i class="bi bi-box-arrow-right"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="hh-stat-card">
+            <div>
+              <div class="hh-stat-label">Overdue Returns</div>
+              <div class="hh-stat-value text-danger">{{ overdue_count }}</div>
+              <div class="hh-stat-subtext">Exceeded return curfew</div>
+            </div>
+            <div class="hh-stat-icon-wrapper hh-stat-icon-rose">
+              <i class="bi bi-exclamation-octagon-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 11.4: HOSTEL-WISE OCCUPANCY DASHBOARD (MANDATORY 4 HOSTELS) -->
+      <div class="hh-card mb-4">
+        <div class="hh-card-header bg-white">
+          <h5 class="hh-card-title">
+            <i class="bi bi-buildings text-primary"></i> Live Multi-Hostel Occupancy & Curfew Audit
+          </h5>
+          <span class="badge bg-light text-muted border">Real-time MySQL Counts</span>
+        </div>
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Hostel House</th>
+                  <th>Total Residents</th>
+                  <th>Inside Hostel</th>
+                  <th>Outside on Outing</th>
+                  <th>Overdue Outings</th>
+                  <th>Current Occupancy %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for h_name, occ in hostel_occupancy.items() %}
+                  <tr>
+                    <td>
+                      <div class="fw-bold text-dark fs-6">{{ h_name }} Hostel</div>
+                      <div class="text-muted small">{{ occ.hostel.description }} • Warden: {{ occ.hostel.warden_name }}</div>
+                    </td>
+                    <td class="fw-bold fs-6">{{ occ.total }}</td>
+                    <td>
+                      <span class="hh-badge hh-badge-inside">
+                        <span class="hh-badge-dot"></span> {{ occ.inside }} Inside
+                      </span>
+                    </td>
+                    <td>
+                      <span class="hh-badge hh-badge-outside">
+                        <span class="hh-badge-dot"></span> {{ occ.outside }} Outside
+                      </span>
+                    </td>
+                    <td>
+                      {% if occ.overdue > 0 %}
+                        <span class="hh-badge hh-badge-overdue">
+                          <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ occ.overdue }} Overdue
+                        </span>
+                      {% else %}
+                        <span class="text-success small fw-semibold"><i class="bi bi-check2"></i> Zero Overdue</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% set pct = (occ.inside / occ.total * 100)|round(1) if occ.total > 0 else 0 %}
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: {{ pct }}%"></div>
+                        </div>
+                        <span class="small fw-bold text-muted">{{ pct }}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: TECHNICIAN WORK COMPLETED (AWAITING WARDEN FINAL OFFICIAL RESOLUTION) -->
+      <div class="hh-card mb-4 border-2 border-success shadow-sm">
+        <div class="hh-card-header bg-success-subtle text-success-emphasis d-flex justify-content-between align-items-center py-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="hh-logo-icon bg-success text-white" style="width: 34px; height: 34px; border-radius: 8px;">
+              <i class="bi bi-tools fs-6"></i>
+            </div>
+            <div>
+              <h5 class="hh-card-title fw-bold text-success-emphasis mb-0">
+                Work Completed by Technician (Ready for Official Warden Resolution)
+              </h5>
+              <div class="small text-muted">
+                Assigned staff have completed repairs. Click <strong>"Done"</strong> in front of the complaint to officially resolve and close it.
+              </div>
+            </div>
+          </div>
+          <span class="badge bg-success text-white px-3 py-2 fs-6">
+            {{ worker_done_count }} Awaiting Warden Done
+          </span>
+        </div>
+
+        <div class="hh-card-body p-0">
+          {% if worker_done_complaints %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 140px;">Complaint ID</th>
+                    <th>Problem Title &amp; Category</th>
+                    <th>Hostel &amp; Room</th>
+                    <th>Resident Student</th>
+                    <th>Assigned Worker</th>
+                    <th>Worker Completion Report</th>
+                    <th class="text-end" style="min-width: 160px;">Official Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in worker_done_complaints %}
+                    <tr>
+                      <td>
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="fw-bold font-monospace text-primary text-decoration-none">
+                          {{ c.complaint_code }}
+                        </a>
+                        <span class="badge bg-warning-subtle text-dark border d-block mt-1" style="font-size: 0.65rem;">
+                          <i class="bi bi-person-check-fill me-1"></i>Worker Done
+                        </span>
+                      </td>
+
+                      <td>
+                        <div class="fw-bold text-dark fs-6">{{ c.title }}</div>
+                        <span class="badge bg-light text-secondary border small">{{ c.category }}</span>
+                        {% if c.final_priority == 'Highest Priority' %}
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle small ms-1">Highest Priority</span>
+                        {% endif %}
+                      </td>
+
+                      <td>
+                        <span class="fw-semibold text-dark">{{ c.hostel.name }} Hostel</span>
+                        <div class="text-muted small">Room {{ c.room_number }}</div>
+                      </td>
+
+                      <td>
+                        <div class="fw-semibold text-dark small">{{ c.student.full_name }}</div>
+                        <div class="text-muted small" style="font-size: 0.72rem;">{{ c.student.phone_number or c.student.student_id }}</div>
+                      </td>
+
+                      <td>
+                        {% if c.assigned_employee %}
+                          <div class="fw-bold text-dark small">
+                            <i class="bi bi-person-fill text-primary me-1"></i>{{ c.assigned_employee.full_name }}
+                          </div>
+                          <div class="text-muted small" style="font-size: 0.72rem;">
+                            {{ c.assigned_employee.designation }} • {{ c.assigned_employee.specialization }}
+                          </div>
+                        {% else %}
+                          {% set ai_rec = c.get_ai_recommended_employee() %}
+                          {% if ai_rec %}
+                            <div class="fw-bold text-dark small">
+                              <i class="bi bi-robot text-primary me-1"></i>{{ ai_rec.full_name }}
+                            </div>
+                            <div class="text-muted small" style="font-size: 0.72rem;">
+                              {{ ai_rec.designation }} • {{ ai_rec.specialization }}
+                            </div>
+                          {% else %}
+                            <span class="text-muted small">Assigned Staff</span>
+                          {% endif %}
+                        {% endif %}
+                      </td>
+
+                      <td>
+                        <div class="p-2 bg-light rounded border small" style="max-width: 280px;">
+                          <i class="bi bi-chat-left-text text-success me-1"></i>
+                          <span class="text-dark">{{ c.resolution_remarks or 'Work completed on site by technician.' }}</span>
+                        </div>
+                        {% if c.resolution_image_url %}
+                          <div class="mt-1">
+                            <a href="{{ c.resolution_image_url }}" target="_blank" class="small text-decoration-none text-primary fw-semibold">
+                              <i class="bi bi-image me-1"></i>View Completion Photo
+                            </a>
+                          </div>
+                        {% endif %}
+                      </td>
+
+                      <td class="text-end">
+                        <!-- THE ONE DONE BUTTON IN FRONT OF DETAILS -->
+                        <form method="POST" action="{{ url_for('complaints.quick_resolve', complaint_id=c.id) }}" class="d-inline" onsubmit="return confirm('Officially resolve complaint {{ c.complaint_code }} and close it?');">
+                          <input type="hidden" name="next" value="{{ request.full_path }}">
+                          <input type="hidden" name="remarks" value="{{ c.resolution_remarks or 'Work verified and officially resolved by Chief Warden.' }}">
+                          <button type="submit" class="btn btn-success fw-bold px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1" title="Officially resolve complaint">
+                            <i class="bi bi-check-circle-fill fs-6"></i> Done
+                          </button>
+                        </form>
+
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-outline-secondary ms-1" title="Inspect Full Complaint">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted">
+              <i class="bi bi-check2-circle fs-3 text-success d-block mb-1"></i>
+              <span class="small">No complaints currently waiting for warden resolution. All technician-completed tasks are up to date!</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Urgent Attention Section: Duplicate Complaints & Highest Priority Safety Alerts -->
+      <div class="row g-4 mb-4">
+        
+        <!-- Highest Priority Complaints -->
+        <div class="col-lg-6">
+          <div class="hh-card h-100">
+            <div class="hh-card-header bg-white">
+              <h5 class="hh-card-title text-danger">
+                <i class="bi bi-shield-exclamation text-danger"></i> Urgent Safety Incidents (Highest Priority)
+              </h5>
+              <a href="{{ url_for('complaints.warden_complaints', priority='Highest Priority') }}" class="btn btn-hh-secondary btn-sm">All</a>
+            </div>
+            <div class="hh-card-body p-0">
+              <div class="list-group list-group-flush">
+                {% for c in urgent_complaints %}
+                  {% set ai_emp = c.get_ai_recommended_employee() %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                      <div>
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="fw-bold text-danger font-monospace text-decoration-none">
+                          {{ c.complaint_code }}
+                        </a>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-2">Highest Priority</span>
+                        {% if c.status == 'Assigned' %}
+                          <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1">Assigned</span>
+                        {% elif c.status == 'In Progress' %}
+                          <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">In Progress</span>
+                        {% else %}
+                          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">{{ c.status }}</span>
+                        {% endif %}
+                      </div>
+                      <span class="small text-muted">{{ c.created_at.strftime('%d %b, %H:%M') }}</span>
+                    </div>
+
+                    <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="fw-bold text-dark text-decoration-none d-block mb-1">
+                      {{ c.title }}
+                    </a>
+
+                    <div class="text-muted small mb-1">
+                      <i class="bi bi-building me-1"></i> {{ c.hostel.name }} • Room {{ c.room_number }} • Resident: {{ c.student.full_name }}
+                    </div>
+
+                    {% if c.ai_priority_reason %}
+                      <div class="small text-danger mb-2">
+                        <i class="bi bi-robot me-1"></i> AI Reason: {{ c.ai_priority_reason }}
+                      </div>
+                    {% endif %}
+
+                    {% if c.assigned_employee %}
+                      <div class="small text-muted mb-2">
+                        <i class="bi bi-person-check text-success me-1"></i> Assigned to: <strong>{{ c.assigned_employee.full_name }}</strong> ({{ c.assigned_employee.designation }})
+                      </div>
+                    {% endif %}
+
+                    <!-- Action Buttons: Assign (AI Assisted) and Done -->
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top gap-2 flex-wrap">
+                      <div class="d-flex align-items-center gap-2">
+                        <!-- AI Assign Button -->
+                        <button type="button" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#aiAssignModal{{ c.id }}">
+                          <i class="bi bi-robot text-primary"></i>
+                          <span>{% if c.assigned_employee %}Re-Assign (AI){% else %}Assign (AI Assisted){% endif %}</span>
+                        </button>
+                        
+                        <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=c.id) }}" class="btn btn-sm btn-light border text-secondary" title="View Incident Detail">
+                          <i class="bi bi-arrow-right"></i>
+                        </a>
+                      </div>
+
+                      <!-- Done Button (Clears / Resolves Complaint directly) -->
+                      <form method="POST" action="{{ url_for('complaints.quick_resolve', complaint_id=c.id) }}" class="d-inline" onsubmit="return confirm('Mark complaint {{ c.complaint_code }} as Done (Resolved) and clear it from this list?');">
+                        <input type="hidden" name="next" value="{{ request.full_path }}">
+                        <input type="hidden" name="remarks" value="Resolved and cleared via Executive Operations Overview.">
+                        <button type="submit" class="btn btn-sm btn-success fw-bold px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" title="Mark Problem as Solved &amp; Clear">
+                          <i class="bi bi-check-circle-fill"></i> Done (Solved)
+                        </button>
+                      </form>
+                    </div>
+
+                    <!-- AI Assistant Employee Assignment Modal -->
+                    <div class="modal fade" id="aiAssignModal{{ c.id }}" tabindex="-1" aria-labelledby="aiAssignModalLabel{{ c.id }}" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content shadow-lg border-0">
+                          <div class="modal-header bg-light">
+                            <h5 class="modal-title fs-6 fw-bold text-dark" id="aiAssignModalLabel{{ c.id }}">
+                              <i class="bi bi-robot text-primary me-1"></i> AI-Assisted Assignment — {{ c.complaint_code }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <form method="POST" action="{{ url_for('complaints.assign_employee', complaint_id=c.id) }}">
+                            <input type="hidden" name="next" value="{{ request.full_path }}">
+                            <div class="modal-body">
+                              <div class="mb-3">
+                                <div class="fw-semibold text-dark">{{ c.title }}</div>
+                                <div class="text-muted small">{{ c.hostel.name }} • Room {{ c.room_number }} • Category: <span class="badge bg-secondary-subtle text-secondary">{{ c.category }}</span></div>
+                              </div>
+
+                              <!-- AI Recommendation Banner -->
+                              {% if ai_emp %}
+                                <div class="p-3 mb-3 rounded-3 bg-primary-subtle border border-primary-subtle">
+                                  <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="badge bg-primary text-white fw-bold">
+                                      <i class="bi bi-stars me-1"></i> AI RECOMMENDED MATCH
+                                    </span>
+                                    <span class="small text-muted">Current Tasks: {{ ai_emp.current_workload }}</span>
+                                  </div>
+                                  <div class="fw-bold text-primary-emphasis fs-6 mt-1">{{ ai_emp.full_name }}</div>
+                                  <div class="small text-secondary">{{ ai_emp.designation }} • Specialization: {{ ai_emp.specialization }}</div>
+                                  <div class="small text-muted mt-1 fst-italic">
+                                    <i class="bi bi-info-circle me-1"></i> Automatically matched based on complaint category &amp; description.
+                                  </div>
+                                </div>
+                              {% endif %}
+
+                              <div class="mb-3">
+                                <label class="form-label fw-semibold small">Assign Staff / Contractor <span class="text-danger">*</span></label>
+                                <select name="employee_id" class="form-select form-select-sm" required>
+                                  {% for emp in all_employees %}
+                                    <option value="{{ emp.id }}" {% if (ai_emp and ai_emp.id == emp.id) or (c.assigned_employee_id == emp.id) %}selected{% endif %}>
+                                      {% if ai_emp and ai_emp.id == emp.id %}★ [AI Best Match] {% endif %}{{ emp.full_name }} — {{ emp.designation }} ({{ emp.specialization }}) [Active Tasks: {{ emp.current_workload }}]
+                                    </option>
+                                  {% endfor %}
+                                </select>
+                              </div>
+
+                              <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                  <label class="form-label fw-semibold small">Resolution SLA (Hours)</label>
+                                  <select name="deadline_hours" class="form-select form-select-sm">
+                                    <option value="6">6 Hours (Emergency)</option>
+                                    <option value="12">12 Hours (Urgent)</option>
+                                    <option value="24" selected>24 Hours (Standard)</option>
+                                    <option value="48">48 Hours</option>
+                                  </select>
+                                </div>
+                                <div class="col-6">
+                                  <label class="form-label fw-semibold small">Priority Level</label>
+                                  <input type="text" class="form-control form-control-sm bg-light" value="{{ c.final_priority }}" readonly>
+                                </div>
+                              </div>
+
+                              <div class="mb-2">
+                                <label class="form-label fw-semibold small">Special Warden Instructions (Optional)</label>
+                                <textarea name="instructions" class="form-control form-control-sm" rows="2" placeholder="e.g. Bring spare switchboard, inspect room immediately..."></textarea>
+                              </div>
+                            </div>
+                            <div class="modal-footer bg-light py-2">
+                              <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                              <button type="submit" class="btn btn-sm btn-primary fw-bold px-3">
+                                <i class="bi bi-check-lg me-1"></i> Confirm &amp; Assign
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% else %}
+                  <div class="p-4 text-center text-muted small">
+                    <i class="bi bi-check-circle fs-3 text-success d-block mb-1"></i>
+                    No active emergency safety incidents pending action.
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Duplicate Complaint Suggestions -->
+        <div class="col-lg-6">
+          <div class="hh-card h-100">
+            <div class="hh-card-header bg-white">
+              <h5 class="hh-card-title text-primary">
+                <i class="bi bi-layers-half text-primary"></i> AI Duplicate Incident Clusters
+              </h5>
+            </div>
+            <div class="hh-card-body p-0">
+              <div class="list-group list-group-flush">
+                {% for dup in duplicate_suggestions %}
+                  {% if dup.primary_complaint and dup.duplicate_complaint %}
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        Similarity: {{ (dup.similarity_score * 100)|round(0) }}%
+                      </span>
+                      <span class="small text-muted">{{ dup.created_at.strftime('%d %b') }}</span>
+                    </div>
+                    <div class="fw-semibold text-dark small mb-1">
+                      Match: <strong class="text-primary">{{ dup.primary_complaint.complaint_code }}</strong> & 
+                      <strong class="text-primary">{{ dup.duplicate_complaint.complaint_code }}</strong>
+                    </div>
+                    <p class="text-muted small mb-2">{{ dup.matching_reasons }}</p>
+                    <a href="{{ url_for('complaints.warden_complaint_detail', complaint_id=dup.primary_complaint_id) }}" class="btn btn-outline-primary btn-sm">
+                      Inspect & Group Incident <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                  </div>
+                  {% endif %}
+                {% else %}
+                  <div class="p-4 text-center text-muted small">
+                    <i class="bi bi-diagram-3 fs-3 text-secondary d-block mb-1"></i>
+                    No duplicate problem clusters flagged by AI at this moment.
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Interactive Chart.js Visualizations Grid -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="hh-card">
+            <div class="hh-card-header bg-white">
+              <h5 class="hh-card-title">
+                <i class="bi bi-bar-chart-line text-primary"></i> Incident Categories Distribution
+              </h5>
+            </div>
+            <div class="hh-card-body">
+              <div style="height: 260px;">
+                <canvas id="complaintStatusChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="hh-card">
+            <div class="hh-card-header bg-white">
+              <h5 class="hh-card-title">
+                <i class="bi bi-pie-chart text-primary"></i> AI Complaint Priority Triage Breakdown
+              </h5>
+            </div>
+            <div class="hh-card-body">
+              <div style="height: 260px;">
+                <canvas id="priorityDistributionChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

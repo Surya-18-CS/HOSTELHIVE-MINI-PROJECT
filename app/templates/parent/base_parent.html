@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}{% block parent_title %}Parent Portal — HOSTELHIVE{% endblock %}{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Parent Portal Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('parent.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+          <i class="bi bi-shield-check fs-5 text-white"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline text-success fw-semibold" style="color: #34d399 !important;">Parent Portal</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Ward Summary Card in Sidebar -->
+    <div class="px-3 py-2 mb-2">
+      <div class="p-2 rounded-3 text-white small" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <div class="rounded-circle bg-success bg-opacity-25 text-success d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+            <i class="bi bi-mortarboard-fill" style="font-size: 0.85rem;"></i>
+          </div>
+          <div class="overflow-hidden">
+            <div class="fw-bold text-truncate text-white" style="font-size: 0.82rem;">{{ student.full_name }}</div>
+            <div class="text-light opacity-75 font-monospace" style="font-size: 0.7rem;">{{ student.student_id }}</div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between text-light opacity-75 pt-1 border-top border-white border-opacity-10" style="font-size: 0.72rem;">
+          <span>{{ student.hostel.name }} Hostel</span>
+          <span class="fw-semibold text-warning">Room {{ student.room_number }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strictly Allowed Parent Navigation Sections -->
+    <nav class="hh-sidebar-nav">
+      <div class="px-3 py-1 text-light opacity-50 text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 0.08em;">
+        Authorized Sections
+      </div>
+
+      <a href="{{ url_for('parent.dashboard') }}" class="hh-nav-link {% if request.endpoint == 'parent.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="{{ url_for('parent.movements') }}" class="hh-nav-link {% if request.endpoint == 'parent.movements' %}active{% endif %}">
+        <i class="bi bi-arrow-left-right text-success"></i>
+        <span>In &amp; Out Section</span>
+        {% if student.current_movement_status == 'OUTSIDE' %}
+          <span class="badge bg-warning text-dark ms-auto" style="font-size: 0.62rem;">OUT</span>
+        {% else %}
+          <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 ms-auto" style="font-size: 0.62rem;">IN</span>
+        {% endif %}
+      </a>
+
+      <a href="{{ url_for('parent.mess') }}" class="hh-nav-link {% if request.endpoint == 'parent.mess' %}active{% endif %}">
+        <i class="bi bi-calendar3 text-info"></i>
+        <span>Food Menu</span>
+      </a>
+
+      <a href="{{ url_for('parent.complaints') }}" class="hh-nav-link {% if 'complaint' in request.endpoint %}active{% endif %}">
+        <i class="bi bi-exclamation-octagon text-warning"></i>
+        <span>Son's Complaints</span>
+      </a>
+
+      <a href="{{ url_for('parent.announcements') }}" class="hh-nav-link {% if request.endpoint == 'parent.announcements' %}active{% endif %}">
+        <i class="bi bi-megaphone text-primary"></i>
+        <span>Announcements</span>
+      </a>
+
+      <!-- 1-Tap Telegram Alert Sidebar Link -->
+      <div class="px-3 my-2">
+        <a href="{{ telegram_auto_link }}" target="_blank" class="btn btn-sm w-100 d-flex align-items-center justify-content-center gap-2 text-decoration-none shadow-sm {% if contact and contact.telegram_chat_id %}btn-outline-success text-success{% else %}btn-primary text-white{% endif %}" title="1-Tap Telegram Gate Alerts">
+          <i class="bi bi-telegram fs-6"></i>
+          <span class="small fw-bold">{% if contact and contact.telegram_chat_id %}Telegram Active{% else %}Connect Telegram{% endif %}</span>
+        </a>
+      </div>
+
+      <div class="border-top border-white border-opacity-10 my-3 mx-3"></div>
+
+      <a href="{{ url_for('auth.logout') }}" class="hh-nav-link text-danger">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Log Out</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Parent Workspace -->
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('parent.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Parent Home">
+            <i class="bi bi-house-door-fill text-success"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold d-none d-sm-inline-flex">
+            <i class="bi bi-person-heart me-1"></i> Parent of {{ student.full_name }}
+          </span>
+          <span class="fw-bold text-dark">{% block topbar_title %}Parent Safety Portal{% endblock %}</span>
+        </div>
+      </div>
+
+      <div class="hh-topbar-right">
+        <!-- Live Son Status Badge -->
+        <div class="d-flex align-items-center gap-2">
+          {% if student.current_movement_status == 'INSIDE' %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold d-flex align-items-center gap-1">
+              <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;"></span>
+              <span>WARD STATUS: INSIDE HOSTEL</span>
+            </span>
+          {% else %}
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 fw-semibold d-flex align-items-center gap-1">
+              <span class="spinner-grow spinner-grow-sm text-warning" style="width: 8px; height: 8px;"></span>
+              <span>WARD STATUS: CURRENTLY OUTSIDE</span>
+            </span>
+          {% endif %}
+
+          <!-- Topbar 1-Tap Telegram Link -->
+          <a href="{{ telegram_auto_link }}" target="_blank" class="btn btn-sm d-inline-flex align-items-center gap-1 shadow-sm text-decoration-none {% if contact and contact.telegram_chat_id %}btn-outline-success{% else %}btn-primary text-white{% endif %}" title="1-Tap Telegram Movement Alerts">
+            <i class="bi bi-telegram fs-6"></i>
+            <span class="d-none d-lg-inline small fw-semibold">{% if contact and contact.telegram_chat_id %}Telegram Active{% else %}Connect Telegram{% endif %}</span>
+          </a>
+
+          <!-- Parent Session Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle text-success fs-6"></i>
+              <span class="d-none d-md-inline small fw-semibold">{{ contact.parent_name }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-bold small text-dark">{{ contact.parent_name }}</div>
+                <div class="text-muted small font-monospace">{{ contact.parent_phone }}</div>
+                <span class="badge bg-success-subtle text-success mt-1" style="font-size: 0.65rem;">Parent / Guardian</span>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 mt-1 small d-flex align-items-center gap-2" href="{{ url_for('parent.movements') }}">
+                  <i class="bi bi-arrow-left-right text-success"></i> Gate Movements
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 small d-flex align-items-center gap-2" href="{{ url_for('parent.mess') }}">
+                  <i class="bi bi-calendar3 text-info"></i> Food Menu
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 small d-flex align-items-center gap-2" href="{{ url_for('parent.complaints') }}">
+                  <i class="bi bi-exclamation-octagon text-warning"></i> Son's Complaints
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item rounded py-2 small d-flex align-items-center gap-2" href="{{ url_for('parent.announcements') }}">
+                  <i class="bi bi-megaphone text-primary"></i> Announcements
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item rounded py-2 text-danger small d-flex align-items-center gap-2" href="{{ url_for('auth.logout') }}">
+                  <i class="bi bi-box-arrow-right"></i> Log Out
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      {% block parent_body %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

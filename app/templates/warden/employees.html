@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Employee & Staff Management — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link active"><i class="bi bi-person-gear"></i> Staff & Contractors</a>
+      <a href="{{ url_for('warden.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Staff Directory</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Staff & Employee Management</span>
+      </div>
+      <div class="hh-topbar-right">
+        <!-- Warden creates employee accounts -->
+        <a href="{{ url_for('warden.create_employee') }}" class="btn btn-hh-primary btn-sm">
+          <i class="bi bi-person-plus-fill me-1"></i> Add Employee / Staff
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Employee Qualifications & Workloads</h2>
+          <p class="hh-page-subtitle">Manage maintenance technicians, room keepers, and ward boys. AI assignment utilizes verified credentials recorded here.</p>
+        </div>
+      </div>
+
+      <div class="hh-card">
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Full Name</th>
+                  <th>Designation</th>
+                  <th>Specialization</th>
+                  <th>Qualifications & Credentials</th>
+                  <th>Assigned Hostel</th>
+                  <th>Experience</th>
+                  <th>Active Workload</th>
+                  <th>Portal Login</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for emp in employees %}
+                  <tr>
+                    <td class="fw-bold text-primary font-monospace">{{ emp.employee_id }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ emp.full_name }}</div>
+                      <div class="text-muted small">{{ emp.phone_number }}</div>
+                    </td>
+                    <td class="fw-semibold text-dark">{{ emp.designation }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ emp.specialization }}</span></td>
+                    <td class="small">
+                      <div class="fw-medium text-dark">{{ emp.technical_qualification or emp.educational_qualification or 'General Trade' }}</div>
+                      <div class="text-muted" style="font-size: 0.7rem;">{{ emp.skills or '' }}</div>
+                    </td>
+                    <td>
+                      {% if emp.assigned_hostel %}
+                        <span class="hh-badge hh-badge-hostel-{{ emp.assigned_hostel.name|lower }}">
+                          {{ emp.assigned_hostel.name }} Hostel
+                        </span>
+                      {% else %}
+                        <span class="badge bg-light text-muted border">Campus Roving</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-dark">{{ emp.work_experience_years }} yrs</td>
+                    <td>
+                      <span class="badge bg-light text-dark border">
+                        {{ emp.current_workload }} task(s)
+                      </span>
+                    </td>
+                    <td>
+                      {% if emp.is_login_enabled %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Login Enabled</span>
+                      {% else %}
+                        <span class="badge bg-light text-muted border">Contact Only</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="9" class="text-center py-5 text-muted">No employees registered. Click "Add Employee" above.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

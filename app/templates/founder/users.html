@@ -1,0 +1,266 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}User Account Control — HOSTELHIVE FOUNDER{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white"><i class="bi bi-people-fill text-info me-2"></i>Global Identity & User Management</h2>
+    <p class="text-muted small mb-0 font-mono">RBAC AUTHORITY MATRIX // RESIDENTS • WARDENS • EMPLOYEES • FOUNDERS</p>
+  </div>
+  <div class="d-flex gap-2 mt-3 mt-md-0">
+    <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#createWardenModal">
+      <i class="bi bi-shield-plus me-1"></i>New Warden
+    </button>
+    <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#createEmployeeModal">
+      <i class="bi bi-tools me-1"></i>New Employee
+    </button>
+  </div>
+</div>
+
+<!-- Filters Form -->
+<div class="fc-card p-3 mb-4">
+  <form method="GET" class="row g-2 align-items-center">
+    <div class="col-md-3">
+      <select name="role" class="form-select form-select-dark form-select-sm" onchange="this.form.submit()">
+        <option value="">All Roles</option>
+        <option value="student" {% if selected_role == 'student' %}selected{% endif %}>Students</option>
+        <option value="warden" {% if selected_role == 'warden' %}selected{% endif %}>Wardens</option>
+        <option value="employee" {% if selected_role == 'employee' %}selected{% endif %}>Employees</option>
+        <option value="founder" {% if selected_role == 'founder' %}selected{% endif %}>Founders</option>
+      </select>
+    </div>
+    <div class="col-md-7">
+      <input type="text" name="q" class="form-control form-control-dark form-control-sm" placeholder="Search by email..." value="{{ search_query or '' }}">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Search</button>
+      <a href="{{ url_for('founder.users') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<!-- Users Table -->
+<div class="fc-card">
+  <div class="fc-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-dark-custom align-middle mb-0">
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Email Identity</th>
+            <th>System Role</th>
+            <th>Associated Profile</th>
+            <th>Account Status</th>
+            <th>Created At</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="font-mono text-muted">#{{ u.id }}</td>
+            <td class="fw-semibold text-white">
+              {{ u.email }}
+              {% if u.id == current_user.id %}
+              <span class="badge badge-cyan ms-1">YOU</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.role == 'founder' or u.role == 'superadmin' %}
+              <span class="badge badge-rose font-mono">ROLE_FOUNDER</span>
+              {% elif u.role == 'warden' %}
+              <span class="badge badge-amber font-mono">ROLE_WARDEN</span>
+              {% elif u.role == 'employee' %}
+              <span class="badge badge-electric font-mono">ROLE_EMPLOYEE</span>
+              {% else %}
+              <span class="badge badge-emerald font-mono">ROLE_STUDENT</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.student_profile %}
+                <div class="text-white small">{{ u.student_profile.full_name }} ({{ u.student_profile.student_id }})</div>
+                <small class="text-muted">{{ u.student_profile.hostel.name }} • Room {{ u.student_profile.room_number }}</small>
+              {% elif u.employee_profile %}
+                <div class="text-white small">{{ u.employee_profile.full_name }} ({{ u.employee_profile.employee_id }})</div>
+                <small class="text-muted">{{ u.employee_profile.designation }} • {{ u.employee_profile.specialization }}</small>
+              {% else %}
+                <span class="text-muted small">System Admin / Unlinked</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_active_account %}
+              <span class="badge badge-emerald"><i class="bi bi-check-circle me-1"></i>Active</span>
+              {% else %}
+              <span class="badge badge-rose"><i class="bi bi-slash-circle me-1"></i>Suspended</span>
+              {% endif %}
+            </td>
+            <td class="small font-mono text-muted">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <!-- Toggle Active/Suspended -->
+                {% if u.id != current_user.id %}
+                <form method="POST" action="{{ url_for('founder.toggle_user_status', user_id=u.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-xs {% if u.is_active_account %}btn-outline-danger{% else %}btn-outline-success{% endif %}" title="Toggle Suspension">
+                    {% if u.is_active_account %}<i class="bi bi-pause-fill"></i> Suspend{% else %}<i class="bi bi-play-fill"></i> Activate{% endif %}
+                  </button>
+                </form>
+                {% endif %}
+
+                <!-- Reset Password Trigger -->
+                <button type="button" class="btn btn-xs btn-outline-warning" data-bs-toggle="modal" data-bs-target="#resetModal{{ u.id }}" title="Reset Password">
+                  <i class="bi bi-key"></i> Reset
+                </button>
+              </div>
+
+              <!-- Password Reset Modal -->
+              <div class="modal fade" id="resetModal{{ u.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content bg-dark border-secondary text-white">
+                    <div class="modal-header border-secondary">
+                      <h6 class="modal-title font-mono text-warning"><i class="bi bi-key-fill me-2"></i>Reset Password for {{ u.email }}</h6>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form method="POST" action="{{ url_for('founder.reset_user_password', user_id=u.id) }}">
+                      <div class="modal-body text-start">
+                        <label class="form-label small text-muted">Enter New Password (min 6 characters)</label>
+                        <input type="password" name="new_password" class="form-control form-control-dark" placeholder="New secure password" required minlength="6">
+                      </div>
+                      <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-warning">Confirm Reset</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Warden -->
+<div class="modal fade" id="createWardenModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark border-secondary text-white">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold text-info"><i class="bi bi-shield-plus me-2"></i>Provision Warden Account</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('founder.create_warden') }}">
+        <div class="modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Warden Email Address</label>
+            <input type="email" name="email" class="form-control form-control-dark" placeholder="warden.krishna@hostelhive.edu" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Initial Secure Password</label>
+            <input type="password" name="password" class="form-control form-control-dark" placeholder="••••••••••••" required minlength="6">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Assign to Primary Hostel</label>
+            <select name="hostel_id" class="form-select form-select-dark">
+              <option value="">No Primary Assignment</option>
+              {% for h in hostels %}
+              <option value="{{ h.id }}">{{ h.name }} Hostel</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Warden Full Name (Optional)</label>
+            <input type="text" name="warden_name" class="form-control form-control-dark" placeholder="Dr. Ramesh Rao">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Contact Mobile (Optional)</label>
+            <input type="text" name="contact_number" class="form-control form-control-dark" placeholder="+91 98450 11001">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-info">Provision Warden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Create Employee -->
+<div class="modal fade" id="createEmployeeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark border-secondary text-white">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold text-info"><i class="bi bi-tools me-2"></i>Provision Employee / Technician</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('founder.create_employee') }}">
+        <div class="modal-body text-start">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Full Legal Name</label>
+              <input type="text" name="full_name" class="form-control form-control-dark" placeholder="Gopal Sharma" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Mobile Phone Number</label>
+              <input type="text" name="phone_number" class="form-control form-control-dark" placeholder="+91 98451 22001" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Designation</label>
+              <input type="text" name="designation" class="form-control form-control-dark" placeholder="Senior Electrician" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Specialization</label>
+              <select name="specialization" class="form-select form-select-dark">
+                <option value="Electrician">Electrician</option>
+                <option value="Plumber">Plumber</option>
+                <option value="Wi-Fi / Networking">Wi-Fi / Networking</option>
+                <option value="Carpenter">Carpenter</option>
+                <option value="Housekeeping Staff">Housekeeping Staff</option>
+                <option value="General">General Maintenance</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Assigned Hostel</label>
+              <select name="hostel_id" class="form-select form-select-dark">
+                <option value="">Campus-Wide / Roving</option>
+                {% for h in hostels %}
+                <option value="{{ h.id }}">{{ h.name }} Hostel</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Years of Experience</label>
+              <input type="number" step="0.5" name="work_experience_years" class="form-control form-control-dark" value="3.0">
+            </div>
+            <div class="col-12">
+              <label class="form-label small text-muted">Trade Qualifications & Certifications</label>
+              <input type="text" name="technical_qualification" class="form-control form-control-dark" placeholder="ITI Electrical & A-Grade Wireman License">
+            </div>
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input bg-dark border-secondary" type="checkbox" name="is_login_enabled" id="empLoginCheck" checked>
+                <label class="form-check-label text-muted small" for="empLoginCheck">Enable System Login Portal Access</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Email (Required for Login)</label>
+              <input type="email" name="email" class="form-control form-control-dark" placeholder="electrician@hostelhive.edu">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-muted">Initial Password</label>
+              <input type="password" name="password" class="form-control form-control-dark" value="Staff@123">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-info">Provision Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

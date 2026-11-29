@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}AI Warden Intelligence Dossiers — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
+      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
+      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
+      <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link active"><i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier</a>
+      <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link"><i class="bi bi-activity text-warning"></i> Predictive Maintenance</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+            <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">AI Administrative Intelligence Reports</span>
+      </div>
+      <div class="hh-topbar-right">
+        <!-- Generate Report Form -->
+        <form method="POST" action="{{ url_for('reports.generate_report') }}" class="d-flex gap-2">
+          <select class="form-select form-select-sm" name="period_type">
+            <option value="Daily">Daily Operational Triage</option>
+            <option value="Weekly" selected>Weekly Executive Dossier</option>
+            <option value="Monthly">Monthly Comprehensive Review</option>
+          </select>
+          <button type="submit" class="btn btn-hh-primary btn-sm text-nowrap">
+            <i class="bi bi-stars me-1"></i> GENERATE AI INTELLIGENCE REPORT
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Executive Warden Intelligence Reports</h2>
+          <p class="hh-page-subtitle">Multi-system AI synthesis combining resident occupancy, safety tickets, mess feedback, and staff workloads into actionable operational intelligence.</p>
+        </div>
+      </div>
+
+      {% if latest_report %}
+        <!-- Active Intelligence Dossier -->
+        <div class="hh-card mb-5 border-primary shadow-sm">
+          <div class="hh-card-header bg-white d-flex justify-content-between align-items-center">
+            <div>
+              <span class="badge bg-primary text-white"><i class="bi bi-cpu-fill me-1"></i> {{ latest_report.period_type }} Report</span>
+              <span class="fw-bold text-dark ms-2">{{ latest_report.report_title }}</span>
+            </div>
+            <div class="d-flex gap-2">
+              <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-printer me-1"></i> Print / Save PDF
+              </button>
+            </div>
+          </div>
+          <div class="hh-card-body p-4 p-md-5">
+            <!-- Rendered Report Content -->
+            <div class="bg-light p-4 rounded border text-dark lh-base" style="font-family: var(--hh-font-sans); white-space: pre-wrap;">{{ latest_report.ai_report_markdown }}</div>
+          </div>
+        </div>
+      {% else %}
+        <div class="hh-card p-5 text-center text-muted mb-4">
+          <i class="bi bi-stars fs-1 text-primary d-block mb-3"></i>
+          <h4>No Intelligence Dossiers Generated Yet</h4>
+          <p class="text-muted">Click <strong>"GENERATE AI INTELLIGENCE REPORT"</strong> in the top header to synthesize current hostel metrics.</p>
+        </div>
+      {% endif %}
+
+      <!-- Report History Archive -->
+      <div class="hh-card">
+        <div class="hh-card-header bg-white">
+          <h5 class="hh-card-title">
+            <i class="bi bi-archive text-primary"></i> Historical Intelligence Reports Archive
+          </h5>
+        </div>
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Generated Date</th>
+                  <th>Report Title</th>
+                  <th>Audit Period</th>
+                  <th>Scope</th>
+                  <th>Recommendations</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in reports %}
+                  <tr>
+                    <td>{{ r.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td class="fw-bold text-dark">{{ r.report_title }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ r.period_type }}</span></td>
+                    <td class="small text-muted">{{ r.start_date }} to {{ r.end_date }}</td>
+                    <td class="small text-primary">{{ r.recommendations_json or 'Operational recommendations included' }}</td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="5" class="text-center py-4 text-muted small">No past reports archived.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

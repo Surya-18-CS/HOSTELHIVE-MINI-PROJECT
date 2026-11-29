@@ -1,0 +1,89 @@
+{% extends "founder/base_founder.html" %}
+
+{% block title %}System Health & Storage — HOSTELHIVE FOUNDER{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+  <div>
+    <h2 class="h3 fw-bold mb-1 text-white"><i class="bi bi-activity text-success me-2"></i>Infrastructure & System Health</h2>
+    <p class="text-muted small mb-0 font-mono">HOSTELHIVE RELATIONAL DATABASE TELEMETRY // MEDIA STORAGE • RUNTIME SANITY</p>
+  </div>
+</div>
+
+<!-- Storage and Database Metrics -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="fc-card h-100 p-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="fc-brand-icon bg-success bg-opacity-25 text-success">
+          <i class="bi bi-database-check"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold text-white mb-0">Database Connectivity</h5>
+          <span class="badge badge-emerald font-mono">OPERATIONAL (HEALTHY)</span>
+        </div>
+      </div>
+      <p class="small text-muted font-mono mb-3">
+        Connection Endpoint: <strong class="text-white">{{ db_uri }}</strong>
+      </p>
+
+      <h6 class="small fw-bold text-uppercase text-muted font-mono mb-2">Relational Table Row Counts:</h6>
+      <div class="row g-2 font-mono small">
+        {% for tbl, count in table_stats.items() %}
+        <div class="col-6 col-sm-4">
+          <div class="p-2 bg-dark rounded border border-secondary border-opacity-25 d-flex justify-content-between">
+            <span class="text-muted">{{ tbl }}</span>
+            <strong class="text-info">{{ count }}</strong>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="fc-card h-100 p-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="fc-brand-icon bg-info bg-opacity-25 text-info">
+          <i class="bi bi-folder2-open"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold text-white mb-0">Media Storage Volumetrics</h5>
+          <span class="badge badge-cyan font-mono">SECURE MULTIPART REPOSITORY</span>
+        </div>
+      </div>
+
+      <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25 font-mono mb-3">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Total Resident Uploaded Files:</span>
+          <strong class="text-white">{{ upload_count }} assets</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Allocated Disk Storage:</span>
+          <strong class="text-info">{{ upload_size_mb }} MB</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Maximum File Threshold:</span>
+          <strong class="text-muted">16 MB / upload</strong>
+        </div>
+      </div>
+
+      <h6 class="small fw-bold text-uppercase text-muted font-mono mb-2">Runtime Environment Status:</h6>
+      <ul class="list-group list-group-flush bg-transparent font-mono small">
+        <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between">
+          <span class="text-muted">Python Version:</span>
+          <span class="text-white">Python 3.12 (CPython)</span>
+        </li>
+        <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between">
+          <span class="text-muted">Framework:</span>
+          <span class="text-white">Flask 3.0 / SQLAlchemy 2.0</span>
+        </li>
+        <li class="list-group-item bg-transparent border-secondary border-opacity-25 px-0 d-flex justify-content-between">
+          <span class="text-muted">Database Engine:</span>
+          <span class="text-white">MySQL 8 (with SQLite local fallback)</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

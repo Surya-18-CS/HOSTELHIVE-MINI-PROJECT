@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Mess Menu & Food Feedback — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Student Resident</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
+      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link active"><i class="bi bi-calendar3"></i> Mess Menu</a>
+      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
+      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
+      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+            <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+          </a>
+        </div>
+        <span class="fw-bold text-dark">Digital 7-Day Mess Menu</span>
+      </div>
+      <div class="hh-topbar-right">
+        <!-- Button trigger for Food Feedback Modal -->
+        <button type="button" class="btn btn-hh-primary btn-sm" data-bs-toggle="modal" data-bs-target="#feedbackModal">
+          <i class="bi bi-star-half me-1"></i> Rate Meal / Feedback
+        </button>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="hh-page-header">
+        <div>
+          <h2 class="hh-page-title">Weekly Dining Schedule</h2>
+          <p class="hh-page-subtitle">Interactive 7-day nutritional menu for all four daily meals across campus dining halls.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Day Selector Tabs -->
+      <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom">
+        {% for day in days_of_week %}
+          <a href="{{ url_for('mess.student_menu', day=day) }}" 
+             class="btn btn-sm {% if day == selected_day %}btn-hh-primary{% else %}btn-hh-secondary{% endif %} px-3 py-2">
+            {{ day }}
+          </a>
+        {% endfor %}
+      </div>
+
+      <!-- Four Daily Meal Cards -->
+      <div class="row g-4 mb-5">
+        {% for meal in meals %}
+          <div class="col-md-6 col-lg-3">
+            <div class="hh-card h-100 {% if meal.is_special %}border-warning shadow-sm{% endif %}">
+              <div class="hh-card-header bg-white">
+                <div class="d-flex align-items-center justify-content-between w-100">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold">
+                    {{ meal.meal_type }}
+                  </span>
+                  {% if meal.is_special %}
+                    <span class="badge bg-warning text-dark fw-bold">
+                      <i class="bi bi-sparkles me-1"></i> Special
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="hh-card-body d-flex flex-column justify-content-between">
+                <div>
+                  <div class="text-muted small mb-2">
+                    <i class="bi bi-clock me-1"></i> {{ meal.timing_text }}
+                  </div>
+                  <h6 class="fw-bold text-dark lh-base mb-3">{{ meal.items_text }}</h6>
+                  {% if meal.notes %}
+                    <div class="small text-muted bg-light p-2 rounded border">
+                      <em>{{ meal.notes }}</em>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="mt-3 pt-2 border-top text-end">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" 
+                          data-bs-toggle="modal" data-bs-target="#feedbackModal" 
+                          data-meal="{{ meal.meal_type }}">
+                    <i class="bi bi-chat-left-text me-1"></i> Give Feedback
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="col-12">
+            <div class="hh-card p-5 text-center text-muted">
+              <i class="bi bi-calendar-x fs-2 text-secondary d-block mb-2"></i>
+              No meal entries scheduled for {{ selected_day }}. The warden may update the schedule shortly.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Past Student Feedback History -->
+      <div class="hh-card">
+        <div class="hh-card-header">
+          <h5 class="hh-card-title">
+            <i class="bi bi-chat-heart text-primary"></i> My Recent Dining Reviews
+          </h5>
+        </div>
+        <div class="hh-card-body p-0">
+          <div class="table-responsive">
+            <table class="hh-table">
+              <thead>
+                <tr>
+                  <th>Meal Date</th>
+                  <th>Meal</th>
+                  <th>Rating</th>
+                  <th>Category</th>
+                  <th>My Comments</th>
+                  <th>Warden Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for fb in past_feedbacks %}
+                  <tr>
+                    <td>{{ fb.meal_date.strftime('%d %b %Y') }}</td>
+                    <td class="fw-bold">{{ fb.meal_type }}</td>
+                    <td>
+                      <span class="text-warning fw-bold">
+                        {% for i in range(fb.rating) %}★{% endfor %}
+                      </span>
+                    </td>
+                    <td><span class="badge bg-secondary-subtle text-secondary">{{ fb.category }}</span></td>
+                    <td class="small text-dark">{{ fb.comments or '—' }}</td>
+                    <td>
+                      {% if fb.is_addressed %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Reviewed by Warden</span>
+                      {% else %}
+                        <span class="badge bg-light text-muted border">Logged in AI Batch</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center py-4 text-muted small">
+                      You haven't submitted any food reviews yet. Rate a meal to help improve mess catering standards!
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ==============================================================================
+     MODAL: FOOD FEEDBACK SUBMISSION
+     ============================================================================== -->
+<div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white py-3">
+        <h5 class="modal-title fw-bold" id="feedbackModalLabel">
+          <i class="bi bi-star-fill text-warning me-2"></i> Submit Mess Meal Review
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{{ url_for('mess.submit_feedback') }}">
+        <div class="modal-body p-4">
+          <div class="alert alert-info border-0 small mb-3">
+            <i class="bi bi-cpu-fill text-info me-1"></i>
+            All feedback is aggregated by HostelHive's AI Food Analysis engine for the warden and catering committee.
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="meal_date">Meal Date</label>
+              <input type="date" class="form-control" id="meal_date" name="meal_date" value="{{ today_date if today_date else '2026-11-23' }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="meal_type">Meal Type</label>
+              <select class="form-select" id="meal_type" name="meal_type" required>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch" selected>Lunch</option>
+                <option value="Evening Snacks">Evening Snacks</option>
+                <option value="Dinner">Dinner</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="rating">Rating (1 to 5 Stars) <span class="text-danger">*</span></label>
+            <select class="form-select" id="rating" name="rating" required>
+              <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent Taste & Quality</option>
+              <option value="4">⭐⭐⭐⭐ 4 Stars - Good Meal</option>
+              <option value="3" selected>⭐⭐⭐ 3 Stars - Average / Acceptable</option>
+              <option value="2">⭐⭐ 2 Stars - Needs Improvement</option>
+              <option value="1">⭐ 1 Star - Poor / Substandard</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="category">Feedback Category</label>
+            <select class="form-select" id="category" name="category">
+              <option value="taste">Food Taste & Flavor</option>
+              <option value="quality">Ingredient Quality</option>
+              <option value="quantity">Food Quantity / Portions</option>
+              <option value="hygiene">Dining Hygiene / Cleanliness</option>
+              <option value="undercooked">Undercooked / Raw Food</option>
+              <option value="missing_items">Missing Menu Items</option>
+              <option value="service">Service & Refill Speed</option>
+              <option value="other">Other Concern</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="comments">Written Comments (Optional)</label>
+            <textarea class="form-control" id="comments" name="comments" rows="3" 
+                      placeholder="Share constructive observations on taste, quantity, or specific dishes..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-hh-primary btn-sm px-4">Submit Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

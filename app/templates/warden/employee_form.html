@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Employee — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+          <i class="bi bi-shield-lock-fill fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+          <span class="hh-brand-tagline">Administration</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link active"><i class="bi bi-person-gear"></i> Staff & Contractors</a>
+    </nav>
+  </aside>
+
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 me-1" title="Go Back">
+          <i class="bi bi-arrow-left"></i> Back
+        </button>
+        <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 me-2" title="Warden Home">
+          <i class="bi bi-house-door-fill text-indigo"></i> Home
+        </a>
+        <a href="{{ url_for('warden.employees') }}" class="btn btn-sm btn-light">
+          <i class="bi bi-people me-1"></i> Employees
+        </a>
+      </div>
+    </header>
+
+    <div class="hh-page-body">
+      <div class="row justify-content-center">
+        <div class="col-lg-9">
+          
+          <div class="hh-card shadow-sm">
+            <div class="hh-card-header bg-white py-3">
+              <h5 class="hh-card-title text-primary">
+                <i class="bi bi-person-plus text-primary"></i> Create Staff Profile & Verified Credentials
+              </h5>
+            </div>
+
+            <div class="hh-card-body p-4 p-md-5">
+              <div class="alert alert-info border-0 small mb-4">
+                <i class="bi bi-info-circle text-info me-1"></i>
+                <strong>Warden Exclusivity:</strong> Only authorized wardens can create employee accounts. 
+                Technical qualifications entered here power the <strong>AI Smart Employee Assignment</strong> engine.
+              </div>
+
+              <form method="POST" action="{{ url_for('warden.create_employee') }}" class="row g-3">
+                
+                <!-- Full Name & Mobile -->
+                <div class="col-md-6">
+                  <label class="form-label" for="full_name">Staff Full Name <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. Gopal Sharma" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="phone_number">Mobile Phone Number <span class="text-danger">*</span></label>
+                  <input type="tel" class="form-control" id="phone_number" name="phone_number" placeholder="10-digit mobile number" required>
+                </div>
+
+                <!-- Designation & Specialization -->
+                <div class="col-md-6">
+                  <label class="form-label" for="designation">Designation <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="designation" name="designation" placeholder="e.g. Senior Electrician, Head Ward Boy" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="specialization">Technical Specialization <span class="text-danger">*</span></label>
+                  <select class="form-select" id="specialization" name="specialization" required>
+                    <option value="Electrician">Electrician</option>
+                    <option value="Plumber">Plumber</option>
+                    <option value="Wi-Fi / Networking Technician">Wi-Fi / Networking Technician</option>
+                    <option value="Carpenter">Carpenter</option>
+                    <option value="Maintenance Worker">Maintenance Worker</option>
+                    <option value="Housekeeping Staff">Housekeeping Staff / Room Keeper</option>
+                    <option value="General Maintenance" selected>General Maintenance</option>
+                  </select>
+                </div>
+
+                <!-- Assigned Hostel -->
+                <div class="col-md-6">
+                  <label class="form-label" for="assigned_hostel_id">Assigned Primary Hostel</label>
+                  <select class="form-select" id="assigned_hostel_id" name="assigned_hostel_id">
+                    <option value="">-- Campus Wide (All Hostels) --</option>
+                    {% for h in hostels %}
+                      <option value="{{ h.id }}">{{ h.name }} Hostel</option>
+                    {% endfor %}
+                  </select>
+                  <div class="form-text small">Assigned hostel personnel receive AI priority for on-site tickets.</div>
+                </div>
+
+                <!-- Years of Experience -->
+                <div class="col-md-6">
+                  <label class="form-label" for="work_experience_years">Work Experience (Years)</label>
+                  <input type="number" step="0.5" class="form-control" id="work_experience_years" name="work_experience_years" value="2.0">
+                </div>
+
+                <!-- Qualifications -->
+                <div class="col-md-6">
+                  <label class="form-label" for="educational_qualification">Educational Qualification</label>
+                  <input type="text" class="form-control" id="educational_qualification" name="educational_qualification" placeholder="e.g. ITI, Diploma, High School">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="technical_qualification">Technical Qualification / Trade License</label>
+                  <input type="text" class="form-control" id="technical_qualification" name="technical_qualification" placeholder="e.g. Wireman License Class A, Plumbing Cert">
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label" for="skills">Key Skills & Certifications</label>
+                  <input type="text" class="form-control" id="skills" name="skills" placeholder="e.g. 3-Phase wiring, MCB troubleshooting, pipeline welding, Cisco APs">
+                </div>
+
+                <!-- Login Credentials -->
+                <div class="col-12 border-top pt-3 mt-4">
+                  <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="is_login_enabled" name="is_login_enabled" value="1" checked>
+                    <label class="form-check-label fw-bold" for="is_login_enabled">Enable Employee Portal Login Credentials</label>
+                    <div class="text-muted small">Disable for contact-only staff (room keepers, ward boys) who only need phone listings in the student directory.</div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="email">Staff Login Email</label>
+                  <input type="email" class="form-control" id="email" name="email" placeholder="staff@hostelhive.edu">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label" for="password">Initial Password</label>
+                  <input type="password" class="form-control" id="password" name="password" value="Staff@123">
+                </div>
+
+                <div class="col-12 pt-3 border-top d-flex justify-content-between">
+                  <a href="{{ url_for('warden.employees') }}" class="btn btn-secondary btn-sm">Cancel</a>
+                  <button type="submit" class="btn btn-hh-primary px-4">
+                    <i class="bi bi-save me-1"></i> Save Employee Record
+                  </button>
+                </div>
+
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

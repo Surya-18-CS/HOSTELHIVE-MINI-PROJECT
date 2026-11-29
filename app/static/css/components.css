@@ -1,0 +1,330 @@
+/* ==============================================================================
+   HOSTELHIVE COMPONENTS & HIVEMATE AI WIDGET
+   ============================================================================== */
+
+/* Floating HiveMate Launcher */
+.hh-hivemate-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(124, 58, 237, 0.95) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  z-index: 1050;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+}
+
+.hh-hivemate-fab:hover {
+  transform: scale(1.1) translateY(-3px);
+  box-shadow: 0 18px 40px rgba(37, 99, 235, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+  color: #FFFFFF;
+}
+
+/* Floating Navigation Dock with Home & Back Buttons */
+.hh-floating-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(11, 19, 43, 0.78);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 6px 12px;
+  border-radius: 9999px;
+  box-shadow: 
+    0 16px 36px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.3);
+  z-index: 1060;
+  transform: scale(var(--hh-dock-scale, 1));
+  transform-origin: bottom left;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hh-floating-nav.is-resizing {
+  transition: none !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.6), 0 24px 48px rgba(0, 0, 0, 0.65) !important;
+}
+
+.hh-resize-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: nwse-resize;
+  padding: 4px 6px;
+  border-radius: 6px;
+  touch-action: none;
+  font-size: 0.8rem;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  margin-left: 2px;
+}
+
+.hh-resize-handle:hover {
+  color: #38BDF8;
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.15);
+}
+
+.hh-resize-handle:active {
+  color: #38BDF8;
+  background: rgba(56, 189, 248, 0.2);
+}
+
+/* Floating Size Indicator Pill */
+.hh-dock-size-pill {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #38BDF8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--hh-font-mono, monospace);
+  padding: 2px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  white-space: nowrap;
+  z-index: 1070;
+}
+
+.hh-dock-size-pill.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hh-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: grab;
+  padding: 4px 6px;
+  border-radius: 6px;
+  touch-action: none;
+  font-size: 0.9rem;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.hh-drag-handle:hover {
+  color: #38BDF8;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hh-floating-nav.is-dragging,
+.hh-hivemate-fab.is-dragging {
+  cursor: grabbing !important;
+  opacity: 0.94;
+  transform: scale(1.03);
+  transition: none !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6) !important;
+  z-index: 99999 !important;
+}
+
+.hh-hivemate-fab {
+  cursor: grab;
+  touch-action: none;
+}
+
+.hh-floating-nav:hover {
+  background: rgba(11, 19, 43, 0.92);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 
+    0 22px 45px -8px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
+  transform: translateY(-2px);
+}
+
+.hh-nav-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: #F8FAFC;
+  border: none;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.hh-nav-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #38BDF8;
+}
+
+.hh-nav-pill-btn i {
+  font-size: 0.95rem;
+}
+
+/* Dual-Theme Enhancements for Floating Nav */
+[data-bs-theme="light"] .hh-floating-nav {
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+[data-bs-theme="dark"] .hh-floating-nav {
+  background: rgba(11, 19, 43, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 576px) {
+  .hh-floating-nav {
+    bottom: 16px;
+    left: 16px;
+    padding: 4px 6px;
+  }
+  .hh-nav-pill-btn {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+  }
+}
+
+/* Auth Portal Split Screens */
+.hh-auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  background-color: #FFFFFF;
+}
+
+.hh-auth-side-panel {
+  flex: 1;
+  background: linear-gradient(135deg, #0B132B 0%, #1C2541 100%);
+  color: #FFFFFF;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.hh-auth-side-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.hh-auth-form-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background-color: #FFFFFF;
+}
+
+.hh-auth-form-container {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* Chat Message Bubbles */
+.hh-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 520px;
+  background: #FFFFFF;
+  border-radius: var(--hh-radius-md);
+  border: 1px solid var(--hh-border);
+  overflow: hidden;
+}
+
+.hh-chat-messages {
+  flex-grow: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #F8FAFC;
+}
+
+.hh-chat-bubble {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.hh-chat-bubble-ai {
+  align-self: flex-start;
+  background-color: #FFFFFF;
+  color: var(--hh-text-main);
+  border: 1px solid var(--hh-border);
+  border-top-left-radius: 4px;
+  box-shadow: var(--hh-shadow-xs);
+}
+
+.hh-chat-bubble-user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  border-top-right-radius: 4px;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+
+.hh-chat-input-bar {
+  padding: 16px 20px;
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--hh-border);
+  display: flex;
+  gap: 10px;
+}
+
+/* Dark mode chat container & bubble overrides */
+[data-bs-theme="dark"] .hh-chat-container {
+  background-color: #0F172A !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+[data-bs-theme="dark"] .hh-chat-messages {
+  background-color: #070D1D !important;
+}
+[data-bs-theme="dark"] .hh-chat-bubble-ai {
+  background-color: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+[data-bs-theme="dark"] .hh-chat-input-bar {
+  background-color: #0F172A !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}

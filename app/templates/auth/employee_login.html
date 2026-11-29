@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Staff Portal Login — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-liquid-wrapper hh-theme-employee">
+  <!-- Dynamic Floating Liquid Mesh Background -->
+  <div class="hh-liquid-mesh">
+    <div class="hh-liquid-grid"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-1"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-2"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-3"></div>
+  </div>
+
+  <div class="hh-liquid-split-layout">
+    <!-- Left Showcase Panel -->
+    <div class="hh-liquid-split-showcase">
+      <div>
+        <a href="{{ url_for('landing.index') }}" class="hh-brand text-decoration-none">
+          <div class="hh-logo-icon shadow" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+            <i class="bi bi-tools fs-5 text-white"></i>
+          </div>
+          <div class="hh-brand-text">
+            <span class="hh-brand-title text-white">HOSTEL<span style="color: #34D399;">HIVE</span></span>
+            <span class="hh-brand-tagline text-light opacity-75">Staff Operations Portal</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="my-auto py-5 pe-lg-4">
+        <span class="hh-liquid-badge hh-liquid-badge-employee mb-3">
+          <i class="bi bi-wrench-adjustable me-1"></i> Facility Maintenance & Operations
+        </span>
+        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
+          Field Execution & Work Order Management
+        </h1>
+        <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
+          Receive automated task dispatches matched to your trade skills and certifications. Update progress live from the field and upload completion evidence.
+        </p>
+
+        <!-- Liquid Feature Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-lightning-charge-fill text-warning"></i> Skill-Matched Assignments
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-camera-fill text-info"></i> Completion Proof Uploads
+          </span>
+          <span class="btn-liquid-pill" style="cursor: default;">
+            <i class="bi bi-clock-history text-success"></i> SLA Turnaround Tracking
+          </span>
+        </div>
+
+        <div class="border-top border-white border-opacity-10 pt-4 mt-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-success bg-opacity-25 p-2 rounded-circle text-success border border-success border-opacity-25" style="background: rgba(16, 185, 129, 0.2);">
+              <i class="bi bi-tools fs-5 text-success"></i>
+            </div>
+            <div class="small text-light opacity-90">
+              <strong>Specialized Facility Roles:</strong> Licensed Electricians, Master Plumbers, Carpentry Artisans, and Sanitation Housekeeping staff.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between text-secondary small pt-3 border-top border-white border-opacity-10">
+        <span class="opacity-75">Electricians • Plumbers • IT Techs • Housekeeping</span>
+        <span class="opacity-75">&copy; {{ current_year }} HostelHive Operations</span>
+      </div>
+    </div>
+
+    <!-- Right Form Panel with Floating Liquid Glass Card -->
+    <div class="hh-liquid-split-form">
+      <div class="hh-liquid-card p-4 p-md-5 w-100" style="max-width: 480px;">
+        
+        <!-- Navigation Bar (Back & Home) -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-white border-opacity-10">
+          <button type="button" onclick="hhGoBack()" class="btn-liquid-pill" title="Go Back">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+          <a href="{{ url_for('landing.index') }}" class="btn-liquid-pill" title="Return to Main Home">
+            <i class="bi bi-house-door-fill" style="color: #34D399;"></i> Home
+          </a>
+        </div>
+
+        <!-- Mobile Brand Title -->
+        <div class="d-lg-none text-center mb-4">
+          <a href="{{ url_for('landing.index') }}" class="hh-brand d-inline-flex text-decoration-none">
+            <div class="hh-logo-icon" style="background: linear-gradient(135deg, #10B981 0%, #059669 100%);">
+              <i class="bi bi-tools fs-5 text-white"></i>
+            </div>
+            <span class="hh-brand-title text-white">HOSTEL<span style="color: #34D399;">HIVE</span></span>
+          </a>
+        </div>
+
+        <!-- Active Session Banner -->
+        {% if current_user.is_authenticated %}
+        <div class="hh-liquid-session-banner mb-4">
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-tools text-success fs-5"></i>
+              <div class="small text-white">
+                <div class="fw-semibold">{{ current_user.email }}</div>
+                <span class="badge bg-success text-uppercase" style="font-size: 0.65rem; background: #059669;">Role: {{ current_user.role }}</span>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              {% if current_user.role == 'employee' %}
+                <a href="{{ url_for('employee.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-employee">Dashboard</a>
+              {% elif current_user.role == 'student' %}
+                <a href="{{ url_for('student.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% elif current_user.role == 'warden' %}
+                <a href="{{ url_for('warden.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% else %}
+                <a href="{{ url_for('founder.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+              {% endif %}
+              <a href="{{ url_for('auth.logout') }}" class="btn-liquid-pill btn-liquid-pill-danger">Log Out</a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Form Heading -->
+        <div class="mb-4">
+          <h3 class="fw-bold text-white mb-1 tracking-tight">Employee Sign In</h3>
+          <p class="text-light opacity-75 small mb-0">Sign in using your Employee ID (e.g. EMP-2026-0101) or email.</p>
+        </div>
+
+        <!-- 1-Click Demo Autofill Box -->
+        <div class="hh-liquid-demo-panel mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-lightning-charge-fill text-warning"></i>
+              <span class="fw-bold small text-white">Evaluation / Demo Autofill</span>
+            </div>
+            <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.65rem;">1-CLICK</span>
+          </div>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click a technician below to test staff work orders:</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn-liquid-pill btn-liquid-pill-employee" onclick="fillEmployeeDemo('EMP-2026-0101', 'Staff@123')">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Electrician (EMP-2026-0101)
+            </button>
+            <button type="button" class="btn-liquid-pill" onclick="fillEmployeeDemo('EMP-2026-0102', 'Staff@123')">
+              <i class="bi bi-wrench me-1"></i> Plumber (EMP-2026-0102)
+            </button>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.employee_login') }}">
+          <div class="mb-3">
+            <label class="form-label text-light small fw-semibold" for="identifier">Employee ID or Registered Email</label>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-badge-ad"></i></span>
+              <input type="text" class="form-control hh-liquid-input" id="identifier" name="identifier" 
+                     placeholder="e.g. EMP-2026-0101 or staff@hostelhive.edu" required autofocus>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label text-light small fw-semibold mb-0" for="password">Password</label>
+              <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none" style="color: #34D399;">Forgot password?</a>
+            </div>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-key"></i></span>
+              <input type="password" class="form-control hh-liquid-input" id="password" name="password" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="mb-4 d-flex align-items-center">
+            <input class="form-check-input bg-dark border-secondary me-2" type="checkbox" id="remember" name="remember">
+            <label class="form-check-label small text-light opacity-75" for="remember">Remember me on this terminal</label>
+          </div>
+
+          <button type="submit" class="btn btn-liquid-primary btn-liquid-employee w-100 py-2 fs-6">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Staff Portal
+          </button>
+
+          <div class="text-center mt-4 pt-3 border-top border-white border-opacity-10">
+            <span class="text-light opacity-50 small">Note: Employee accounts are managed by the hostel warden.</span>
+          </div>
+
+          <div class="text-center mt-2">
+            <span class="text-light opacity-75 small">Are you a parent / guardian?</span>
+            <a href="{{ url_for('auth.parent_login') }}" class="fw-bold small ms-1 text-success" style="color: #34d399 !important;">Parent Portal Sign In</a>
+          </div>
+
+          <div class="text-center mt-3">
+            <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">
+              <i class="bi bi-arrow-left me-1"></i> Return to Main Homepage
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function fillEmployeeDemo(identifier, password) {
+    var idInput = document.getElementById('identifier');
+    var pwdInput = document.getElementById('password');
+    if (idInput && pwdInput) {
+      idInput.value = identifier;
+      pwdInput.value = password;
+      idInput.focus();
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block title %}HiveMate AI — Intelligent Campus & Hostel Chatbot{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* HiveMate AI Chatbot Interface Styles */
+  .hh-chat-wrapper {
+    height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    background: var(--hh-surface-card);
+    border: 1px solid var(--hh-border);
+    border-radius: var(--hh-radius-lg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .hh-chat-header {
+    padding: 16px 24px;
+    background: var(--hh-surface-subtle);
+    border-bottom: 1px solid var(--hh-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hh-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    scroll-behavior: smooth;
+    background: var(--hh-surface-bg);
+  }
+
+  .hh-chat-bubble {
+    max-width: 82%;
+    padding: 14px 18px;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    word-break: break-word;
+    animation: hhFadeInUp 0.25s ease-out;
+  }
+
+  @keyframes hhFadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hh-chat-bubble-ai {
+    align-self: flex-start;
+    background: var(--hh-surface-card);
+    color: var(--hh-text-main);
+    border: 1px solid var(--hh-border);
+    border-top-left-radius: 4px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  }
+
+  .hh-chat-bubble-user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+    color: #FFFFFF;
+    border-top-right-radius: 4px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+  }
+
+  .hh-chat-bubble-user strong {
+    color: #FFFFFF;
+  }
+
+  /* Formatted elements inside AI messages */
+  .hh-chat-bubble-ai pre {
+    background: #090D16 !important;
+    color: #38BDF8 !important;
+    padding: 12px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-family: var(--hh-font-mono, monospace);
+    font-size: 0.85rem;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .hh-chat-bubble-ai code {
+    font-family: var(--hh-font-mono, monospace);
+    background: rgba(99, 102, 241, 0.12);
+    color: #818CF8;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.88em;
+  }
+
+  .hh-chat-bubble-ai pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+
+  .hh-chat-bubble-ai ul, .hh-chat-bubble-ai ol {
+    margin-bottom: 8px;
+    padding-left: 20px;
+  }
+
+  .hh-chat-bubble-ai li {
+    margin-bottom: 4px;
+  }
+
+  .hh-msg-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hh-border-subtle);
+  }
+
+  .hh-msg-btn {
+    background: none;
+    border: none;
+    color: var(--hh-text-muted);
+    font-size: 0.78rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .hh-msg-btn:hover {
+    color: #2563EB;
+    background: rgba(37, 99, 235, 0.08);
+  }
+
+  /* Suggested Quick Category Accordion / Bar */
+  .hh-chips-bar {
+    padding: 10px 20px;
+    background: var(--hh-surface-subtle);
+    border-top: 1px solid var(--hh-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hh-prompt-chip {
+    background: var(--hh-surface-card);
+    border: 1px solid var(--hh-border);
+    color: var(--hh-text-main);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .hh-prompt-chip:hover {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: #2563EB;
+    color: #2563EB;
+    transform: translateY(-1px);
+  }
+
+  /* Chat Input Controls */
+  .hh-chat-input-bar {
+    padding: 16px 20px;
+    background: var(--hh-surface-card);
+    border-top: 1px solid var(--hh-border);
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .hh-chat-textarea {
+    flex: 1;
+    background: var(--hh-surface-bg);
+    border: 1px solid var(--hh-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    color: var(--hh-text-main);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: none;
+    max-height: 120px;
+    min-height: 48px;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .hh-chat-textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+
+  .hh-mic-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid var(--hh-border);
+    background: var(--hh-surface-subtle);
+    color: var(--hh-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .hh-mic-btn:hover {
+    color: #2563EB;
+    border-color: #2563EB;
+    background: rgba(37, 99, 235, 0.08);
+  }
+
+  .hh-mic-btn.recording {
+    background: #EF4444 !important;
+    color: #FFFFFF !important;
+    border-color: #DC2626 !important;
+    animation: hhPulseRec 1.2s infinite alternate;
+  }
+
+  @keyframes hhPulseRec {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    100% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  }
+
+  .hh-send-btn {
+    height: 46px;
+    padding: 0 22px;
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Animated typing indicator */
+  .hh-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .hh-typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: #2563EB;
+    border-radius: 50%;
+    animation: hhBounce 1.4s infinite ease-in-out both;
+  }
+  .hh-typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+  .hh-typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+  @keyframes hhBounce {
+    0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hh-dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="hh-sidebar">
+    <div class="hh-sidebar-brand">
+      <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'warden.dashboard') }}" class="hh-brand hh-brand-dark">
+        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #7C3AED 0%, #2563EB 100%);">
+          <i class="bi bi-stars fs-5"></i>
+        </div>
+        <div class="hh-brand-text">
+          <span class="hh-brand-title">HIVEMATE<span>AI</span></span>
+          <span class="hh-brand-tagline">Hostel Companion</span>
+        </div>
+      </a>
+    </div>
+    <nav class="hh-sidebar-nav">
+      {% if current_user.role == 'student' %}
+        <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+        <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
+        <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
+        <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link active"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
+      {% elif current_user.role == 'warden' %}
+        <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
+        <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link active"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
+      {% else %}
+        <a href="{{ url_for('employee.dashboard') }}" class="hh-nav-link"><i class="bi bi-tools"></i> My Work Orders</a>
+        <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link active"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="hh-main-content">
+    <header class="hh-topbar">
+      <div class="hh-topbar-left">
+        <div class="d-flex align-items-center gap-1 me-2">
+          <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
+            <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
+          </button>
+          {% if current_user.role == 'student' %}
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Student Home">
+              <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% elif current_user.role == 'warden' %}
+            <a href="{{ url_for('warden.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Warden Home">
+              <i class="bi bi-house-door-fill text-indigo"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% elif current_user.role == 'employee' %}
+            <a href="{{ url_for('employee.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Staff Home">
+              <i class="bi bi-house-door-fill text-success"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% else %}
+            <a href="{{ url_for('landing.index') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Main Home">
+              <i class="bi bi-house-door-fill"></i> <span class="d-none d-md-inline">Home</span>
+            </a>
+          {% endif %}
+        </div>
+        <span class="fw-bold"><i class="bi bi-robot text-primary me-1"></i> HiveMate AI Companion</span>
+      </div>
+
+      <div class="hh-topbar-right d-flex align-items-center gap-2">
+        <span class="badge border border-primary-subtle text-primary" style="background: rgba(37, 99, 235, 0.1);">
+          <i class="bi bi-stars me-1 text-warning"></i> Powered by Google Gemini
+        </span>
+        <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" id="clearChatBtn" title="Clear Conversation">
+          <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Clear</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="hh-page-body p-3 p-md-4">
+      <div class="row justify-content-center">
+        <div class="col-xl-10 col-lg-11">
+
+          <!-- Chat Wrapper Card -->
+          <div class="hh-chat-wrapper">
+
+            <!-- Chat Messages Container -->
+            <div class="hh-chat-messages" id="hiveMateMessages">
+              <!-- Initial Welcome Bubble -->
+              <div class="hh-chat-bubble hh-chat-bubble-ai">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff;">
+                    <i class="bi bi-stars" style="font-size: 0.85rem;"></i>
+                  </div>
+                  <strong>Hello {{ current_user.email.split('@')[0]|capitalize }}!</strong>
+                  <span class="badge bg-success-subtle text-success ms-auto font-monospace" style="font-size: 0.65rem;">ONLINE</span>
+                </div>
+                <div>
+                  I am <strong>HiveMate AI</strong>, your personal companion powered by <strong>Google Gemini</strong> with real-time access to HostelHive records.
+                  <br><br>
+                  You can ask me <strong>ANY question</strong> — from your mess menu, room complaints, and curfew timings, to college studies, coding problems, exam prep, or drafting emails!
+                </div>
+                <div class="hh-msg-actions">
+                  <button type="button" class="hh-msg-btn" onclick="hhCopyMessage(this)"><i class="bi bi-clipboard"></i> Copy</button>
+                  <button type="button" class="hh-msg-btn" onclick="hhSpeakMessage(this)"><i class="bi bi-volume-up"></i> Read Aloud</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Categorized Prompt Library Chips -->
+            <div class="hh-chips-bar">
+              <span class="small text-muted fw-semibold me-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Try asking:</span>
+              <button type="button" class="hh-prompt-chip" data-query="What is today's dinner menu?">
+                🍽️ Today's dinner?
+              </button>
+              <button type="button" class="hh-prompt-chip" data-query="What is the status of my latest complaint?">
+                🛠️ My complaints?
+              </button>
+              <button type="button" class="hh-prompt-chip" data-query="Explain binary search in Python with a code example">
+                💻 Python Binary Search
+              </button>
+              <button type="button" class="hh-prompt-chip" data-query="What are the night gate curfew hours and outing rules?">
+                🕒 Curfew & Outing rules?
+              </button>
+              <button type="button" class="hh-prompt-chip" data-query="Help me write a formal leave email to the hostel warden">
+                ✍️ Write leave email
+              </button>
+              <button type="button" class="hh-prompt-chip" data-query="Who are the maintenance staff contacts for my hostel?">
+                📞 Staff contacts?
+              </button>
+            </div>
+
+            <!-- Chat Input Bar -->
+            <div class="hh-chat-input-bar">
+              <!-- Speech Dictation Button -->
+              <button type="button" class="hh-mic-btn" id="hiveMateMicBtn" title="Speak your question (Voice Dictation)" aria-label="Voice Input">
+                <i class="bi bi-mic-fill"></i>
+              </button>
+
+              <!-- Textarea (Auto-expanding) -->
+              <textarea class="hh-chat-textarea" id="hiveMateInput" rows="1" placeholder="Ask HiveMate anything about hostel dining, complaints, coding, or college life... (Enter to send, Shift+Enter for new line)" autocomplete="off"></textarea>
+
+              <!-- Send Button -->
+              <button class="btn btn-hh-primary hh-send-btn d-inline-flex align-items-center gap-2" id="hiveMateSendBtn">
+                <span>Ask</span>
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/hive_mate.js') }}"></script>
+{% endblock %}
