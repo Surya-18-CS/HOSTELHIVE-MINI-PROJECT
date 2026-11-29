@@ -8,9 +8,9 @@
  */
 window.hhGetTheme = function () {
     try {
-        return localStorage.getItem('hh-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        return localStorage.getItem('hh-theme') || 'dark';
     } catch (e) {
-        return 'light';
+        return 'dark';
     }
 };
 

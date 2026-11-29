@@ -22,7 +22,7 @@
   <script>
     (function() {
       try {
-        var savedTheme = localStorage.getItem('hh-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var savedTheme = localStorage.getItem('hh-theme') || 'dark';
         document.documentElement.setAttribute('data-bs-theme', savedTheme);
         var savedScale = localStorage.getItem('hh-dock-scale');
         if (savedScale) {
