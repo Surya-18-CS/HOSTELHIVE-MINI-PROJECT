@@ -38,13 +38,12 @@
 
     // --- Scene & Isometric Camera Setup ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070d1e, 0.015);
+    scene.fog = new THREE.FogExp2(0x070d1e, 0.012);
 
-    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 150);
-    // Classical isometric angle: elevated 3/4 view
-    const baseCamPos = new THREE.Vector3(8.8, 6.2, 10.8);
+    const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 200);
+    const baseCamPos = new THREE.Vector3(12.5, 8.2, 15.5);
     camera.position.copy(baseCamPos);
-    camera.lookAt(0.6, 0.4, 0);
+    camera.lookAt(0.6, 0.6, 0);
 
     const renderer = new THREE.WebGLRenderer({
       canvas: canvas,
@@ -52,14 +51,14 @@
       alpha: true,
       powerPreference: 'high-performance'
     });
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
 
-    // --- Procedural Canvas Textures ---
+    // --- Procedural Architectural Textures ---
     // A. Classical Limestone / Ashlar Masonry
     function createStoneTexture() {
       const cvs = document.createElement('canvas');
@@ -67,11 +66,11 @@
       cvs.height = 512;
       const ctx = cvs.getContext('2d');
 
-      ctx.fillStyle = '#94a3b8'; // Base light ashlar stone
+      ctx.fillStyle = '#cbd5e1'; // Warm ashlar limestone
       ctx.fillRect(0, 0, 512, 512);
 
       // Fine stone block grid
-      ctx.strokeStyle = '#475569';
+      ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
       const bH = 32;
       const bW = 64;
@@ -90,14 +89,13 @@
           ctx.stroke();
 
           // Subtle stone tone variation
-          const shade = (Math.random() - 0.5) * 18;
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + Math.random() * 0.06})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.05 + Math.random() * 0.08})`;
           ctx.fillRect(x + 1, y + 1, bW - 2, bH - 2);
         }
       }
 
       // Stone grain noise
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
       for (let i = 0; i < 4000; i++) {
         ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5);
       }
@@ -105,7 +103,7 @@
       const tex = new THREE.CanvasTexture(cvs);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(2, 2);
+      tex.repeat.set(3, 3);
       return tex;
     }
 
@@ -133,7 +131,7 @@
       const tex = new THREE.CanvasTexture(cvs);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 3);
+      tex.repeat.set(4, 4);
       return tex;
     }
 
@@ -188,12 +186,12 @@
       map: stoneTex,
       roughness: 0.72,
       metalness: 0.1,
-      color: 0xe2e8f0
+      color: 0xf1f5f9
     });
 
     const trimWhiteMat = new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
-      roughness: 0.5,
+      roughness: 0.45,
       metalness: 0.15
     });
 
@@ -210,6 +208,12 @@
       metalness: 0.7
     });
 
+    const copperDomeMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      roughness: 0.35,
+      metalness: 0.65
+    });
+
     const goldLitMat = new THREE.MeshStandardMaterial({
       map: createWindowTexture(true),
       emissive: 0xf59e0b,
@@ -223,227 +227,417 @@
       metalness: 0.8
     });
 
-    // Special Alert Window Material for Room 302
     const alertWindowMat = new THREE.MeshStandardMaterial({
       map: createWindowTexture(true),
-      emissive: 0x06b6d4, // Cyan pulse
+      emissive: 0x06b6d4, // Cyan alert pulse
       emissiveIntensity: 2.2,
       roughness: 0.2
     });
+
+    // --- Helper 1: Procedural Airtight Hip Roof Generator ---
+    function createHipRoofGeometry(w1, d1, y1, w2, d2, y2) {
+      const geom = new THREE.BufferGeometry();
+      const c0 = [-w1/2, y1,  d1/2];
+      const c1 = [ w1/2, y1,  d1/2];
+      const c2 = [ w1/2, y1, -d1/2];
+      const c3 = [-w1/2, y1, -d1/2];
+      const r0 = [-w2/2, y2,  d2/2];
+      const r1 = [ w2/2, y2,  d2/2];
+      const r2 = [ w2/2, y2, -d2/2];
+      const r3 = [-w2/2, y2, -d2/2];
+
+      const positions = [
+        // Front Trapezoid
+        ...c0, ...c1, ...r1,   ...c0, ...r1, ...r0,
+        // Right Trapezoid
+        ...c1, ...c2, ...r2,   ...c1, ...r2, ...r1,
+        // Back Trapezoid
+        ...c2, ...c3, ...r3,   ...c2, ...r3, ...r2,
+        // Left Trapezoid
+        ...c3, ...c0, ...r0,   ...c3, ...r0, ...r3,
+        // Top Ridge Rectangle
+        ...r0, ...r1, ...r2,   ...r0, ...r2, ...r3
+      ];
+
+      geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geom.computeVertexNormals();
+
+      const uvs = [];
+      for (let i = 0; i < positions.length; i += 3) {
+        uvs.push((positions[i] + w1) * 0.35, (positions[i + 1] + positions[i + 2]) * 0.35);
+      }
+      geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      return geom;
+    }
+
+    // --- Helper 2: Classical Triangular Gable Pediment Generator ---
+    function createPedimentGeometry(w, h, depth) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-w / 2, 0);
+      shape.lineTo(w / 2, 0);
+      shape.lineTo(0, h);
+      shape.closePath();
+
+      const extrudeSettings = {
+        depth: depth,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.05,
+        bevelThickness: 0.05
+      };
+      return new THREE.ExtrudeGeometry(shape, extrudeSettings);
+    }
 
     // --- Master Building Group ---
     const buildingGroup = new THREE.Group();
     scene.add(buildingGroup);
 
-    // 1. Floating Stone Pedestal / Plinth
-    const plinthGeom = new THREE.BoxGeometry(7.2, 0.4, 5.6);
+    // =========================================================================
+    // 1. Foundation Plinth & Entrance Courtyard Steps
+    // =========================================================================
+    // Main Foundation Plinth
+    const plinthGeom = new THREE.BoxGeometry(15.4, 0.45, 6.6);
     const plinthMat = new THREE.MeshStandardMaterial({
       color: 0x1e293b,
       roughness: 0.7,
       metalness: 0.2
     });
     const plinth = new THREE.Mesh(plinthGeom, plinthMat);
-    plinth.position.y = 0.2;
+    plinth.position.y = 0.22;
     plinth.castShadow = true;
     plinth.receiveShadow = true;
     buildingGroup.add(plinth);
 
-    // Beveled plinth lip
-    const lipGeom = new THREE.BoxGeometry(7.5, 0.1, 5.9);
-    const lip = new THREE.Mesh(lipGeom, trimWhiteMat);
-    lip.position.y = 0.4;
-    lip.castShadow = true;
-    buildingGroup.add(lip);
+    // Molded Plinth Base Rim
+    const rimGeom = new THREE.BoxGeometry(15.8, 0.12, 7.0);
+    const rim = new THREE.Mesh(rimGeom, trimWhiteMat);
+    rim.position.y = 0.48;
+    rim.castShadow = true;
+    buildingGroup.add(rim);
 
-    // 2. Central Classical Building Core (3 Stories + Mansard Roof)
-    const centralCoreGeom = new THREE.BoxGeometry(3.6, 3.4, 4.4);
-    const centralCore = new THREE.Mesh(centralCoreGeom, stoneMat);
-    centralCore.position.set(0, 2.1, 0);
-    centralCore.castShadow = true;
-    centralCore.receiveShadow = true;
-    buildingGroup.add(centralCore);
+    // Entrance Terrace projecting forward
+    const terrace = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.45, 2.2), plinthMat);
+    terrace.position.set(0, 0.22, 4.4);
+    terrace.receiveShadow = true;
+    buildingGroup.add(terrace);
 
-    // 3. Flanking Side Wings (East Wing & West Wing)
-    function createSideWing(posX) {
-      const wing = new THREE.Group();
-      wing.position.set(posX, 1.8, 0);
+    const terraceRim = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 2.4), trimWhiteMat);
+    terraceRim.position.set(0, 0.48, 4.4);
+    buildingGroup.add(terraceRim);
 
-      const wingGeom = new THREE.BoxGeometry(1.6, 2.8, 3.8);
-      const wingMesh = new THREE.Mesh(wingGeom, stoneMat);
-      wingMesh.castShadow = true;
-      wingMesh.receiveShadow = true;
-      wing.add(wingMesh);
-
-      // Wing Roof (Hipped Mansard)
-      const wRoofGeom = new THREE.CylinderGeometry(0.5, 1.35, 1.0, 4);
-      const wRoof = new THREE.Mesh(wRoofGeom, roofSlateMat);
-      wRoof.rotation.y = Math.PI / 4;
-      wRoof.position.set(0, 1.9, 0);
-      wRoof.castShadow = true;
-      wing.add(wRoof);
-
-      // Corner Quoin Stones
-      [-0.8, 0.8].forEach(qx => {
-        [1.9, -1.9].forEach(qz => {
-          for (let q = 0; q < 8; q++) {
-            const quoinW = (q % 2 === 0) ? 0.22 : 0.14;
-            const quoin = new THREE.Mesh(new THREE.BoxGeometry(quoinW, 0.24, quoinW), trimWhiteMat);
-            quoin.position.set(qx - (qx > 0 ? 0.08 : -0.08), -1.1 + q * 0.35, qz - (qz > 0 ? 0.08 : -0.08));
-            wing.add(quoin);
-          }
-        });
-      });
-
-      // Horizontal Cornices
-      [-0.4, 0.6, 1.4].forEach(cy => {
-        const cornice = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 3.9), trimWhiteMat);
-        cornice.position.y = cy;
-        wing.add(cornice);
-      });
-
-      // Side Windows
-      for (let f = 0; f < 3; f++) {
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.64, 0.06), Math.random() > 0.3 ? goldLitMat : darkWindowMat);
-        win.position.set(0, -0.8 + f * 0.95, 1.92);
-        wing.add(win);
-      }
-
-      buildingGroup.add(wing);
-    }
-    createSideWing(-2.5); // West / Tunga Wing
-    createSideWing(2.5);  // East / Krishna Wing
-
-    // 4. Central Grand Mansard Roof
-    const mainRoofGeom = new THREE.CylinderGeometry(1.2, 2.6, 1.6, 4);
-    const mainRoof = new THREE.Mesh(mainRoofGeom, roofSlateMat);
-    mainRoof.rotation.y = Math.PI / 4;
-    mainRoof.position.set(0, 4.4, 0);
-    mainRoof.castShadow = true;
-    buildingGroup.add(mainRoof);
-
-    // Triangular Pediment / Gable on Facade
-    const pedimentGeom = new THREE.ConeGeometry(1.3, 0.8, 3);
-    const pediment = new THREE.Mesh(pedimentGeom, trimWhiteMat);
-    pediment.rotation.z = Math.PI / 2;
-    pediment.rotation.y = Math.PI / 2;
-    pediment.position.set(0, 4.0, 2.22);
-    buildingGroup.add(pediment);
-
-    // Decorative Clock / Medallion in Pediment
-    const clockGeom = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16);
-    const clock = new THREE.Mesh(clockGeom, trimWhiteMat);
-    clock.rotation.x = Math.PI / 2;
-    clock.position.set(0, 3.95, 2.26);
-    buildingGroup.add(clock);
-
-    // 5. Grand Arched Entrance Portico
-    const porticoGeom = new THREE.BoxGeometry(1.8, 1.4, 0.8);
-    const portico = new THREE.Mesh(porticoGeom, trimWhiteMat);
-    portico.position.set(0, 1.1, 2.5);
-    portico.castShadow = true;
-    buildingGroup.add(portico);
-
-    // Arch Opening
-    const archHoleGeom = new THREE.CylinderGeometry(0.45, 0.45, 0.9, 16, 1, false, 0, Math.PI);
-    const archHoleMat = new THREE.MeshBasicMaterial({ color: 0x070d1e });
-    const archHole = new THREE.Mesh(archHoleGeom, archHoleMat);
-    archHole.rotation.z = Math.PI / 2;
-    archHole.rotation.y = Math.PI / 2;
-    archHole.position.set(0, 1.25, 2.6);
-    buildingGroup.add(archHole);
-
-    // Portico Columns
-    [-0.7, 0.7].forEach(cx => {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.4, 12), trimWhiteMat);
-      col.position.set(cx, 1.1, 2.85);
-      col.castShadow = true;
-      buildingGroup.add(col);
-    });
-
-    // Entrance Steps
-    for (let s = 0; s < 4; s++) {
-      const step = new THREE.Mesh(new THREE.BoxGeometry(2.0 + s * 0.2, 0.08, 0.25), trimWhiteMat);
-      step.position.set(0, 0.44 - s * 0.08, 2.8 + s * 0.22);
+    // 5 Cascading Front Entrance Steps
+    for (let s = 0; s < 5; s++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(3.6 + s * 0.25, 0.1, 0.3), trimWhiteMat);
+      step.position.set(0, 0.44 - (s * 0.08), 5.4 + s * 0.26);
       step.receiveShadow = true;
       buildingGroup.add(step);
     }
 
-    // Warm Portico Light
-    const porticoLight = new THREE.PointLight(0xf59e0b, 2.4, 6.0, 1.8);
-    porticoLight.position.set(0, 1.3, 2.6);
-    buildingGroup.add(porticoLight);
+    // Step Balustrades flanking the entrance steps
+    [-2.1, 2.1].forEach(bx => {
+      const balustrade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.65, 1.8), trimWhiteMat);
+      balustrade.position.set(bx, 0.6, 5.8);
+      balustrade.castShadow = true;
+      buildingGroup.add(balustrade);
 
-    // 6. Facade Windows & Balconies
+      // Bronze Streetlamps with glowing warm globe
+      const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.2, 8), darkAccentMat);
+      lampPole.position.set(bx, 1.5, 6.2);
+      buildingGroup.add(lampPole);
+
+      const lampGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      lampGlobe.position.set(bx, 2.15, 6.2);
+      buildingGroup.add(lampGlobe);
+
+      const lampLight = new THREE.PointLight(0xf59e0b, 1.8, 6.0);
+      lampLight.position.set(bx, 2.2, 6.2);
+      buildingGroup.add(lampLight);
+    });
+
+    // =========================================================================
+    // 2. Central Administration Block & Grand Entrance
+    // =========================================================================
+    // Central Main Block Core (Width: 5.4, Height: 4.5, Depth: 4.8)
+    const centralCoreGeom = new THREE.BoxGeometry(5.4, 4.5, 4.8);
+    const centralCore = new THREE.Mesh(centralCoreGeom, stoneMat);
+    centralCore.position.set(0, 2.7, 0);
+    centralCore.castShadow = true;
+    centralCore.receiveShadow = true;
+    buildingGroup.add(centralCore);
+
+    // Grand Arched Entrance Portico
+    const porticoEntablature = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, 1.4), trimWhiteMat);
+    porticoEntablature.position.set(0, 2.35, 3.1);
+    porticoEntablature.castShadow = true;
+    buildingGroup.add(porticoEntablature);
+
+    // 4 Classical Fluted Columns
+    [-1.25, -0.42, 0.42, 1.25].forEach(cx => {
+      // Column Base
+      const colBase = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.32), trimWhiteMat);
+      colBase.position.set(cx, 0.54, 3.6);
+      buildingGroup.add(colBase);
+
+      // Fluted Shaft
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.7, 16), trimWhiteMat);
+      col.position.set(cx, 1.45, 3.6);
+      col.castShadow = true;
+      buildingGroup.add(col);
+
+      // Capital
+      const colCap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.3), trimWhiteMat);
+      colCap.position.set(cx, 2.32, 3.6);
+      buildingGroup.add(colCap);
+    });
+
+    // Recessed Entrance Portal (Double Mahogany Glass Doors)
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, 0.1), darkAccentMat);
+    doorFrame.position.set(0, 1.4, 2.45);
+    buildingGroup.add(doorFrame);
+
+    const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.5, 0.08), goldLitMat);
+    doorGlass.position.set(0, 1.4, 2.47);
+    buildingGroup.add(doorGlass);
+
+    // Warm Interior Lobby Glow
+    const lobbyLight = new THREE.PointLight(0xf59e0b, 2.6, 7.0, 1.6);
+    lobbyLight.position.set(0, 1.6, 2.6);
+    buildingGroup.add(lobbyLight);
+
+    // Portico Rooftop Balustrade (2nd Floor Balcony)
+    const porticoBalustrade = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.35, 0.06), trimWhiteMat);
+    porticoBalustrade.position.set(0, 2.7, 3.75);
+    buildingGroup.add(porticoBalustrade);
+
+    // Floor Horizontal String Courses (Dividing Floors 1, 2, 3, 4)
+    [1.6, 2.7, 3.8].forEach(fy => {
+      const stringCourse = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.08, 4.9), trimWhiteMat);
+      stringCourse.position.set(0, fy, 0);
+      buildingGroup.add(stringCourse);
+    });
+
+    // Central Roof Eaves Molding
+    const eavesOverhang = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.22, 5.2), trimWhiteMat);
+    eavesOverhang.position.set(0, 4.95, 0);
+    eavesOverhang.castShadow = true;
+    buildingGroup.add(eavesOverhang);
+
+    // Central Grand Hip Roof (Airtight procedural geometry)
+    const centralRoofGeom = createHipRoofGeometry(5.8, 5.2, 5.06, 2.4, 0.8, 6.4);
+    const centralRoof = new THREE.Mesh(centralRoofGeom, roofSlateMat);
+    centralRoof.castShadow = true;
+    buildingGroup.add(centralRoof);
+
+    // Classical Triangular Pediment Gable on Front Facade
+    const pedimentGeom = createPedimentGeometry(3.4, 1.15, 0.35);
+    const pediment = new THREE.Mesh(pedimentGeom, trimWhiteMat);
+    pediment.position.set(0, 4.95, 2.42);
+    pediment.castShadow = true;
+    buildingGroup.add(pediment);
+
+    // Brass Clock Medallion in Pediment Tympanum
+    const clockBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 24), darkAccentMat);
+    clockBezel.rotation.x = Math.PI / 2;
+    clockBezel.position.set(0, 5.4, 2.8);
+    buildingGroup.add(clockBezel);
+
+    const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.1, 24), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    clockFace.rotation.x = Math.PI / 2;
+    clockFace.position.set(0, 5.4, 2.82);
+    buildingGroup.add(clockFace);
+
+    // Rooftop Cupola / Bell Tower & Illuminated Beacon
+    const cupolaBase = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.2), trimWhiteMat);
+    cupolaBase.position.set(0, 6.45, 0);
+    buildingGroup.add(cupolaBase);
+
+    const cupolaLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.9, 8), trimWhiteMat);
+    cupolaLantern.position.set(0, 7.05, 0);
+    buildingGroup.add(cupolaLantern);
+
+    const cupolaDome = new THREE.Mesh(new THREE.SphereGeometry(0.58, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), copperDomeMat);
+    cupolaDome.position.set(0, 7.5, 0);
+    buildingGroup.add(cupolaDome);
+
+    // Campus Beacon Spire & Cyan Beacon Light
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.7, 8), darkAccentMat);
+    spire.position.set(0, 7.9, 0);
+    buildingGroup.add(spire);
+
+    const beaconGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    beaconGlobe.position.set(0, 8.28, 0);
+    buildingGroup.add(beaconGlobe);
+
+    const beaconLight = new THREE.PointLight(0x38bdf8, 2.0, 10.0);
+    beaconLight.position.set(0, 8.3, 0);
+    buildingGroup.add(beaconLight);
+
+    // =========================================================================
+    // 3. Lateral Residence Wings (East Wing & West Wing)
+    // =========================================================================
+    function createResidenceWing(posX, isEastWing) {
+      const wing = new THREE.Group();
+      wing.position.set(posX, 2.35, 0);
+
+      // Wing Core (Width: 4.8, Height: 3.8, Depth: 4.2)
+      const wingCore = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.8, 4.2), stoneMat);
+      wingCore.castShadow = true;
+      wingCore.receiveShadow = true;
+      wing.add(wingCore);
+
+      // Wing String Courses
+      [0.6, 1.7].forEach(wy => {
+        const wBand = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.08, 4.3), trimWhiteMat);
+        wBand.position.y = wy - 1.9;
+        wing.add(wBand);
+      });
+
+      // Wing Roof Eaves Molding
+      const wEaves = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.2, 4.5), trimWhiteMat);
+      wEaves.position.y = 1.95;
+      wEaves.castShadow = true;
+      wing.add(wEaves);
+
+      // Airtight Wing Hip Roof
+      const wRoofGeom = createHipRoofGeometry(5.2, 4.5, 2.05, 2.2, 0.7, 3.2);
+      const wRoof = new THREE.Mesh(wRoofGeom, roofSlateMat);
+      wRoof.castShadow = true;
+      wing.add(wRoof);
+
+      // Corner Quoin Blocks on Exterior Corners
+      const outerX = isEastWing ? 2.4 : -2.4;
+      [2.1, -2.1].forEach(qz => {
+        for (let q = 0; q < 11; q++) {
+          const qW = (q % 2 === 0) ? 0.28 : 0.18;
+          const quoin = new THREE.Mesh(new THREE.BoxGeometry(qW, 0.26, qW), trimWhiteMat);
+          quoin.position.set(outerX - (isEastWing ? 0.1 : -0.1), -1.7 + q * 0.35, qz - (qz > 0 ? 0.1 : -0.1));
+          wing.add(quoin);
+        }
+      });
+
+      buildingGroup.add(wing);
+    }
+
+    createResidenceWing(-4.9, false); // West / Tunga & Bhadra Wing
+    createResidenceWing(4.9, true);   // East / Krishna & Sharavathi Wing
+
+    // Quoins on Central Block Outer Corners
+    [-2.7, 2.7].forEach(cx => {
+      [2.4, -2.4].forEach(cz => {
+        for (let q = 0; q < 13; q++) {
+          const qW = (q % 2 === 0) ? 0.26 : 0.16;
+          const quoin = new THREE.Mesh(new THREE.BoxGeometry(qW, 0.28, qW), trimWhiteMat);
+          quoin.position.set(cx - (cx > 0 ? 0.1 : -0.1), 0.7 + q * 0.35, cz - (cz > 0 ? 0.1 : -0.1));
+          buildingGroup.add(quoin);
+        }
+      });
+    });
+
+    // =========================================================================
+    // 4. Detailed Resident Windows & Student Balconies
+    // =========================================================================
     const windowMeshList = [];
     let room302Mesh = null;
 
-    // 3 Floors of Windows on Central Core
-    for (let floor = 0; floor < 3; floor++) {
-      const floorY = 1.1 + floor * 1.05;
+    // Helper: Build a realistic collegiate window with stone casing, sill & pediment
+    function addArchitecturalWindow(wx, wy, wz, isRoom302) {
+      const curMat = isRoom302 ? alertWindowMat : (Math.random() > 0.2 ? goldLitMat : darkWindowMat);
 
-      [-1.1, 0, 1.1].forEach((wx, colIdx) => {
-        // Skip center ground floor (that's the entrance!)
-        if (floor === 0 && colIdx === 1) return;
+      // 1. White Stone Outer Architrave Frame
+      const casing = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.98, 0.05), trimWhiteMat);
+      casing.position.set(wx, wy, wz);
+      buildingGroup.add(casing);
 
-        // Is this Room 302? (Floor 2, Right column: 3rd floor East wing!)
-        const isRoom302 = (floor === 2 && colIdx === 2);
-        const curMat = isRoom302 ? alertWindowMat : (Math.random() > 0.25 ? goldLitMat : darkWindowMat);
+      // 2. Projecting Stone Sill
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.16), trimWhiteMat);
+      sill.position.set(wx, wy - 0.48, wz + 0.05);
+      sill.castShadow = true;
+      buildingGroup.add(sill);
 
-        const win = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.06), curMat);
-        win.position.set(wx, floorY, 2.22);
-        buildingGroup.add(win);
+      // 3. Upper Pediment Head Molding
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.12), trimWhiteMat);
+      head.position.set(wx, wy + 0.48, wz + 0.04);
+      head.castShadow = true;
+      buildingGroup.add(head);
 
-        if (isRoom302) {
-          room302Mesh = win;
-        } else {
-          windowMeshList.push({
-            mesh: win,
-            isLit: curMat === goldLitMat,
-            speed: 0.8 + Math.random() * 2.0,
-            offset: Math.random() * Math.PI * 2
-          });
-        }
+      // 4. Glass Window Pane
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.82, 0.02), curMat);
+      win.position.set(wx, wy, wz + 0.03);
+      buildingGroup.add(win);
 
-        // Window Stone Sill & Pediment Head
-        const sill = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.06, 0.12), trimWhiteMat);
-        sill.position.set(wx, floorY - 0.4, 2.26);
-        buildingGroup.add(sill);
+      // 5. Cantilevered Student Balcony for Upper Floors
+      if (wy > 2.0) {
+        const balSlab = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.08, 0.45), trimWhiteMat);
+        balSlab.position.set(wx, wy - 0.52, wz + 0.22);
+        balSlab.castShadow = true;
+        buildingGroup.add(balSlab);
 
-        // Stone Balconette on 2nd and 3rd Floor
-        if (floor >= 1) {
-          const balFloor = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.35), trimWhiteMat);
-          balFloor.position.set(wx, floorY - 0.42, 2.38);
-          buildingGroup.add(balFloor);
+        const balRailing = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.32, 0.04), trimWhiteMat);
+        balRailing.position.set(wx, wy - 0.32, wz + 0.42);
+        buildingGroup.add(balRailing);
+      }
 
-          const balRail = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 0.04), trimWhiteMat);
-          balRail.position.set(wx, floorY - 0.24, 2.54);
-          buildingGroup.add(balRail);
-        }
+      if (isRoom302) {
+        room302Mesh = win;
+      } else {
+        windowMeshList.push({
+          mesh: win,
+          isLit: curMat === goldLitMat,
+          speed: 0.8 + Math.random() * 2.0,
+          offset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // A. Central Block Windows (Floors 2, 3, 4 flanking entrance)
+    for (let f = 1; f < 4; f++) {
+      const fy = 1.35 + (f - 1) * 1.15;
+      [-1.8, 1.8].forEach(cx => {
+        addArchitecturalWindow(cx, fy, 2.42, false);
       });
     }
 
-    // Dormer Windows on Mansard Roof
-    [-0.9, 0, 0.9].forEach(dx => {
-      const dormer = new THREE.Group();
-      dormer.position.set(dx, 4.4, 1.4);
+    // B. West Wing Windows (3 Floors x 3 Columns = 9 Student Rooms)
+    for (let f = 0; f < 3; f++) {
+      const fy = 1.1 + f * 1.1;
+      [-6.2, -4.9, -3.6].forEach(wx => {
+        addArchitecturalWindow(wx, fy, 2.12, false);
+      });
+    }
 
-      const dHouse = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.55, 0.5), trimWhiteMat);
+    // C. East Wing Windows (3 Floors x 3 Columns = 9 Student Rooms, including Room 302!)
+    for (let f = 0; f < 3; f++) {
+      const fy = 1.1 + f * 1.1;
+      [3.6, 4.9, 6.2].forEach((wx, colIdx) => {
+        const isRoom302 = (f === 2 && colIdx === 2); // Floor 3, Outer Column = Room 302!
+        addArchitecturalWindow(wx, fy, 2.12, isRoom302);
+      });
+    }
+
+    // Roof Dormer Windows on Central Roof
+    [-1.2, 0, 1.2].forEach(dx => {
+      const dormer = new THREE.Group();
+      dormer.position.set(dx, 5.35, 1.85);
+
+      const dHouse = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.6, 0.6), trimWhiteMat);
       dormer.add(dHouse);
 
-      const dRoof = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.35, 4), roofSlateMat);
-      dRoof.rotation.y = Math.PI / 4;
-      dRoof.position.y = 0.4;
+      const dRoofGeom = createHipRoofGeometry(0.58, 0.68, 0.3, 0.2, 0.2, 0.65);
+      const dRoof = new THREE.Mesh(dRoofGeom, roofSlateMat);
       dormer.add(dRoof);
 
-      const dWin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.38, 0.04), goldLitMat);
-      dWin.position.set(0, 0, 0.26);
+      const dWin = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.44, 0.04), goldLitMat);
+      dWin.position.set(0, 0, 0.32);
       dormer.add(dWin);
 
       buildingGroup.add(dormer);
     });
 
-    // --- 7. Undulating Starry Glowing Particle Floor (Matching Reference Video) ---
-    const particleCount = 2200;
+    // =========================================================================
+    // 5. Undulating Starry Glowing Particle Floor (Wide Horizon)
+    // =========================================================================
+    const particleCount = 2400;
     const particlePositions = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
     const particleBaseY = new Float32Array(particleCount);
@@ -452,37 +646,35 @@
     const cBlue = new THREE.Color(0x2563eb);
     const cWhite = new THREE.Color(0xf8fafc);
 
-    let idx = 0;
-    const gridRadius = 26.0;
+    let pIdx = 0;
+    const gridRadius = 32.0;
 
     for (let i = 0; i < particleCount; i++) {
-      const r = Math.sqrt(Math.random()) * gridRadius + 2.0;
+      const r = Math.sqrt(Math.random()) * gridRadius + 4.5;
       const theta = Math.random() * Math.PI * 2;
 
       const px = Math.cos(theta) * r;
       const pz = Math.sin(theta) * r;
-      const py = -0.25 + (Math.random() - 0.5) * 0.35;
+      const py = -0.3 + (Math.random() - 0.5) * 0.35;
 
-      particlePositions[idx * 3] = px;
-      particlePositions[idx * 3 + 1] = py;
-      particlePositions[idx * 3 + 2] = pz;
-      particleBaseY[idx] = py;
+      particlePositions[pIdx * 3] = px;
+      particlePositions[pIdx * 3 + 1] = py;
+      particlePositions[pIdx * 3 + 2] = pz;
+      particleBaseY[pIdx] = py;
 
-      // Color variation: electric cyan, blue, white sparkles
       const t = Math.random();
       const pColor = t > 0.55 ? cCyan : (t > 0.2 ? cBlue : cWhite);
-      particleColors[idx * 3] = pColor.r;
-      particleColors[idx * 3 + 1] = pColor.g;
-      particleColors[idx * 3 + 2] = pColor.b;
+      particleColors[pIdx * 3] = pColor.r;
+      particleColors[pIdx * 3 + 1] = pColor.g;
+      particleColors[pIdx * 3 + 2] = pColor.b;
 
-      idx++;
+      pIdx++;
     }
 
     const particleGeom = new THREE.BufferGeometry();
     particleGeom.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
     particleGeom.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
 
-    // Particle Material with Soft Glow
     const particleMat = new THREE.PointsMaterial({
       size: 0.12,
       vertexColors: true,
@@ -494,29 +686,33 @@
     const particleSystem = new THREE.Points(particleGeom, particleMat);
     scene.add(particleSystem);
 
-    // --- 8. Lighting Environment ---
-    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x080f1e, 1.4);
+    // =========================================================================
+    // 6. Balanced Lighting Environment
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x070d1e, 1.4);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff7ed, 3.2);
-    sunLight.position.set(12, 16, 14);
+    const sunLight = new THREE.DirectionalLight(0xfff7ed, 3.4);
+    sunLight.position.set(16, 20, 18);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 1.0;
-    sunLight.shadow.camera.far = 45;
-    sunLight.shadow.camera.left = -10;
-    sunLight.shadow.camera.right = 10;
-    sunLight.shadow.camera.top = 10;
-    sunLight.shadow.camera.bottom = -10;
-    sunLight.shadow.bias = -0.0004;
+    sunLight.shadow.camera.far = 60;
+    sunLight.shadow.camera.left = -16;
+    sunLight.shadow.camera.right = 16;
+    sunLight.shadow.camera.top = 16;
+    sunLight.shadow.camera.bottom = -16;
+    sunLight.shadow.bias = -0.0003;
     scene.add(sunLight);
 
-    const blueRimLight = new THREE.DirectionalLight(0x38bdf8, 2.0);
-    blueRimLight.position.set(-14, 8, -12);
+    const blueRimLight = new THREE.DirectionalLight(0x38bdf8, 2.2);
+    blueRimLight.position.set(-18, 12, -14);
     scene.add(blueRimLight);
 
-    // --- 9. Mouse Orbit, Parallax & Scroll Controls ---
+    // =========================================================================
+    // 7. Mouse Orbit, Parallax & Scroll Controls
+    // =========================================================================
     let isDragging = false;
     let prevMouse = { x: 0, y: 0 };
     let targetRotY = 0.0;
@@ -533,8 +729,8 @@
       if (!isDragging) {
         const nx = (e.clientX / window.innerWidth) * 2 - 1;
         const ny = (e.clientY / window.innerHeight) * 2 - 1;
-        mouseParallaxX = nx * 0.22;
-        mouseParallaxY = -ny * 0.12;
+        mouseParallaxX = nx * 0.18;
+        mouseParallaxY = -ny * 0.10;
       } else {
         const dx = e.clientX - prevMouse.x;
         const dy = e.clientY - prevMouse.y;
@@ -584,34 +780,53 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // Resize Handler with Responsive Camera & Building Placement
-    function onResize() {
-      width = (stage && stage.clientWidth > 0) ? stage.clientWidth : window.innerWidth;
-      height = (stage && stage.clientHeight > 0) ? stage.clientHeight : 850;
+    // Resize Handler with Exact Aspect Ratio Management
+    function updateDimensions(newWidth, newHeight) {
+      if (newWidth <= 0 || newHeight <= 0) return;
+      width = newWidth;
+      height = newHeight;
       camera.aspect = width / height;
 
       if (width < 768) {
-        camera.fov = 42;
-        baseCamPos.set(9.6, 7.8, 12.5);
-        buildingGroup.position.set(0, -0.35, 0);
-        camera.lookAt(0, 0.4, 0);
+        camera.fov = 40;
+        baseCamPos.set(14.0, 9.8, 18.0);
+        buildingGroup.position.set(0, -0.3, 0);
+        camera.lookAt(0, 0.6, 0);
       } else if (width < 1200) {
-        camera.fov = 36;
-        baseCamPos.set(8.8, 6.6, 11.2);
-        buildingGroup.position.set(0.4, 0.05, 0);
-        camera.lookAt(0.4, 0.4, 0);
+        camera.fov = 34;
+        baseCamPos.set(13.2, 8.8, 16.5);
+        buildingGroup.position.set(0.5, 0.1, 0);
+        camera.lookAt(0.5, 0.6, 0);
       } else {
-        camera.fov = 32;
-        baseCamPos.set(8.8, 6.2, 10.8);
-        buildingGroup.position.set(0.75, 0.1, 0);
-        camera.lookAt(0.6, 0.4, 0);
+        camera.fov = 30;
+        baseCamPos.set(12.5, 8.2, 15.5);
+        buildingGroup.position.set(0.85, 0.15, 0);
+        camera.lookAt(0.6, 0.6, 0);
       }
       camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      renderer.setSize(width, height, false);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     }
-    window.addEventListener('resize', onResize);
-    onResize();
+
+    if (window.ResizeObserver && stage) {
+      const ro = new ResizeObserver(entries => {
+        for (const entry of entries) {
+          const cr = entry.contentRect;
+          if (cr.width > 0 && cr.height > 0) {
+            updateDimensions(cr.width, cr.height);
+          }
+        }
+      });
+      ro.observe(stage);
+    }
+    window.addEventListener('resize', () => {
+      if (stage && stage.clientWidth > 0 && stage.clientHeight > 0) {
+        updateDimensions(stage.clientWidth, stage.clientHeight);
+      } else {
+        updateDimensions(window.innerWidth, 850);
+      }
+    });
+    updateDimensions(width, height);
 
     // 3D Room 302 Screen Tracker for HTML Speech Bubble
     const room302Callout = document.getElementById('hhRoom302Callout');
@@ -620,10 +835,9 @@
     function updateRoom302Callout() {
       if (!room302Callout || !room302Mesh) return;
       room302Mesh.getWorldPosition(tempVec);
-      tempVec.y += 0.25;
+      tempVec.y += 0.35;
       tempVec.project(camera);
 
-      // Check if visible in front of camera
       if (tempVec.z < 1) {
         const x = (tempVec.x * 0.5 + 0.5) * width;
         const y = (-(tempVec.y * 0.5) + 0.5) * height;
@@ -634,7 +848,7 @@
       }
     }
 
-    // --- 10. Render Loop ---
+    // --- 8. Master Animation Loop ---
     let lastTime = performance.now();
 
     function renderLoop(now) {
@@ -644,7 +858,7 @@
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      // Inertial rotation damping + mouse parallax
+      // Inertial rotation damping + ambient mouse parallax
       currentRotY += (targetRotY + mouseParallaxX - currentRotY) * 0.05;
       currentRotX += (targetRotX + mouseParallaxY - currentRotX) * 0.05;
       currentZoom += (targetZoom - currentZoom) * 0.06;
@@ -652,25 +866,24 @@
       buildingGroup.rotation.y = currentRotY;
       buildingGroup.rotation.x = currentRotX;
 
-      // Gentle floating levitation
-      const baseYOffset = width < 768 ? -0.35 : (width < 1200 ? 0.05 : 0.1);
+      // Subtle floating levitation
+      const baseYOffset = width < 768 ? -0.3 : (width < 1200 ? 0.1 : 0.15);
       buildingGroup.position.y = baseYOffset + Math.sin(timeSec * 1.3) * 0.05;
 
-      // Camera transitions on scroll: In hero it stays centered, on scroll it smoothly shifts
+      // Camera scroll interpolation
       let camZ = baseCamPos.z * currentZoom;
       let camY = baseCamPos.y;
       let camX = baseCamPos.x;
 
       if (scrollProgress > 0.05 && scrollProgress < 0.45) {
-        // Zoom slightly into the building during scroll
-        camZ = (baseCamPos.z - 1.5) * currentZoom;
-        camY = baseCamPos.y - 0.3;
+        camZ = (baseCamPos.z - 2.0) * currentZoom;
+        camY = baseCamPos.y - 0.4;
       }
 
       camera.position.x = THREE.MathUtils.lerp(camera.position.x, camX, 0.05);
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, camY, 0.05);
       camera.position.z = THREE.MathUtils.lerp(camera.position.z, camZ, 0.05);
-      camera.lookAt(width < 768 ? 0 : 0.6, 0.4, 0);
+      camera.lookAt(width < 768 ? 0 : 0.6, 0.6, 0);
 
       // Undulate Starry Particle Ground (Oceanic wave movement)
       const posAttr = particleGeom.attributes.position;
@@ -679,7 +892,7 @@
         const px = posArr[i * 3];
         const pz = posArr[i * 3 + 2];
         const base = particleBaseY[i];
-        posArr[i * 3 + 1] = base + Math.sin(px * 0.26 + timeSec * 1.4) * Math.cos(pz * 0.26 + timeSec * 1.1) * 0.26;
+        posArr[i * 3 + 1] = base + Math.sin(px * 0.22 + timeSec * 1.4) * Math.cos(pz * 0.22 + timeSec * 1.1) * 0.28;
       }
       posAttr.needsUpdate = true;
 
