@@ -38,7 +38,7 @@
 
     // --- Scene & Isometric Camera Setup ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070d1e, 0.012);
+    scene.fog = new THREE.FogExp2(0x050606, 0.012);
 
     const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 200);
     const baseCamPos = new THREE.Vector3(12.5, 8.2, 15.5);
@@ -185,27 +185,27 @@
       cvs.height = 256;
       const ctx = cvs.getContext('2d');
 
-      // Deep obsidian plaque background
+      // Deep Midnight Black plaque background
       const grad = ctx.createLinearGradient(0, 0, 1024, 256);
-      grad.addColorStop(0, '#070d1e');
-      grad.addColorStop(0.5, '#0f172a');
-      grad.addColorStop(1, '#070d1e');
+      grad.addColorStop(0, '#050606');
+      grad.addColorStop(0.5, '#0c0e0e');
+      grad.addColorStop(1, '#050606');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 256);
 
-      // Gold & Electric Cyan Framing Borders
-      ctx.strokeStyle = '#38bdf8';
+      // Neon Lime Green & Frost White Framing Borders
+      ctx.strokeStyle = '#c8ff00';
       ctx.lineWidth = 8;
       ctx.strokeRect(8, 8, 1008, 240);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.strokeStyle = 'rgba(245, 243, 239, 0.35)';
       ctx.lineWidth = 2;
       ctx.strokeRect(16, 16, 992, 224);
 
       // Hexagon Brand Icon
       ctx.save();
       ctx.translate(130, 128);
-      ctx.fillStyle = '#2563eb';
+      ctx.fillStyle = '#050606';
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const angle = (Math.PI / 3) * i - Math.PI / 6;
@@ -216,12 +216,12 @@
       }
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#c8ff00';
       ctx.lineWidth = 4;
       ctx.stroke();
 
       // "H" in center of hexagon
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#c8ff00';
       ctx.font = 'bold 44px "Plus Jakarta Sans", "Inter", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -233,21 +233,21 @@
       ctx.textBaseline = 'middle';
       ctx.font = '800 76px "Plus Jakarta Sans", "Inter", sans-serif';
 
-      // "HOSTEL" in White
-      ctx.fillStyle = '#ffffff';
+      // "HOSTEL" in Frost White
+      ctx.fillStyle = '#f5f3ef';
       ctx.fillText('HOSTEL', 210, 116);
       const hWidth = ctx.measureText('HOSTEL').width;
 
-      // "HIVE" in Radiant Cyan with Glow
-      ctx.fillStyle = '#38bdf8';
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 18;
+      // "HIVE" in Radiant Neon Lime Green with Glow
+      ctx.fillStyle = '#c8ff00';
+      ctx.shadowColor = '#c8ff00';
+      ctx.shadowBlur = 22;
       ctx.fillText('HIVE', 210 + hWidth + 14, 116);
       ctx.shadowBlur = 0;
 
       // Subtitle
       ctx.font = '700 24px "Plus Jakarta Sans", "Inter", sans-serif';
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#f5f3ef';
       ctx.fillText('INTELLIGENT CAMPUS LIVING', 214, 180);
 
       const tex = new THREE.CanvasTexture(cvs);
@@ -262,10 +262,10 @@
       cvs.height = 160;
       const ctx = cvs.getContext('2d');
 
-      ctx.fillStyle = 'rgba(7, 13, 30, 0.88)';
+      ctx.fillStyle = 'rgba(5, 6, 6, 0.92)';
       ctx.fillRect(0, 0, 1024, 160);
 
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#c8ff00';
       ctx.lineWidth = 5;
       ctx.strokeRect(6, 6, 1012, 148);
 
@@ -273,12 +273,12 @@
       ctx.textBaseline = 'middle';
       ctx.font = '900 82px "Plus Jakarta Sans", "Inter", sans-serif';
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#f5f3ef';
       ctx.fillText('HOSTEL', 400, 80);
 
-      ctx.fillStyle = '#38bdf8';
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 22;
+      ctx.fillStyle = '#c8ff00';
+      ctx.shadowColor = '#c8ff00';
+      ctx.shadowBlur = 24;
       ctx.fillText('HIVE', 660, 80);
 
       const tex = new THREE.CanvasTexture(cvs);
@@ -317,7 +317,7 @@
     });
 
     const copperDomeMat = new THREE.MeshStandardMaterial({
-      color: 0x38bdf8,
+      color: 0xc8ff00,
       roughness: 0.35,
       metalness: 0.65
     });
@@ -484,9 +484,9 @@
     const signTex = createHostelHiveSignTexture();
     const signMat = new THREE.MeshStandardMaterial({
       map: signTex,
-      emissive: 0x38bdf8,
+      emissive: 0xc8ff00,
       emissiveMap: signTex,
-      emissiveIntensity: 0.85,
+      emissiveIntensity: 0.95,
       roughness: 0.2,
       metalness: 0.4
     });
@@ -495,8 +495,8 @@
     entranceSign.castShadow = true;
     buildingGroup.add(entranceSign);
 
-    // Dedicated Cyan Accent Spotlight for the HostelHive sign
-    const signSpotlight = new THREE.PointLight(0x38bdf8, 2.4, 5.5, 1.6);
+    // Dedicated Neon Lime Accent Spotlight for the HostelHive sign
+    const signSpotlight = new THREE.PointLight(0xc8ff00, 2.8, 6.0, 1.6);
     signSpotlight.position.set(0, 2.7, 4.3);
     buildingGroup.add(signSpotlight);
 
@@ -593,11 +593,11 @@
     spire.position.set(0, 7.9, 0);
     buildingGroup.add(spire);
 
-    const beaconGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    const beaconGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0xc8ff00 }));
     beaconGlobe.position.set(0, 8.28, 0);
     buildingGroup.add(beaconGlobe);
 
-    const beaconLight = new THREE.PointLight(0x38bdf8, 2.0, 10.0);
+    const beaconLight = new THREE.PointLight(0xc8ff00, 2.2, 10.0);
     beaconLight.position.set(0, 8.3, 0);
     buildingGroup.add(beaconLight);
 
@@ -605,9 +605,9 @@
     const marqueeTex = createRooftopMarqueeTexture();
     const marqueeMat = new THREE.MeshStandardMaterial({
       map: marqueeTex,
-      emissive: 0x38bdf8,
+      emissive: 0xc8ff00,
       emissiveMap: marqueeTex,
-      emissiveIntensity: 0.95,
+      emissiveIntensity: 1.05,
       roughness: 0.2,
       transparent: true,
       opacity: 0.96
@@ -790,9 +790,9 @@
     const particleColors = new Float32Array(particleCount * 3);
     const particleBaseY = new Float32Array(particleCount);
 
-    const cCyan = new THREE.Color(0x38bdf8);
-    const cBlue = new THREE.Color(0x2563eb);
-    const cWhite = new THREE.Color(0xf8fafc);
+    const cLime = new THREE.Color(0xc8ff00);
+    const cSoftLime = new THREE.Color(0xa3e635);
+    const cFrostWhite = new THREE.Color(0xf5f3ef);
 
     let pIdx = 0;
     const gridRadius = 32.0;
@@ -811,7 +811,7 @@
       particleBaseY[pIdx] = py;
 
       const t = Math.random();
-      const pColor = t > 0.55 ? cCyan : (t > 0.2 ? cBlue : cWhite);
+      const pColor = t > 0.5 ? cLime : (t > 0.2 ? cSoftLime : cFrostWhite);
       particleColors[pIdx * 3] = pColor.r;
       particleColors[pIdx * 3 + 1] = pColor.g;
       particleColors[pIdx * 3 + 2] = pColor.b;
@@ -837,10 +837,10 @@
     // =========================================================================
     // 6. Balanced Lighting Environment
     // =========================================================================
-    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x070d1e, 1.4);
+    const hemiLight = new THREE.HemisphereLight(0xf5f3ef, 0x050606, 1.4);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff7ed, 3.4);
+    const sunLight = new THREE.DirectionalLight(0xfffdf5, 3.4);
     sunLight.position.set(16, 20, 18);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
@@ -854,9 +854,9 @@
     sunLight.shadow.bias = -0.0003;
     scene.add(sunLight);
 
-    const blueRimLight = new THREE.DirectionalLight(0x38bdf8, 2.2);
-    blueRimLight.position.set(-18, 12, -14);
-    scene.add(blueRimLight);
+    const limeRimLight = new THREE.DirectionalLight(0xc8ff00, 2.0);
+    limeRimLight.position.set(-18, 12, -14);
+    scene.add(limeRimLight);
 
     // =========================================================================
     // 7. Mouse Orbit, Parallax & Scroll Controls
@@ -1153,19 +1153,19 @@
 
     // Robot Materials
     const glossyWhiteMat = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
+      color: 0xf5f3ef,
       roughness: 0.15,
       metalness: 0.25
     });
 
     const darkVisorMat = new THREE.MeshStandardMaterial({
-      color: 0x090d16,
+      color: 0x050606,
       roughness: 0.1,
       metalness: 0.95
     });
 
-    const cyanGlowMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8
+    const limeGlowMat = new THREE.MeshBasicMaterial({
+      color: 0xc8ff00
     });
 
     const chromeMat = new THREE.MeshStandardMaterial({
@@ -1191,10 +1191,10 @@
     visor.position.set(0, 0.68, 0.14);
     robotGroup.add(visor);
 
-    // 3. Glowing Happy Cyan Eyes (^ ^)
+    // 3. Glowing Happy Neon Lime Eyes (^ ^)
     function createHappyEye(x) {
       const eyeGeom = new THREE.TorusGeometry(0.1, 0.024, 8, 16, Math.PI);
-      const eye = new THREE.Mesh(eyeGeom, cyanGlowMat);
+      const eye = new THREE.Mesh(eyeGeom, limeGlowMat);
       eye.position.set(x, 0.68, 0.72);
       eye.rotation.z = Math.PI; // Inverted arch = smiling happy eye
       robotGroup.add(eye);
@@ -1203,7 +1203,7 @@
     const leftEye = createHappyEye(-0.24);
     const rightEye = createHappyEye(0.24);
 
-    // 4. Headphone Ear Pods with Cyan LED Rings
+    // 4. Headphone Ear Pods with Neon Lime LED Rings
     [-0.72, 0.72].forEach((ex, i) => {
       const podGeom = new THREE.CylinderGeometry(0.22, 0.22, 0.14, 16);
       const pod = new THREE.Mesh(podGeom, darkVisorMat);
@@ -1212,7 +1212,7 @@
       robotGroup.add(pod);
 
       const ringGeom = new THREE.TorusGeometry(0.2, 0.02, 8, 24);
-      const ring = new THREE.Mesh(ringGeom, cyanGlowMat);
+      const ring = new THREE.Mesh(ringGeom, limeGlowMat);
       ring.rotation.y = Math.PI / 2;
       ring.position.set(ex + (i === 0 ? -0.07 : 0.07), 0.65, 0);
       robotGroup.add(ring);
@@ -1223,7 +1223,7 @@
     antStem.position.set(0, 1.42, 0);
     robotGroup.add(antStem);
 
-    const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), cyanGlowMat);
+    const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), limeGlowMat);
     antTip.position.set(0, 1.55, 0);
     robotGroup.add(antTip);
 
@@ -1233,9 +1233,9 @@
     body.position.y = -0.15;
     robotGroup.add(body);
 
-    // Cyan Chest Emblem (HostelHive Hexagon)
+    // Neon Lime Chest Emblem (HostelHive Hexagon)
     const emblemGeom = new THREE.CylinderGeometry(0.12, 0.12, 0.04, 6);
-    const emblem = new THREE.Mesh(emblemGeom, cyanGlowMat);
+    const emblem = new THREE.Mesh(emblemGeom, limeGlowMat);
     emblem.rotation.x = Math.PI / 2;
     emblem.position.set(0, -0.1, 0.38);
     robotGroup.add(emblem);
@@ -1252,7 +1252,7 @@
 
     // 8. Holographic Glowing Ring on Ground
     const holoRingGeom = new THREE.TorusGeometry(1.1, 0.035, 12, 48);
-    const holoRing = new THREE.Mesh(holoRingGeom, cyanGlowMat);
+    const holoRing = new THREE.Mesh(holoRingGeom, limeGlowMat);
     holoRing.rotation.x = Math.PI / 2;
     holoRing.position.y = -0.75;
     scene.add(holoRing);
@@ -1260,7 +1260,7 @@
     // Upward Holographic Light Cylinder
     const cylGeom = new THREE.CylinderGeometry(1.05, 1.05, 0.45, 32, 1, true);
     const cylMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+      color: 0xc8ff00,
       transparent: true,
       opacity: 0.18,
       side: THREE.DoubleSide
@@ -1270,10 +1270,10 @@
     scene.add(holoCyl);
 
     // Robot Lighting
-    const rHemiLight = new THREE.HemisphereLight(0xffffff, 0x080f1e, 1.8);
+    const rHemiLight = new THREE.HemisphereLight(0xf5f3ef, 0x050606, 1.8);
     scene.add(rHemiLight);
 
-    const rPointLight = new THREE.PointLight(0x38bdf8, 2.5, 5.0);
+    const rPointLight = new THREE.PointLight(0xc8ff00, 2.5, 5.0);
     rPointLight.position.set(0, -0.5, 0.5);
     scene.add(rPointLight);
 
