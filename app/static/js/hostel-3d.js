@@ -178,6 +178,114 @@
       return new THREE.CanvasTexture(cvs);
     }
 
+    // D. Main Entrance Architrave Sign ("HOSTELHIVE" with Hexagon Badge)
+    function createHostelHiveSignTexture() {
+      const cvs = document.createElement('canvas');
+      cvs.width = 1024;
+      cvs.height = 256;
+      const ctx = cvs.getContext('2d');
+
+      // Deep obsidian plaque background
+      const grad = ctx.createLinearGradient(0, 0, 1024, 256);
+      grad.addColorStop(0, '#070d1e');
+      grad.addColorStop(0.5, '#0f172a');
+      grad.addColorStop(1, '#070d1e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 256);
+
+      // Gold & Electric Cyan Framing Borders
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, 1008, 240);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(16, 16, 992, 224);
+
+      // Hexagon Brand Icon
+      ctx.save();
+      ctx.translate(130, 128);
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 6;
+        const x = Math.cos(angle) * 44;
+        const y = Math.sin(angle) * 44;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // "H" in center of hexagon
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px "Plus Jakarta Sans", "Inter", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('H', 0, 2);
+      ctx.restore();
+
+      // Typography
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 76px "Plus Jakarta Sans", "Inter", sans-serif';
+
+      // "HOSTEL" in White
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('HOSTEL', 210, 116);
+      const hWidth = ctx.measureText('HOSTEL').width;
+
+      // "HIVE" in Radiant Cyan with Glow
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 18;
+      ctx.fillText('HIVE', 210 + hWidth + 14, 116);
+      ctx.shadowBlur = 0;
+
+      // Subtitle
+      ctx.font = '700 24px "Plus Jakarta Sans", "Inter", sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('INTELLIGENT CAMPUS LIVING', 214, 180);
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // E. Rooftop Glowing Campus Lettering Signboard
+    function createRooftopMarqueeTexture() {
+      const cvs = document.createElement('canvas');
+      cvs.width = 1024;
+      cvs.height = 160;
+      const ctx = cvs.getContext('2d');
+
+      ctx.fillStyle = 'rgba(7, 13, 30, 0.88)';
+      ctx.fillRect(0, 0, 1024, 160);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(6, 6, 1012, 148);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 82px "Plus Jakarta Sans", "Inter", sans-serif';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('HOSTEL', 400, 80);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 22;
+      ctx.fillText('HIVE', 660, 80);
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
     // --- Materials ---
     const stoneTex = createStoneTexture();
     const roofTex = createRoofTexture();
@@ -372,6 +480,26 @@
     porticoEntablature.castShadow = true;
     buildingGroup.add(porticoEntablature);
 
+    // Main Entrance Frieze Signboard ("HOSTELHIVE" with Hexagon Badge)
+    const signTex = createHostelHiveSignTexture();
+    const signMat = new THREE.MeshStandardMaterial({
+      map: signTex,
+      emissive: 0x38bdf8,
+      emissiveMap: signTex,
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+      metalness: 0.4
+    });
+    const entranceSign = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.54, 0.08), signMat);
+    entranceSign.position.set(0, 2.4, 3.82);
+    entranceSign.castShadow = true;
+    buildingGroup.add(entranceSign);
+
+    // Dedicated Cyan Accent Spotlight for the HostelHive sign
+    const signSpotlight = new THREE.PointLight(0x38bdf8, 2.4, 5.5, 1.6);
+    signSpotlight.position.set(0, 2.7, 4.3);
+    buildingGroup.add(signSpotlight);
+
     // 4 Classical Fluted Columns
     [-1.25, -0.42, 0.42, 1.25].forEach(cx => {
       // Column Base
@@ -472,6 +600,26 @@
     const beaconLight = new THREE.PointLight(0x38bdf8, 2.0, 10.0);
     beaconLight.position.set(0, 8.3, 0);
     buildingGroup.add(beaconLight);
+
+    // Rooftop Illuminated Campus Lettering Signboard ("HOSTELHIVE")
+    const marqueeTex = createRooftopMarqueeTexture();
+    const marqueeMat = new THREE.MeshStandardMaterial({
+      map: marqueeTex,
+      emissive: 0x38bdf8,
+      emissiveMap: marqueeTex,
+      emissiveIntensity: 0.95,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.96
+    });
+    const rooftopMarquee = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.65, 0.08), marqueeMat);
+    rooftopMarquee.position.set(0, 6.75, 1.25);
+    buildingGroup.add(rooftopMarquee);
+
+    const marqueeBack = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.65, 0.08), marqueeMat);
+    marqueeBack.rotation.y = Math.PI;
+    marqueeBack.position.set(0, 6.75, 1.15);
+    buildingGroup.add(marqueeBack);
 
     // =========================================================================
     // 3. Lateral Residence Wings (East Wing & West Wing)
