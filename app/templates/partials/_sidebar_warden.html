@@ -1,0 +1,101 @@
+{# Shared Warden Administration Sidebar — keeps all options visible across every warden view #}
+{% set ep = request.endpoint or '' %}
+<aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
+  <div class="hh-sidebar-brand">
+    <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
+      <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
+        <i class="bi bi-shield-lock-fill fs-5"></i>
+      </div>
+      <div class="hh-brand-text">
+        <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+        <span class="hh-brand-tagline">Administration</span>
+      </div>
+    </a>
+  </div>
+
+  <nav class="hh-sidebar-nav">
+    <div class="hh-nav-section-title">Administration</div>
+    <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link {% if ep == 'warden.dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> Executive Overview
+    </a>
+    <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link position-relative {% if ep == 'warden.approvals' %}active{% endif %}">
+      <i class="bi bi-person-check"></i> Registrations
+      {% if pending_registrations is defined and pending_registrations > 0 %}
+        <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ pending_registrations }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('warden.students') }}" class="hh-nav-link {% if ep == 'warden.students' %}active{% endif %}">
+      <i class="bi bi-people"></i> Student Directory
+    </a>
+    <a href="{{ url_for('warden.movements') }}" class="hh-nav-link {% if ep == 'warden.movements' %}active{% endif %}">
+      <i class="bi bi-arrow-left-right"></i> Occupancy &amp; Outings
+      {% if overdue_count is defined and overdue_count > 0 %}
+        <span class="badge bg-danger rounded-pill ms-auto">{{ overdue_count }}</span>
+      {% endif %}
+    </a>
+
+    <div class="hh-nav-section-title">Facilities &amp; Staff</div>
+    <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link {% if ep in ['complaints.warden_complaints', 'complaints.warden_complaint_detail'] %}active{% endif %}">
+      <i class="bi bi-tools"></i> Complaints &amp; Triage
+      {% if highest_priority_complaints is defined and highest_priority_complaints > 0 %}
+        <span class="badge bg-danger rounded-pill ms-auto">{{ highest_priority_complaints }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('complaints.warden_verification_queue') }}" class="hh-nav-link {% if ep == 'complaints.warden_verification_queue' %}active{% endif %}">
+      <i class="bi bi-shield-check text-warning"></i> Verification Queue
+      {% if pending_verifications_count is defined and pending_verifications_count > 0 %}
+        <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ pending_verifications_count }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('complaints.warden_work_done_queue') }}" class="hh-nav-link position-relative {% if ep == 'complaints.warden_work_done_queue' %}active{% endif %}">
+      <i class="bi bi-check2-circle text-success"></i> Work Done Queue
+      {% if worker_done_count is defined and worker_done_count > 0 %}
+        <span class="badge bg-success rounded-pill ms-auto">{{ worker_done_count }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link {% if ep == 'mess.warden_menu' %}active{% endif %}">
+      <i class="bi bi-calendar-check"></i> Mess &amp; Food AI
+    </a>
+    <a href="{{ url_for('warden.employees') }}" class="hh-nav-link {% if ep in ['warden.employees', 'warden.create_employee', 'warden.edit_employee'] %}active{% endif %}">
+      <i class="bi bi-person-gear"></i> Staff &amp; Contractors
+    </a>
+    <a href="{{ url_for('warden.contacts') }}" class="hh-nav-link {% if ep == 'warden.contacts' %}active{% endif %}">
+      <i class="bi bi-telephone-outbound"></i> Staff Directory
+    </a>
+    <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link {% if ep.startswith('lost_found.') %}active{% endif %}">
+      <i class="bi bi-search"></i> Lost &amp; Found AI
+    </a>
+
+    <div class="hh-nav-section-title">AI Intelligence &amp; Reports</div>
+    <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link {% if ep == 'reports.intelligence_reports' %}active{% endif %}">
+      <i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier
+    </a>
+    <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link {% if ep == 'reports.predictive_maintenance' %}active{% endif %}">
+      <i class="bi bi-activity text-warning"></i> Predictive Maintenance
+    </a>
+    <a href="{{ url_for('reports.analytics') }}" class="hh-nav-link {% if ep == 'reports.analytics' %}active{% endif %}">
+      <i class="bi bi-pie-chart"></i> Visual Analytics
+    </a>
+    <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link {% if ep == 'hive_mate.chat' %}active{% endif %}">
+      <i class="bi bi-cpu text-info"></i> HiveMate AI
+    </a>
+    <a href="{{ url_for('warden.announcements') }}" class="hh-nav-link {% if ep == 'warden.announcements' %}active{% endif %}">
+      <i class="bi bi-megaphone"></i> Announcements
+    </a>
+  </nav>
+
+  <div class="hh-sidebar-footer">
+    <div class="hh-user-pill">
+      <div class="hh-user-avatar" style="background: linear-gradient(135deg, #6366F1, #312E81);">
+        WA
+      </div>
+      <div class="hh-user-info">
+        <span class="hh-user-name">Chief Warden</span>
+        <span class="hh-user-role">Superintendent</span>
+      </div>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
+      <i class="bi bi-box-arrow-right"></i>
+    </a>
+  </div>
+</aside>

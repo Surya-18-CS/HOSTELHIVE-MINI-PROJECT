@@ -6,73 +6,7 @@
 <div class="hh-dashboard-wrapper">
   
   <!-- Student Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon">
-          <i class="bi bi-hexagon-fill fs-5"></i>
-        </div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-
-    <nav class="hh-sidebar-nav">
-      <div class="hh-nav-section-title">Core Operations</div>
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link active">
-        <i class="bi bi-grid-1x2-fill"></i> Dashboard
-      </a>
-      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link">
-        <i class="bi bi-exclamation-triangle"></i> Complaints
-      </a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link">
-        <i class="bi bi-search"></i> Lost & Found
-      </a>
-      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link">
-        <i class="bi bi-calendar3"></i> Mess Menu
-      </a>
-      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link">
-        <i class="bi bi-arrow-left-right"></i> Hostel In/Out
-      </a>
-
-      <div class="hh-nav-section-title">Support & Campus</div>
-      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link">
-        <i class="bi bi-telephone-outbound"></i> Hostel Contacts
-      </a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link">
-        <i class="bi bi-stars text-warning"></i> HiveMate AI
-      </a>
-      <a href="{{ url_for('student.announcements') }}" class="hh-nav-link">
-        <i class="bi bi-megaphone"></i> Announcements
-      </a>
-      <a href="{{ url_for('student.notifications') }}" class="hh-nav-link">
-        <i class="bi bi-bell"></i> Notifications
-        {% if unread_notifications_count > 0 %}
-          <span class="badge bg-danger rounded-pill ms-auto">{{ unread_notifications_count }}</span>
-        {% endif %}
-      </a>
-      <a href="{{ url_for('student.profile') }}" class="hh-nav-link">
-        <i class="bi bi-person-gear"></i> My Profile
-      </a>
-    </nav>
-
-    <div class="hh-sidebar-footer">
-      <div class="hh-user-pill">
-        <div class="hh-user-avatar">
-          {{ student.full_name[:2].upper() }}
-        </div>
-        <div class="hh-user-info">
-          <span class="hh-user-name">{{ student.full_name }}</span>
-          <span class="hh-user-role">{{ student.hostel.name }} • {{ student.room_number }}</span>
-        </div>
-      </div>
-      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
-        <i class="bi bi-box-arrow-right"></i>
-      </a>
-    </div>
-  </aside>
+  {% include 'partials/_sidebar_student.html' %}
 
   <!-- Main Content Container -->
   <main class="hh-main-content">
@@ -88,7 +22,7 @@
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
           </button>
           <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1" title="Resident Home">
-            <i class="bi bi-house-door-fill text-primary"></i> <span class="d-none d-md-inline">Home</span>
+            <i class="bi bi-house-door"></i> <span class="d-none d-md-inline">Home</span>
           </a>
         </div>
         <div class="d-none d-sm-block">
@@ -122,24 +56,24 @@
     <!-- Page Body -->
     <div class="hh-page-body">
       
-      <!-- Welcome Header -->
+      <!-- Resident Header -->
       <div class="hh-page-header">
         <div>
-          <h2 class="hh-page-title">Welcome back, {{ student.full_name }}</h2>
-          <p class="hh-page-subtitle">
-            ID: <span class="fw-bold text-dark">{{ student.student_id }}</span> 
-            {% if student.usn %}• USN: <span class="fw-bold text-dark">{{ student.usn }}</span>{% endif %}
-            • Department: <span class="fw-bold text-dark">{{ student.branch.code }}</span>
-            • Year: <span class="fw-bold text-dark">Year {{ student.year_of_study }}</span>
+          <h2 class="hh-page-title">Resident overview — {{ student.full_name }}</h2>
+          <p class="hh-page-subtitle mb-0">
+            ID: <span class="fw-medium text-dark font-monospace">{{ student.student_id }}</span> 
+            {% if student.usn %}• USN: <span class="fw-medium text-dark font-monospace">{{ student.usn }}</span>{% endif %}
+            • Department: <span class="fw-medium text-dark">{{ student.branch.code }}</span>
+            • Year: <span class="fw-medium text-dark">Year {{ student.year_of_study }}</span>
           </p>
         </div>
 
         <div class="d-flex gap-2">
           <a href="{{ url_for('complaints.submit_complaint') }}" class="btn btn-hh-primary btn-sm">
-            <i class="bi bi-plus-circle me-1"></i> Submit Complaint
+            <i class="bi bi-plus-circle me-1"></i> Submit complaint
           </a>
           <a href="{{ url_for('lost_found.report_item') }}" class="btn btn-hh-secondary btn-sm">
-            <i class="bi bi-search me-1"></i> Report Lost Item
+            <i class="bi bi-search me-1"></i> Report lost item
           </a>
         </div>
       </div>
@@ -153,7 +87,7 @@
                 <span class="hh-status-dot-pulse"></span>
                 <span>STATUS: INSIDE HOSTEL</span>
               </div>
-              <h3 class="fw-bold text-white mb-2">You are currently clocked inside {{ student.hostel.name }} Hostel.</h3>
+              <h3 class="fw-semibold text-white mb-2">Clocked inside {{ student.hostel.name }} Hostel</h3>
               
               {% if last_completed_movement %}
                 <div class="p-2 px-3 rounded-3 mb-2 small d-inline-flex align-items-center gap-2" style="background: rgba(255, 255, 255, 0.1); border-left: 3px solid #10b981;">
@@ -195,7 +129,7 @@
                 <span class="hh-status-dot-outside"></span>
                 <span>STATUS: CURRENTLY OUTSIDE</span>
               </div>
-              <h3 class="fw-bold text-white mb-2">Active Outbound Movement in Progress</h3>
+              <h3 class="fw-semibold text-white mb-2">Active outbound movement</h3>
               
               <div class="row g-2 small text-light opacity-90 mb-3">
                 <div class="col-sm-6">
@@ -235,17 +169,15 @@
 
           <div class="col-lg-4 text-lg-end">
             {% if student.current_movement_status == 'INSIDE' %}
-              <!-- One-Tap GOING OUT Button (Triggers Modal) -->
-              <button type="button" class="hh-btn-going-out w-100 w-sm-auto shadow" data-bs-toggle="modal" data-bs-target="#goingOutModal">
-                <i class="bi bi-box-arrow-right fs-5"></i> GOING OUT
+              <!-- One-Tap GOING OUT Button (Triggers Modal with Custom Date & Time) -->
+              <button type="button" class="hh-btn-going-out w-100 w-sm-auto" data-bs-toggle="modal" data-bs-target="#goingOutModal">
+                <i class="bi bi-box-arrow-right"></i> GOING OUT
               </button>
             {% else %}
-              <!-- One-Tap I'M BACK Button (Instant Check-In) -->
-              <form method="POST" action="{{ url_for('student.im_back') }}" class="d-inline">
-                <button type="submit" class="hh-btn-im-back w-100 w-sm-auto shadow">
-                  <i class="bi bi-check-circle-fill fs-5"></i> I'M BACK
-                </button>
-              </form>
+              <!-- Coming In I'M BACK Button (Triggers Modal with Custom Date & Time) -->
+              <button type="button" class="hh-btn-im-back w-100 w-sm-auto" data-bs-toggle="modal" data-bs-target="#comingInModal">
+                <i class="bi bi-check-circle"></i> I'M BACK
+              </button>
             {% endif %}
           </div>
         </div>
@@ -256,7 +188,7 @@
         <div class="col-sm-6 col-lg-3">
           <div class="hh-stat-card">
             <div>
-              <div class="hh-stat-label">Total Complaints</div>
+              <div class="hh-stat-label">Total complaints</div>
               <div class="hh-stat-value">{{ total_complaints }}</div>
               <div class="hh-stat-subtext">Submitted tickets</div>
             </div>
@@ -269,7 +201,7 @@
         <div class="col-sm-6 col-lg-3">
           <div class="hh-stat-card">
             <div>
-              <div class="hh-stat-label">Pending / In Progress</div>
+              <div class="hh-stat-label">Pending / in progress</div>
               <div class="hh-stat-value">{{ pending_complaints }}</div>
               <div class="hh-stat-subtext">Under contractor repair</div>
             </div>
@@ -282,7 +214,7 @@
         <div class="col-sm-6 col-lg-3">
           <div class="hh-stat-card">
             <div>
-              <div class="hh-stat-label">Resolved Issues</div>
+              <div class="hh-stat-label">Resolved issues</div>
               <div class="hh-stat-value">{{ resolved_complaints }}</div>
               <div class="hh-stat-subtext">Verified resolutions</div>
             </div>
@@ -295,22 +227,22 @@
         <div class="col-sm-6 col-lg-3">
           <div class="hh-stat-card">
             <div>
-              <div class="hh-stat-label">Telegram Alert Status</div>
+              <div class="hh-stat-label">Telegram alerts</div>
               <div class="hh-stat-value fs-5 mt-1">
                 {% if parent and parent.telegram_chat_id %}
                   <span class="text-success"><i class="bi bi-telegram me-1"></i>Active</span>
                 {% elif parent and parent.parent_phone %}
-                  <span class="text-info"><i class="bi bi-check-circle-fill me-1"></i>Bot Ready</span>
+                  <span class="text-info"><i class="bi bi-check-circle me-1"></i>Bot ready</span>
                 {% else %}
-                  <span class="text-warning"><i class="bi bi-exclamation-circle-fill me-1"></i>Pending</span>
+                  <span class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>Pending</span>
                 {% endif %}
               </div>
               <div class="hh-stat-subtext">
-                <a href="{{ url_for('student.profile') }}" class="text-decoration-none">Manage in Profile</a>
+                <a href="{{ url_for('student.profile') }}" class="text-decoration-none">Manage in profile</a>
               </div>
             </div>
             <div class="hh-stat-icon-wrapper hh-stat-icon-violet">
-              <i class="bi bi-telegram text-primary"></i>
+              <i class="bi bi-telegram"></i>
             </div>
           </div>
         </div>
@@ -326,10 +258,10 @@
           <div class="hh-card mb-4">
             <div class="hh-card-header">
               <h5 class="hh-card-title">
-                <i class="bi bi-calendar-event text-primary"></i> Today's Mess Menu ({{ today_weekday }})
+                <i class="bi bi-calendar-event"></i> Today's mess menu ({{ today_weekday }})
               </h5>
               <a href="{{ url_for('mess.student_menu') }}" class="btn btn-hh-secondary btn-sm">
-                View 7-Day Menu <i class="bi bi-arrow-right ms-1"></i>
+                View 7-day menu <i class="bi bi-arrow-right ms-1"></i>
               </a>
             </div>
             <div class="hh-card-body p-0">
@@ -365,9 +297,9 @@
           <div class="hh-card">
             <div class="hh-card-header">
               <h5 class="hh-card-title">
-                <i class="bi bi-megaphone text-primary"></i> Hostel Notices & Announcements
+                <i class="bi bi-megaphone"></i> Hostel notices &amp; announcements
               </h5>
-              <a href="{{ url_for('student.announcements') }}" class="btn btn-hh-secondary btn-sm">View All</a>
+              <a href="{{ url_for('student.announcements') }}" class="btn btn-hh-secondary btn-sm">View all</a>
             </div>
             <div class="hh-card-body p-0">
               {% if announcements %}
@@ -397,14 +329,14 @@
           <!-- Quick HiveMate AI Entry Card -->
           <div class="hh-card mb-4 hh-ai-promo-card">
             <div class="hh-card-body">
-              <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold">
-                <i class="bi bi-stars fs-4"></i> HiveMate AI Companion
+              <div class="d-flex align-items-center gap-2 mb-2 text-lime fw-semibold">
+                <i class="bi bi-cpu"></i> HiveMate AI companion
               </div>
               <p class="text-muted small mb-3">
-                Need to know what's for dinner, the Krishna Hostel ward boy's contact, or check complaint status? Ask HiveMate right now!
+                Ask HiveMate for today's mess menu, warden or technician contacts, or live status updates on your complaints.
               </p>
               <a href="{{ url_for('hive_mate.chat') }}" class="btn btn-hh-primary btn-sm w-100">
-                <i class="bi bi-chat-text-fill me-1"></i> Open HiveMate Assistant
+                <i class="bi bi-chat-text me-1"></i> Open HiveMate assistant
               </a>
             </div>
           </div>
@@ -413,7 +345,7 @@
           <div class="hh-card">
             <div class="hh-card-header">
               <h5 class="hh-card-title">
-                <i class="bi bi-clock-history text-primary"></i> My Recent Complaints
+                <i class="bi bi-clock-history"></i> Recent complaints
               </h5>
               <a href="{{ url_for('complaints.student_complaints') }}" class="btn btn-hh-secondary btn-sm">All</a>
             </div>
@@ -456,182 +388,7 @@
   </main>
 </div>
 
-<!-- ==============================================================================
-     MODAL: GOING OUT CONFIRMATION (ONE-TAP OUTING SYSTEM)
-     ============================================================================== -->
-<div class="modal fade" id="goingOutModal" tabindex="-1" aria-labelledby="goingOutModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-lg">
-      <div class="modal-header bg-dark text-white py-3">
-        <h5 class="modal-title fw-bold" id="goingOutModalLabel">
-          <i class="bi bi-box-arrow-right text-warning me-2"></i> Register Hostel Outing
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-
-      <form method="POST" action="{{ url_for('student.going_out') }}">
-        <div class="modal-body p-4">
-          
-          <!-- Auto-Retrieved Student Verification Details -->
-          <div class="bg-light rounded p-3 mb-3 border">
-            <div class="row g-1 small">
-              <div class="col-6 text-muted">Student:</div>
-              <div class="col-6 fw-bold text-dark">{{ student.full_name }}</div>
-              <div class="col-6 text-muted">Student ID:</div>
-              <div class="col-6 fw-bold text-dark">{{ student.student_id }}</div>
-              <div class="col-6 text-muted">Hostel & Room:</div>
-              <div class="col-6 fw-bold text-dark">{{ student.hostel.name }} • {{ student.room_number }}</div>
-              <div class="col-6 text-muted">Telegram Alert:</div>
-              <div class="col-6">
-                {% if parent and parent.telegram_chat_id %}
-                  <span class="text-info fw-bold"><i class="bi bi-telegram me-1"></i>Active ({{ parent.telegram_chat_id }})</span>
-                {% elif parent and parent.parent_phone %}
-                  <span class="text-success fw-bold"><i class="bi bi-telegram me-1"></i>Bot Channel Active</span>
-                {% else %}
-                  <span class="text-muted"><i class="bi bi-info-circle me-1"></i>Not configured</span>
-                {% endif %}
-              </div>
-            </div>
-          </div>
-
-          <!-- Destination -->
-          <div class="mb-3">
-            <label class="form-label" for="destination">Destination <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="destination" name="destination" 
-                   placeholder="e.g. City Library, College Labs, Home" required>
-          </div>
-
-          <!-- Reason -->
-          <div class="mb-3">
-            <label class="form-label" for="reason">Reason for Leaving <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="reason" name="reason" 
-                   placeholder="e.g. Academic project discussion, Weekend home visit" required>
-          </div>
-
-          <!-- Expected Return Date & Time -->
-          <div class="row g-2 mb-2">
-            <div class="col-6">
-              <label class="form-label" for="expected_return_date">Return Date <span class="text-danger">*</span></label>
-              <input type="date" class="form-control" id="expected_return_date" name="expected_return_date" 
-                     value="{{ default_return_date if default_return_date else today_date }}" 
-                     min="{{ today_date }}" required>
-            </div>
-            <div class="col-6">
-              <label class="form-label" for="expected_return_time">Return Time <span class="text-danger">*</span></label>
-              <input type="time" class="form-control" id="expected_return_time" name="expected_return_time" 
-                     value="{{ default_return_time if default_return_time else '22:00' }}" required>
-            </div>
-          </div>
-
-          <!-- Quick Duration Presets -->
-          <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="small text-muted"><i class="bi bi-lightning-charge text-warning me-1"></i>Quick Duration Presets:</span>
-            </div>
-            <div class="d-flex flex-wrap gap-1">
-              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-hours="1">+1 Hr</button>
-              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-hours="2">+2 Hrs</button>
-              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-hours="3">+3 Hrs</button>
-              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-preset="curfew">Curfew (8:30 PM)</button>
-              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-preset="overnight">Tomorrow (8 AM)</button>
-            </div>
-          </div>
-
-          <!-- In-Modal Client Error Banner -->
-          <div id="modalValidationError" class="alert alert-danger py-2 small d-none mb-2" role="alert"></div>
-
-          <div class="form-text small text-muted">
-            <i class="bi bi-shield-check text-primary me-1"></i>
-            Standard weekday gate curfew is 8:30 PM. Your exit timestamp is recorded upon confirmation.
-          </div>
-
-        </div>
-        <div class="modal-footer bg-light py-2">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-warning btn-sm fw-bold px-4">
-            <i class="bi bi-check-circle me-1"></i> CONFIRM OUT
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const modalEl = document.getElementById('goingOutModal');
-  const dateInput = document.getElementById('expected_return_date');
-  const timeInput = document.getElementById('expected_return_time');
-  const modalForm = modalEl ? modalEl.querySelector('form') : null;
-  const alertBox = document.getElementById('modalValidationError');
-
-  function pad(n) { return n < 10 ? '0' + n : n; }
-
-  function setReturn(dateStr, timeStr) {
-    if (dateInput) dateInput.value = dateStr;
-    if (timeInput) timeInput.value = timeStr;
-    if (alertBox) alertBox.classList.add('d-none');
-  }
-
-  // Handle Preset Click
-  document.querySelectorAll('.duration-preset-btn').forEach(function(btn) {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const now = new Date();
-      if (this.dataset.hours) {
-        const target = new Date(now.getTime() + parseInt(this.dataset.hours) * 60 * 60 * 1000);
-        const yyyy = target.getFullYear();
-        const mm = pad(target.getMonth() + 1);
-        const dd = pad(target.getDate());
-        const hh = pad(target.getHours());
-        const min = pad(target.getMinutes());
-        setReturn(`${yyyy}-${mm}-${dd}`, `${hh}:${min}`);
-      } else if (this.dataset.preset === 'curfew') {
-        const curfew = new Date();
-        curfew.setHours(20, 30, 0, 0);
-        if (now > curfew) {
-          curfew.setDate(curfew.getDate() + 1);
-        }
-        const yyyy = curfew.getFullYear();
-        const mm = pad(curfew.getMonth() + 1);
-        const dd = pad(curfew.getDate());
-        setReturn(`${yyyy}-${mm}-${dd}`, '20:30');
-      } else if (this.dataset.preset === 'overnight') {
-        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-        const yyyy = tomorrow.getFullYear();
-        const mm = pad(tomorrow.getMonth() + 1);
-        const dd = pad(tomorrow.getDate());
-        setReturn(`${yyyy}-${mm}-${dd}`, '08:00');
-      }
-    });
-  });
-
-  // Client-side submit validation check
-  if (modalForm) {
-    modalForm.addEventListener('submit', function(e) {
-      if (dateInput && timeInput && dateInput.value && timeInput.value) {
-        const selected = new Date(`${dateInput.value}T${timeInput.value}`);
-        const now = new Date();
-        // Give 2-minute margin
-        if (selected < new Date(now.getTime() - 120000)) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (alertBox) {
-            alertBox.textContent = 'Expected return time must be in the future. Please pick a future time or date.';
-            alertBox.classList.remove('d-none');
-          }
-          const submitBtn = modalForm.querySelector('button[type="submit"]');
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i> CONFIRM OUT';
-          }
-          return false;
-        }
-      }
-    });
-  }
-});
-</script>
+{% include 'partials/_movement_modals.html' %}
 
 <!-- 1-Tap Parent Telegram Connect Modal -->
 <div class="modal fade" id="telegramConnectModal" tabindex="-1" aria-labelledby="telegramConnectModalLabel" aria-hidden="true">
@@ -726,7 +483,7 @@ function copyTgLink() {
 
 {% if recent_sms %}
 <!-- Interactive Real-time Parent SMS Simulator Toast -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1090;">
+<div class="position-fixed p-2" style="bottom: 92px; right: 24px; z-index: 1046; max-width: 390px;">
   <div id="liveSmsToast" class="toast show shadow-2xl border-0 rounded-4 overflow-hidden" role="alert" aria-live="assertive" aria-atomic="true" style="background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.4) !important; max-width: 390px;">
     <div class="toast-header bg-dark text-white border-bottom border-secondary d-flex align-items-center justify-content-between py-2 px-3">
       <div class="d-flex align-items-center gap-2">
@@ -739,9 +496,9 @@ function copyTgLink() {
     <div class="toast-body p-3 text-white">
       <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
         <div><i class="bi bi-telegram text-info me-1"></i> Target: <strong class="text-white font-monospace">{{ recent_sms.recipient_phone }}</strong></div>
-        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ recent_sms.delivery_status }}</span>
+        <span class="badge {% if 'FAILED' in recent_sms.delivery_status %}bg-warning-subtle text-warning border border-warning-subtle{% else %}bg-success-subtle text-success border border-success-subtle{% endif %}">{{ recent_sms.delivery_status }}</span>
       </div>
-      <div class="p-3 rounded-3 small font-monospace" style="background: rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; white-space: pre-wrap; line-height: 1.5; color: #f1f5f9;">{{ recent_sms.message_body }}</div>
+      <div class="p-3 rounded-3 small font-monospace" style="background: rgba(255, 255, 255, 0.08); border-left: 3px solid #38bdf8; white-space: pre-wrap; line-height: 1.5; color: #f1f5f9;">{{ recent_sms.message_body|replace('<b>', '')|replace('</b>', '')|replace('<i>', '')|replace('</i>', '') }}</div>
       <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.72rem;">
         <span class="text-muted"><i class="bi bi-clock me-1"></i>Dispatched: {{ recent_sms.sent_at.strftime('%I:%M:%S %p') }}</span>
         <span class="badge bg-info bg-opacity-25 text-info font-monospace">PROVIDER: {{ recent_sms.gateway_provider|upper }}</span>

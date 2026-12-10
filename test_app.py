@@ -8,6 +8,7 @@ class HostelHiveTestCase(unittest.TestCase):
     def setUp(self):
         self.app = create_app()
         self.app.config['TESTING'] = True
+        self.app.config['WTF_CSRF_ENABLED'] = False
         self.client = self.app.test_client()
         self.ctx = self.app.app_context()
         self.ctx.push()
@@ -199,6 +200,58 @@ class HostelHiveTestCase(unittest.TestCase):
         resp_in = self.client.post('/student/movement/im-back', follow_redirects=True)
         self.assertEqual(resp_in.status_code, 200)
         self.assertIn(b'STATUS: INSIDE HOSTEL', resp_in.data)
+
+    def test_student_custom_date_time_outing_and_return(self):
+        from datetime import timedelta
+        stu = StudentProfile.query.filter_by(student_id='STU-2026-1001').first()
+        if stu:
+            stu.current_movement_status = 'INSIDE'
+            for m in StudentMovement.query.filter_by(student_id=stu.id, is_active=True).all():
+                m.is_active = False
+            db.session.commit()
+
+        self.client.post('/student/login', data={'identifier': 'STU-2026-1001', 'password': 'Student@123'})
+
+        dep_dt = datetime.now() + timedelta(days=1)
+        ret_expected_dt = dep_dt + timedelta(hours=3)
+        ret_actual_dt = dep_dt + timedelta(hours=2)
+
+        resp_out = self.client.post('/student/movement/going-out', data={
+            'destination': 'Campus Tech Fest',
+            'reason': 'Hackathon seminar',
+            'departure_date': dep_dt.strftime('%Y-%m-%d'),
+            'departure_time': dep_dt.strftime('%H:%M'),
+            'expected_return_date': ret_expected_dt.strftime('%Y-%m-%d'),
+            'expected_return_time': ret_expected_dt.strftime('%H:%M'),
+            'next': 'movements',
+        }, follow_redirects=True)
+        self.assertEqual(resp_out.status_code, 200)
+        self.assertIn(b'Hostel In/Out Movement Register', resp_out.data)
+
+        mv = StudentMovement.query.filter_by(student_id=stu.id, is_active=True).order_by(StudentMovement.id.desc()).first()
+        self.assertIsNotNone(mv)
+        self.assertEqual(mv.actual_exit_at.strftime('%Y-%m-%d %H:%M'), dep_dt.strftime('%Y-%m-%d %H:%M'))
+
+        # Reject custom return timestamp earlier than departure timestamp
+        bad_ret = dep_dt - timedelta(hours=1)
+        resp_bad = self.client.post('/student/movement/im-back', data={
+            'return_date': bad_ret.strftime('%Y-%m-%d'),
+            'return_time': bad_ret.strftime('%H:%M'),
+            'next': 'movements',
+        }, follow_redirects=True)
+        self.assertEqual(resp_bad.status_code, 200)
+        self.assertIn(b'cannot be earlier than your departure time', resp_bad.data)
+
+        # Accept valid custom return date & time
+        resp_in = self.client.post('/student/movement/im-back', data={
+            'return_date': ret_actual_dt.strftime('%Y-%m-%d'),
+            'return_time': ret_actual_dt.strftime('%H:%M'),
+            'next': 'movements',
+        }, follow_redirects=True)
+        self.assertEqual(resp_in.status_code, 200)
+        mv_done = db.session.get(StudentMovement, mv.id)
+        self.assertFalse(mv_done.is_active)
+        self.assertEqual(mv_done.actual_return_at.strftime('%Y-%m-%d %H:%M'), ret_actual_dt.strftime('%Y-%m-%d %H:%M'))
 
     def test_complaint_submission_workflow(self):
         self.client.post('/student/login', data={'identifier': 'STU-2026-1001', 'password': 'Student@123'})
@@ -487,6 +540,345 @@ class HostelHiveTestCase(unittest.TestCase):
         logout_resp = self.client.get('/logout', follow_redirects=True)
         self.assertEqual(logout_resp.status_code, 200)
         self.assertIn(b'Portal Login', logout_resp.data)
+
+    def test_forgot_password_telegram_in_out_bot_delivery(self):
+        import os
+        import re
+        from unittest.mock import patch, MagicMock
+
+        # 1. GET /forgot-password renders Telegram recovery form
+        get_resp = self.client.get('/forgot-password')
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertIn(b'Send Reset Link to Telegram', get_resp.data)
+
+        # 2. Mock Telegram Bot API for In/Out bot delivery
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {'ok': True, 'result': {'message_id': 9001}}
+
+        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN': 'test_bot_token', 'TELEGRAM_CHAT_ID': '123456789'}):
+            with patch('requests.post', return_value=mock_resp) as mock_post:
+                post_resp = self.client.post('/forgot-password', data={'identifier': 'STU-2026-1001'})
+                self.assertEqual(post_resp.status_code, 200)
+                self.assertIn(b'Reset Link Sent to Telegram', post_resp.data)
+                self.assertIn(b'***6789', post_resp.data)
+                # Ensure reset URL is NOT exposed publicly on the webpage
+                self.assertNotIn(b'/reset-password/', post_resp.data)
+
+                self.assertTrue(mock_post.called)
+                call_args = mock_post.call_args
+                self.assertIn('api.telegram.org/bottest_bot_token/sendMessage', call_args[0][0])
+                sent_text = call_args[1]['json']['text']
+                self.assertIn('HOSTELHIVE PASSWORD RESET', sent_text)
+                self.assertTrue(sent_text.strip().endswith('Reset Password Now</a>'))
+                self.assertNotIn('safely ignore this message', sent_text)
+                match = re.search(r'(https?://[^\s"<]+/reset-password/[^\s"<]+)', sent_text)
+                self.assertIsNotNone(match, 'Reset link URL should be present in Telegram message')
+                reset_path = '/' + match.group(1).split('/', 3)[3]
+
+        # 3. Complete password reset using the token delivered to Telegram, then restore original password
+        student_user = StudentProfile.query.filter_by(student_id='STU-2026-1001').first().user
+        try:
+            reset_get = self.client.get(reset_path)
+            self.assertEqual(reset_get.status_code, 200)
+            self.assertIn(b'Set New Password', reset_get.data)
+
+            reset_post = self.client.post(reset_path, data={
+                'new_password': 'TempReset@2026',
+                'confirm_password': 'TempReset@2026'
+            }, follow_redirects=True)
+            self.assertEqual(reset_post.status_code, 200)
+            self.assertIn(b'successfully updated', reset_post.data.lower())
+
+            # Verify login with new password succeeds
+            login_resp = self.client.post('/student/login', data={
+                'identifier': 'STU-2026-1001',
+                'password': 'TempReset@2026'
+            }, follow_redirects=True)
+            self.assertEqual(login_resp.status_code, 200)
+            self.assertIn(b'Rahul Sharma', login_resp.data)
+
+            # 4. Logged-in /change-password also dispatches via Telegram In/Out bot
+            with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN': 'test_bot_token', 'TELEGRAM_CHAT_ID': '123456789'}):
+                with patch('requests.post', return_value=mock_resp) as mock_chg_post:
+                    chg_resp = self.client.post('/change-password', follow_redirects=True)
+                    self.assertEqual(chg_resp.status_code, 200)
+                    self.assertTrue(mock_chg_post.called)
+                    self.assertIn(b'Password reset link sent to HostelHive In/Out Telegram Bot', chg_resp.data)
+        finally:
+            student_user.set_password('Student@123')
+            db.session.commit()
+
+    def test_csrf_and_upload_security(self):
+        import io
+        import re as _re
+        csrf_app = create_app()
+        csrf_app.config['TESTING'] = True
+        csrf_app.config['WTF_CSRF_ENABLED'] = True
+        c = csrf_app.test_client()
+
+        # 1. POST without CSRF token must fail with 400
+        no_csrf_resp = c.post('/student/login', data={
+            'identifier': 'STU-2026-1001',
+            'password': 'Student@123'
+        })
+        self.assertEqual(no_csrf_resp.status_code, 400)
+
+        # 2. Extract CSRF token from GET page and login cleanly
+        get_login = c.get('/student/login')
+        m = _re.search(r'<meta name="csrf-token" content="([^"]+)"', get_login.get_data(as_text=True))
+        self.assertIsNotNone(m)
+        token = m.group(1)
+
+        ok_resp = c.post('/student/login', data={
+            'identifier': 'STU-2026-1001',
+            'password': 'Student@123',
+            'csrf_token': token
+        }, follow_redirects=True)
+        self.assertEqual(ok_resp.status_code, 200)
+        self.assertIn(b'Rahul Sharma', ok_resp.data)
+
+        # 3. Disallowed upload extension (.html) is rejected cleanly
+        get_cmp = c.get('/complaints/student/submit')
+        m2 = _re.search(r'<meta name="csrf-token" content="([^"]+)"', get_cmp.get_data(as_text=True))
+        bad_upload = c.post('/complaints/student/submit', data={
+            'title': 'Corridor ceiling fan rattling',
+            'category': 'Electricity',
+            'room_number': 'A-204',
+            'description': 'Ceiling fan vibrates loudly when running on high speed',
+            'photo': (io.BytesIO(b'<script>alert(1)</script>'), 'evil.html'),
+            'csrf_token': m2.group(1)
+        }, content_type='multipart/form-data', follow_redirects=True)
+        self.assertEqual(bad_upload.status_code, 200)
+        self.assertIn(b'Unsupported file type', bad_upload.data)
+
+        # 4. Unauthenticated access to /uploads/<filename> is blocked (redirects to login)
+        anon_client = csrf_app.test_client()
+        up_resp = anon_client.get('/uploads/nonexistent.png')
+        self.assertEqual(up_resp.status_code, 302)
+
+    def test_auth_rbac_open_redirect_and_single_use_reset(self):
+        # 1. Open redirect on login ?next=https://evil.example must fall back to dashboard
+        r_redir = self.client.post('/student/login?next=https://evil.example/phish', data={
+            'identifier': 'STU-2026-1001',
+            'password': 'Student@123'
+        }, follow_redirects=False)
+        self.assertEqual(r_redir.status_code, 302)
+        self.assertIn('/student/dashboard', r_redir.headers.get('Location', ''))
+        self.assertNotIn('evil.example', r_redir.headers.get('Location', ''))
+
+        # 2. Student cannot access warden-only /reports/api/metrics
+        r_metrics = self.client.get('/reports/api/metrics', follow_redirects=True)
+        self.assertIn(b'Access denied', r_metrics.data)
+
+        # 3. Parent login rejects partial 3-char word fragment
+        self.client.get('/logout')
+        bad_parent = self.client.post('/parent/login', data={
+            'parent_phone': '9845044001',
+            'parent_name': 'Man'
+        }, follow_redirects=True)
+        self.assertIn(b'No parent account found', bad_parent.data)
+
+        # 4. Password reset token cannot be replayed after password change
+        from app.auth.routes import _create_single_use_reset_token
+        stu = StudentProfile.query.filter_by(student_id='STU-2026-1001').first().user
+        token = _create_single_use_reset_token(stu)
+        try:
+            r1 = self.client.post(f'/reset-password/{token}', data={
+                'new_password': 'NewStrongPass@1',
+                'confirm_password': 'NewStrongPass@1'
+            }, follow_redirects=True)
+            self.assertEqual(r1.status_code, 200)
+            self.assertIn(b'successfully updated', r1.data.lower())
+
+            # Replay same token
+            r2 = self.client.get(f'/reset-password/{token}', follow_redirects=True)
+            self.assertIn(b'already been used', r2.data.lower())
+        finally:
+            stu.set_password('Student@123')
+            db.session.commit()
+
+    def test_security_headers_and_csv_sanitization(self):
+        from app.services.security_service import sanitize_csv_cell
+        self.assertEqual(sanitize_csv_cell('=cmd|calc'), "'=cmd|calc")
+        self.assertEqual(sanitize_csv_cell('+SUM(A1)'), "'+SUM(A1)")
+        self.assertEqual(sanitize_csv_cell('Normal Room'), 'Normal Room')
+
+        resp = self.client.get('/')
+        self.assertEqual(resp.headers.get('X-Content-Type-Options'), 'nosniff')
+        self.assertEqual(resp.headers.get('X-Frame-Options'), 'SAMEORIGIN')
+        self.assertIn("frame-ancestors 'self'", resp.headers.get('Content-Security-Policy', ''))
+        self.assertIn("object-src 'none'", resp.headers.get('Content-Security-Policy', ''))
+        self.assertIn("manifest-src 'self'", resp.headers.get('Content-Security-Policy', ''))
+        self.assertIn("worker-src 'self'", resp.headers.get('Content-Security-Policy', ''))
+
+        # PWA endpoints & mobile assets
+        man_resp = self.client.get('/manifest.webmanifest')
+        self.assertEqual(man_resp.status_code, 200)
+        self.assertIn(b'"display": "standalone"', man_resp.data)
+        sw_resp = self.client.get('/sw.js')
+        self.assertEqual(sw_resp.status_code, 200)
+        self.assertEqual(sw_resp.headers.get('Service-Worker-Allowed'), '/')
+        self.assertIn(b'/static/', sw_resp.data)
+        mob_css = self.client.get('/static/css/mobile.css')
+        self.assertEqual(mob_css.status_code, 200)
+        self.assertIn(b'hh-mobile-options-ribbon', mob_css.data)
+        dash_js = self.client.get('/static/js/dashboard.js')
+        self.assertEqual(dash_js.status_code, 200)
+        self.assertIn(b'hhMobileOptionsRibbon', dash_js.data)
+        self.assertIn(b'hh-landing-mobile-strip', resp.data)
+        icon_resp = self.client.get('/static/img/icon-192.png')
+        self.assertEqual(icon_resp.status_code, 200)
+
+    def test_parent_first_login_mandatory_telegram_activation_gate(self):
+        import os
+        from unittest.mock import patch, MagicMock
+        from app.services.sms_service import TelegramService
+
+        ts = int(datetime.utcnow().timestamp())
+        email = f'tg.gate.{ts}@hostelhive.edu'
+        parent_phone = f'98459{str(ts)[-5:]}'
+        parent_name = f'Parent Gate {ts}'
+
+        # 1. Student creates a new account -> ParentContact starts without telegram_chat_id
+        reg_resp = self.client.post('/student/register', data={
+            'full_name': 'Gate Test Student',
+            'phone_number': '9845099887',
+            'email': email,
+            'room_number': 'B-109',
+            'hostel_id': '1',
+            'branch_id': '1',
+            'year_of_study': '1',
+            'parent_name': parent_name,
+            'parent_phone': parent_phone,
+            'password': 'Student@123',
+            'confirm_password': 'Student@123'
+        }, follow_redirects=True)
+        self.assertEqual(reg_resp.status_code, 200)
+
+        stu_user = User.query.filter_by(email=email).first()
+        self.assertIsNotNone(stu_user)
+        stu_profile = stu_user.student_profile
+        parent_contact = ParentContact.query.filter_by(student_id=stu_profile.id).first()
+        self.assertIsNotNone(parent_contact)
+        self.assertTrue(parent_contact.telegram_setup_required)
+        self.assertFalse((parent_contact.telegram_chat_id or '').strip())
+
+        # 2. First-time parent login MUST land on /parent/telegram-setup instead of /parent/dashboard
+        login_resp = self.client.post('/parent/login', data={
+            'parent_phone': parent_phone,
+            'parent_name': parent_name
+        }, follow_redirects=False)
+        self.assertEqual(login_resp.status_code, 302)
+        self.assertIn('/parent/telegram-setup', login_resp.headers.get('Location', ''))
+
+        setup_page = self.client.get('/parent/telegram-setup')
+        self.assertEqual(setup_page.status_code, 200)
+        self.assertIn(b'Activate Telegram Bot before entering the Parent Portal', setup_page.data)
+        self.assertIn(f'start=link_{stu_profile.id}'.encode(), setup_page.data)
+
+        # 3. Direct access to ANY internal Parent Portal route is blocked until Telegram is active
+        for protected_route in ['/parent/dashboard', '/parent/movements', '/parent/mess', '/parent/complaints', '/parent/announcements']:
+            blocked = self.client.get(protected_route, follow_redirects=False)
+            self.assertEqual(blocked.status_code, 302, f"{protected_route} should redirect while Telegram inactive")
+            self.assertIn('/parent/telegram-setup', blocked.headers.get('Location', ''))
+
+        status_before = self.client.get('/parent/telegram-setup/status').get_json()
+        self.assertFalse(status_before['active'])
+
+        # 4. Rejected Chat ID verification (e.g., user has not tapped START in Telegram) keeps portal locked
+        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN': 'test_bot_token', 'TELEGRAM_BOT_USERNAME': 'MyHostelHive_bot'}):
+            mock_me = MagicMock()
+            mock_me.status_code = 200
+            mock_me.json.return_value = {'ok': True, 'result': {'username': 'MyHostelHive_bot'}}
+
+            mock_fail_send = MagicMock()
+            mock_fail_send.status_code = 400
+            mock_fail_send.headers = {'content-type': 'application/json'}
+            mock_fail_send.json.return_value = {'ok': False, 'description': 'Bad Request: chat not found'}
+            mock_fail_send.text = 'Bad Request: chat not found'
+
+            with patch('requests.get', return_value=mock_me), patch('requests.post', return_value=mock_fail_send):
+                fail_post = self.client.post('/parent/telegram-setup', data={'telegram_chat_id': '999888777'}, follow_redirects=True)
+                self.assertEqual(fail_post.status_code, 200)
+                self.assertIn(b'could not reach Chat ID 999888777', fail_post.data)
+
+            still_blocked = self.client.get('/parent/dashboard', follow_redirects=False)
+            self.assertEqual(still_blocked.status_code, 302)
+            self.assertIn('/parent/telegram-setup', still_blocked.headers.get('Location', ''))
+
+            # 5. Successful verification unlocks the inside Parent Portal
+            mock_ok_send = MagicMock()
+            mock_ok_send.status_code = 200
+            mock_ok_send.headers = {'content-type': 'application/json'}
+            mock_ok_send.json.return_value = {'ok': True, 'result': {'message_id': 777}}
+
+            with patch('requests.get', return_value=mock_me), patch('requests.post', return_value=mock_ok_send):
+                ok_post = self.client.post('/parent/telegram-setup', data={'telegram_chat_id': '1771179710'}, follow_redirects=True)
+                self.assertEqual(ok_post.status_code, 200)
+                self.assertIn(b'Parent Safety Overview', ok_post.data)
+                self.assertIn(b'Telegram Movement Alerts: ACTIVE', ok_post.data)
+
+        status_after = self.client.get('/parent/telegram-setup/status').get_json()
+        self.assertTrue(status_after['active'])
+        db.session.refresh(parent_contact)
+        self.assertFalse(parent_contact.telegram_setup_required)
+        dash_after = self.client.get('/parent/dashboard')
+        self.assertEqual(dash_after.status_code, 200)
+
+        # 6. Subsequent login by the SAME parent must NOT ask for Telegram setup again
+        self.client.get('/logout')
+        second_login = self.client.post('/parent/login', data={
+            'parent_phone': parent_phone,
+            'parent_name': parent_name
+        }, follow_redirects=False)
+        self.assertEqual(second_login.status_code, 302)
+        self.assertIn('/parent/dashboard', second_login.headers.get('Location', ''))
+        self.assertNotIn('/parent/telegram-setup', second_login.headers.get('Location', ''))
+
+        # Even visiting /parent/telegram-setup after onboarding completes redirects directly to dashboard
+        revisit_setup = self.client.get('/parent/telegram-setup', follow_redirects=False)
+        self.assertEqual(revisit_setup.status_code, 302)
+        self.assertIn('/parent/dashboard', revisit_setup.headers.get('Location', ''))
+
+        # 7. Legacy / pre-existing parent (telegram_setup_required=False) goes straight to dashboard
+        parent_contact.telegram_chat_id = None
+        parent_contact.telegram_setup_required = False
+        db.session.commit()
+        self.client.get('/logout')
+        legacy_login = self.client.post('/parent/login', data={
+            'parent_phone': parent_phone,
+            'parent_name': parent_name
+        }, follow_redirects=False)
+        self.assertEqual(legacy_login.status_code, 302)
+        self.assertIn('/parent/dashboard', legacy_login.headers.get('Location', ''))
+
+        # 8. Also verify 1-Tap deep link (/start link_<id>) clears onboarding flag automatically for a new student
+        parent_contact.telegram_chat_id = None
+        parent_contact.telegram_setup_required = True
+        db.session.commit()
+        blocked_again = self.client.get('/parent/movements', follow_redirects=False)
+        self.assertEqual(blocked_again.status_code, 302)
+        self.assertIn('/parent/telegram-setup', blocked_again.headers.get('Location', ''))
+
+        with patch.dict(os.environ, {'TELEGRAM_BOT_TOKEN': 'test_bot_token'}):
+            with patch('requests.post') as mock_tg_post:
+                TelegramService.process_telegram_update(self.app, {
+                    'message': {
+                        'chat': {'id': 555444333},
+                        'from': {'first_name': parent_name},
+                        'text': f'/start link_{stu_profile.id}'
+                    }
+                })
+                self.assertTrue(mock_tg_post.called)
+
+        db.session.refresh(parent_contact)
+        self.assertFalse(parent_contact.telegram_setup_required)
+        status_deep = self.client.get('/parent/telegram-setup/status').get_json()
+        self.assertTrue(status_deep['active'])
+        mov_unlocked = self.client.get('/parent/movements')
+        self.assertEqual(mov_unlocked.status_code, 200)
+        self.assertIn(b'Gate In &amp; Out Register', mov_unlocked.data)
 
 if __name__ == '__main__':
     unittest.main()

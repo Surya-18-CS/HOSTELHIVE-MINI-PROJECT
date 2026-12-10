@@ -47,7 +47,7 @@
       function displayResult() {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-play-circle-fill me-1"></i> Re-Run Simulation';
-        if (scanText) scanText.innerText = '✓ Analysis complete in 312ms. Triage rule applied.';
+        if (scanText) scanText.innerText = 'Analysis complete in 312ms. Triage rule applied.';
 
         resultBox.innerHTML = `
           <div class="p-3 rounded-3" style="background: rgba(37, 99, 235, 0.12); border: 1px solid rgba(56, 189, 248, 0.4);">
@@ -93,9 +93,9 @@
     if (!output || !pills.length) return;
 
     const answers = {
-      menu: "🍽️ Today's Dinner at the Central Mess: Paneer Butter Masala, Phulka, Jeera Rice, Dal Tadka, and Gulab Jamun. Serving hours: 7:30 PM to 9:30 PM.",
-      curfew: "⏰ Gate Curfew Policy: Evening gate entry closes at 8:30 PM. All departures recorded with the 1-Tap Outing button trigger automated SMS notifications to your verified parent.",
-      complaint: "🔧 Maintenance Help: Tap 'Submit Complaint' on your Student Dashboard. HiveMate AI triages it in under 1 second and immediately routes it to the designated hall technician."
+      menu: "Today's Dinner at the Central Mess: Paneer Butter Masala, Phulka, Jeera Rice, Dal Tadka, and Gulab Jamun. Serving hours: 7:30 PM to 9:30 PM.",
+      curfew: "Gate Curfew Policy: Evening gate entry closes at 8:30 PM. All departures recorded with the 1-Tap Outing button trigger automated SMS notifications to your verified parent.",
+      complaint: "Maintenance Help: Tap 'Submit Complaint' on your Student Dashboard. HiveMate AI triages it in under 1 second and immediately routes it to the designated hall technician."
     };
 
     pills.forEach(function (pill) {

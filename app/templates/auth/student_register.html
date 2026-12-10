@@ -73,6 +73,7 @@
       </div>
 
       <!-- Quick 1-Click Demo Evaluation Autofill Box -->
+      {% if show_demo_credentials %}
       <div class="hh-liquid-demo-box mb-4">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
           <div class="d-flex align-items-center gap-2 text-white small fw-bold">
@@ -92,6 +93,7 @@
           </button>
         </div>
       </div>
+      {% endif %}
 
       <!-- Policy Info Notice -->
       <div class="p-3 rounded-3 mb-4 d-flex align-items-start gap-3" style="background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(56, 189, 248, 0.25);">
@@ -106,6 +108,7 @@
 
       <!-- Registration Form -->
       <form method="POST" action="{{ url_for('auth.student_register') }}" class="row g-3" id="studentRegisterForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         
         <!-- Full Legal Name -->
         <div class="col-md-6">
@@ -127,7 +130,7 @@
           </label>
           <div class="input-group hh-liquid-input-group">
             <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-telephone"></i></span>
-            <input type="tel" class="form-control hh-liquid-input" id="phone_number" name="phone_number" 
+            <input type="tel" inputmode="tel" autocomplete="tel" class="form-control hh-liquid-input" id="phone_number" name="phone_number" 
                    value="{{ form_data.get('phone_number') if form_data else '' }}" 
                    placeholder="10-digit mobile number" required>
           </div>
@@ -233,7 +236,7 @@
             <h6 class="fw-bold text-white mb-0">Mandatory Parent / Guardian Safety Information</h6>
           </div>
           <p class="text-light opacity-75 small mb-3">
-            Parent phone number is mandatory for campus movement safety. Real-time SMS departure and return alerts are automatically sent to this number.
+            Parent phone number is mandatory for campus movement safety. On first Parent Portal sign-in, your parent must complete a quick 1-tap Telegram Alert Bot activation before entering the dashboard.
           </p>
         </div>
 

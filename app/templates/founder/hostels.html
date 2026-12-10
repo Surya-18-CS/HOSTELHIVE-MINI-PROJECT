@@ -89,6 +89,7 @@
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form method="POST" action="{{ url_for('founder.update_hostel', hostel_id=h.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="modal-body text-start">
             <div class="mb-3">
               <label class="form-label small text-muted">Hostel Capacity (Beds)</label>

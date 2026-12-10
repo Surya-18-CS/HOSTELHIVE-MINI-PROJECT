@@ -74,18 +74,18 @@ def report_item():
         except Exception:
             event_date = datetime.utcnow().date()
             
-        # Photo upload
+        # Photo upload (strict extension & image integrity verification)
         image_url = None
         saved_file_path = None
         if 'photo' in request.files:
             file = request.files['photo']
             if file and file.filename != '':
-                filename = secure_filename(f"lf_{int(datetime.utcnow().timestamp())}_{file.filename}")
-                upload_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-                os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
-                file.save(upload_path)
-                image_url = f"/uploads/{filename}"
-                saved_file_path = upload_path
+                try:
+                    from app.services.security_service import save_verified_upload
+                    saved_file_path, image_url = save_verified_upload(file, 'lf', current_app.config['UPLOAD_FOLDER'])
+                except ValueError as err:
+                    flash(str(err), 'danger')
+                    return render_template('lost_found/report.html', categories=CATEGORIES)
                 
         item = LostFoundItem(
             report_type=report_type,

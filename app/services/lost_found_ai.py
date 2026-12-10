@@ -28,13 +28,13 @@ class LostFoundAiService:
         
         # Check if Gemini API can be invoked for multimodal vision analysis
         api_key = os.getenv('GEMINI_API_KEY')
-        if api_key and image_path and os.path.exists(image_path):
+        if api_key and image_path and os.path.exists(image_path) and BaseAiService.is_module_enabled('vision_lost_found') and BaseAiService.is_internet_available():
             try:
                 import google.generativeai as genai
                 from PIL import Image
                 
                 genai.configure(api_key=api_key)
-                model = genai.GenerativeModel('gemini-1.5-flash')
+                model = genai.GenerativeModel(os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite'))
                 img = Image.open(image_path)
                 
                 prompt = f"""
@@ -55,7 +55,7 @@ Provide a structured JSON output with these exact keys:
   "features_summary": "Objective visual summary of distinguishing marks or wear"
 }}
 """
-                response = model.generate_content([prompt, img])
+                response = model.generate_content([prompt, img], request_options={"timeout": 8.0})
                 if response and response.text:
                     clean_json = re.sub(r'```(?:json)?|```', '', response.text).strip()
                     parsed = json.loads(clean_json)

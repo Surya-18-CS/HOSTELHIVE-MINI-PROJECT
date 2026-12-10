@@ -60,12 +60,13 @@ def update_task(task_id):
     if 'completion_photo' in request.files:
         file = request.files['completion_photo']
         if file and file.filename != '':
-            filename = secure_filename(f"task_{task.id}_{int(datetime.utcnow().timestamp())}_{file.filename}")
-            upload_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-            os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
-            file.save(upload_path)
-            image_url = f"/uploads/{filename}"
-            task.completion_image_url = image_url
+            try:
+                from app.services.security_service import save_verified_upload
+                _, image_url = save_verified_upload(file, f"task_{task.id}", current_app.config['UPLOAD_FOLDER'])
+                task.completion_image_url = image_url
+            except ValueError as err:
+                flash(str(err), 'danger')
+                return redirect(url_for('employee.dashboard'))
             
     if new_status in ['Accepted', 'In Progress', 'Completed']:
         task.status = new_status

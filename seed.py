@@ -237,7 +237,8 @@ def seed_database():
                 'parent_name': 'Manoj Sharma',
                 'parent_phone': '+91 98450 44001',
                 'parent_rel': 'Father',
-                'parent_verified': True
+                'parent_verified': True,
+                'telegram_chat_id': '888999111'
             },
             {
                 'email': 'aditya.patel@hostelhive.edu',
@@ -324,6 +325,7 @@ def seed_database():
                         student_id=stu.id,
                         parent_name=sm['parent_name'],
                         parent_phone=sm['parent_phone'],
+                        telegram_chat_id=sm.get('telegram_chat_id'),
                         relationship=sm['parent_rel'],
                         is_verified=sm['parent_verified'],
                         verified_at=datetime.utcnow() if sm['parent_verified'] else None,

@@ -18,6 +18,7 @@ from app.models import (
 from app.services.audit_service import AuditService
 from app.services.notification_service import NotificationService
 from app.services.sms_service import SmsService
+from app.services.security_service import get_safe_redirect_target, validate_password_strength
 
 # Alias route for direct access
 @founder_bp.route('/')
@@ -64,8 +65,8 @@ def login():
             login_user(user, remember=remember)
             AuditService.log_action(user.id, 'Founder Console Authenticated', 'Security', ip_address=request.remote_addr)
             flash('Secure Owner Command Center session initialized.', 'success')
-            next_url = request.args.get('next')
-            return redirect(next_url or url_for('founder.dashboard'))
+            next_url = get_safe_redirect_target(request.args.get('next'), url_for('founder.dashboard'))
+            return redirect(next_url)
         else:
             AuditService.log_action(None, f"Failed Founder Login Attempt: {email}", 'Security', ip_address=request.remote_addr)
             flash('Authorization Denied: Invalid owner credentials or insufficient privileges.', 'danger')
@@ -328,8 +329,9 @@ def reset_user_password(user_id):
     user = User.query.get_or_404(user_id)
     new_password = request.form.get('new_password', '').strip()
 
-    if not new_password or len(new_password) < 6:
-        flash('Password must contain at least 6 characters.', 'danger')
+    pw_ok, pw_err = validate_password_strength(new_password)
+    if not pw_ok:
+        flash(pw_err, 'danger')
         return redirect(url_for('founder.users'))
 
     user.set_password(new_password)

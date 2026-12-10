@@ -6,47 +6,7 @@
 <div class="hh-dashboard-wrapper">
   
   <!-- Employee Sidebar -->
-  <aside class="hh-sidebar" style="background-color: #062C24;">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('employee.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #10B981 0%, #047857 100%);">
-          <i class="bi bi-tools fs-5"></i>
-        </div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Staff Operations</span>
-        </div>
-      </a>
-    </div>
-
-    <nav class="hh-sidebar-nav">
-      <div class="hh-nav-section-title">My Tasks</div>
-      <a href="{{ url_for('employee.dashboard') }}" class="hh-nav-link active">
-        <i class="bi bi-clipboard2-check"></i> Work Orders Queue
-        {% if pending_tasks|length > 0 %}
-          <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ pending_tasks|length }}</span>
-        {% endif %}
-      </a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link">
-        <i class="bi bi-stars text-warning"></i> HiveMate Staff AI
-      </a>
-    </nav>
-
-    <div class="hh-sidebar-footer">
-      <div class="hh-user-pill">
-        <div class="hh-user-avatar" style="background: #10B981;">
-          {{ employee.full_name[:2].upper() }}
-        </div>
-        <div class="hh-user-info">
-          <span class="hh-user-name">{{ employee.full_name }}</span>
-          <span class="hh-user-role">{{ employee.designation }}</span>
-        </div>
-      </div>
-      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
-        <i class="bi bi-box-arrow-right"></i>
-      </a>
-    </div>
-  </aside>
+  {% include 'partials/_sidebar_employee.html' %}
 
   <main class="hh-main-content">
     
@@ -289,7 +249,7 @@
                                   <label class="small text-muted fw-bold">RESIDENT ATTACHED PHOTOGRAPH</label>
                                   <div class="mt-1">
                                     <a href="{{ t.related_complaint.image_url }}" target="_blank">
-                                      <img src="{{ t.related_complaint.image_url }}" alt="Complaint Photo" class="img-fluid rounded border" style="max-height: 220px; object-fit: cover;">
+                                      <img src="{{ t.related_complaint.image_url }}" alt="Complaint Photo" loading="lazy" decoding="async" class="img-fluid rounded border" style="max-height: 220px; object-fit: cover;">
                                     </a>
                                     <div class="small text-muted mt-1">Click image to open in full resolution.</div>
                                   </div>
@@ -350,6 +310,7 @@
                               <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <form method="POST" action="{{ url_for('employee.update_task', task_id=t.id) }}" enctype="multipart/form-data">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                               <div class="modal-body p-4 text-start">
                                 <div class="alert alert-info border-0 bg-info-subtle text-info-emphasis small py-2 mb-3">
                                   <i class="bi bi-info-circle me-1"></i><strong>Workflow Note:</strong> Mark status as <strong>Completed (Work Done)</strong> when your repairs are finished. This submits your completion to the Chief Warden for official final resolution.
@@ -368,8 +329,8 @@
                                 </div>
                                 <div class="mb-3">
                                   <label class="form-label">Upload Completion Photograph</label>
-                                  <input type="file" class="form-control" name="completion_photo" accept="image/*">
-                                  <div class="form-text small text-muted">Upload a clear photo of the repaired socket, tap, or equipment.</div>
+                                  <input type="file" class="form-control" name="completion_photo" accept="image/png,image/jpeg,image/webp">
+                                  <div class="form-text small text-muted">Snap a photo or choose from gallery of the repaired socket, tap, or equipment.</div>
                                 </div>
                               </div>
                               <div class="modal-footer bg-light py-2">

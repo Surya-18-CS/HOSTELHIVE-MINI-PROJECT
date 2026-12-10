@@ -6,90 +6,7 @@
 <div class="hh-dashboard-wrapper">
   
   <!-- Warden Sidebar -->
-  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
-          <i class="bi bi-shield-lock-fill fs-5"></i>
-        </div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Administration</span>
-        </div>
-      </a>
-    </div>
-
-    <nav class="hh-sidebar-nav">
-      <div class="hh-nav-section-title">Administration</div>
-      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link">
-        <i class="bi bi-speedometer2"></i> Executive Overview
-      </a>
-      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link">
-        <i class="bi bi-person-check"></i> Registrations
-      </a>
-      <a href="{{ url_for('warden.students') }}" class="hh-nav-link">
-        <i class="bi bi-people"></i> Student Directory
-      </a>
-      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link">
-        <i class="bi bi-arrow-left-right"></i> Occupancy & Outings
-      </a>
-
-      <div class="hh-nav-section-title">Facilities & Staff</div>
-      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link">
-        <i class="bi bi-tools"></i> Complaints & Triage
-      </a>
-      <a href="{{ url_for('complaints.warden_verification_queue') }}" class="hh-nav-link">
-        <i class="bi bi-shield-check text-warning"></i> Verification Queue
-      </a>
-      <a href="{{ url_for('complaints.warden_work_done_queue') }}" class="hh-nav-link active position-relative">
-        <i class="bi bi-check2-circle text-success"></i> Work Done Queue
-        {% if worker_done_count and worker_done_count > 0 %}
-          <span class="badge bg-success rounded-pill ms-auto">{{ worker_done_count }}</span>
-        {% endif %}
-      </a>
-      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link">
-        <i class="bi bi-calendar-check"></i> Mess & Food AI
-      </a>
-      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link">
-        <i class="bi bi-person-gear"></i> Staff & Contractors
-      </a>
-      <a href="{{ url_for('warden.contacts') }}" class="hh-nav-link">
-        <i class="bi bi-telephone-outbound"></i> Staff Directory
-      </a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link">
-        <i class="bi bi-search"></i> Lost & Found AI
-      </a>
-
-      <div class="hh-nav-section-title">AI Intelligence & Reports</div>
-      <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link">
-        <i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier
-      </a>
-      <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link">
-        <i class="bi bi-activity text-warning"></i> Predictive Maintenance
-      </a>
-      <a href="{{ url_for('reports.analytics') }}" class="hh-nav-link">
-        <i class="bi bi-pie-chart"></i> Visual Analytics
-      </a>
-      <a href="{{ url_for('warden.announcements') }}" class="hh-nav-link">
-        <i class="bi bi-megaphone"></i> Announcements
-      </a>
-    </nav>
-
-    <div class="hh-sidebar-footer">
-      <div class="hh-user-pill">
-        <div class="hh-user-avatar" style="background: linear-gradient(135deg, #6366F1, #312E81);">
-          WA
-        </div>
-        <div class="hh-user-info">
-          <span class="hh-user-name">Chief Warden</span>
-          <span class="hh-user-role">Superintendent</span>
-        </div>
-      </div>
-      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
-        <i class="bi bi-box-arrow-right"></i>
-      </a>
-    </div>
-  </aside>
+  {% include 'partials/_sidebar_warden.html' %}
 
   <!-- Main Content -->
   <main class="hh-main-content">
@@ -230,6 +147,7 @@
                       <td class="text-end">
                         <!-- THE ONE DONE BUTTON IN FRONT OF DETAILS -->
                         <form method="POST" action="{{ url_for('complaints.quick_resolve', complaint_id=c.id) }}" class="d-inline" onsubmit="return confirm('Officially resolve complaint {{ c.complaint_code }} and close it?');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                           <input type="hidden" name="next" value="{{ request.full_path }}">
                           <input type="hidden" name="remarks" value="{{ c.resolution_remarks or 'Work verified and officially resolved by Chief Warden.' }}">
                           <button type="submit" class="btn btn-success fw-bold px-3 py-2 shadow-sm d-inline-flex align-items-center gap-1" title="Officially resolve complaint">

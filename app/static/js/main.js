@@ -495,24 +495,57 @@ document.addEventListener('DOMContentLoaded', function () {
     const alerts = document.querySelectorAll('.alert-dismissible');
     alerts.forEach(function (alert) {
         setTimeout(function () {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
+            if (window.bootstrap && bootstrap.Alert && document.body.contains(alert)) {
+                bootstrap.Alert.getOrCreateInstance(alert).close();
+            }
         }, 6000);
+    });
+
+    // Reparent nested Bootstrap modals to document.body before display so card transforms/overflow never trap them
+    document.addEventListener('show.bs.modal', function (e) {
+        const modalEl = e.target;
+        if (modalEl && modalEl.parentElement && modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
     });
 
     // Run Animated Number Counters for Statistics
     window.hhAnimateCounters();
 
-    // Form submission double-click prevention
+    // Form submission double-click prevention & automatic CSRF fallback injection
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
     const forms = document.querySelectorAll('form');
     forms.forEach(function (form) {
-        form.addEventListener('submit', function () {
-            const submitBtn = form.querySelector('button[type="submit"]');
+        const methodInit = (form.getAttribute('method') || 'get').toLowerCase();
+        if (methodInit === 'post' && csrfToken && !form.querySelector('input[name="csrf_token"]')) {
+            const hiddenCsrf = document.createElement('input');
+            hiddenCsrf.type = 'hidden';
+            hiddenCsrf.name = 'csrf_token';
+            hiddenCsrf.value = csrfToken;
+            form.prepend(hiddenCsrf);
+        }
+        form.addEventListener('submit', function (e) {
+            const method = (form.getAttribute('method') || 'get').toLowerCase();
+            if (method === 'get') return;
+            const submitBtn = e.submitter || form.querySelector('button[type="submit"]');
             if (submitBtn && !submitBtn.classList.contains('no-disable')) {
-                submitBtn.dataset.originalText = submitBtn.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing...';
+                if (!submitBtn.dataset.originalText) {
+                    submitBtn.dataset.originalText = submitBtn.innerHTML;
+                }
+                setTimeout(function () {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing...';
+                }, 0);
             }
+        });
+    });
+
+    // Restore disabled submit buttons when returning via browser back/forward cache
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('button[data-original-text]').forEach(function (btn) {
+            btn.disabled = false;
+            btn.innerHTML = btn.dataset.originalText;
         });
     });
 
@@ -527,3 +560,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+// Register PWA Service Worker (caches only /static/* assets; never private/auth data)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
+}
+
+// Register PWA Service Worker (caches only /static/* assets; never private/auth data)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
+}

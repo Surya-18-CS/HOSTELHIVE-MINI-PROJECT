@@ -29,35 +29,35 @@
 
       <div class="my-auto py-5 pe-lg-4">
         <span class="hh-liquid-badge hh-liquid-badge-student mb-3">
-          <i class="bi bi-mortarboard-fill me-1"></i> Student Resident Portal
+          <i class="bi bi-mortarboard me-1"></i> Student resident portal
         </span>
-        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
-          Welcome to your connected hostel experience.
+        <h1 class="display-6 fw-semibold text-white mb-3" style="letter-spacing: -0.025em;">
+          Gate outings, repair tickets, and hostel dining in one place
         </h1>
-        <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
-          Register outings in one tap with automatic parent SMS notifications, submit facility complaints, check 7-day dining menus, and ask HiveMate AI anytime.
+        <p class="text-light opacity-75 fs-6 mb-4" style="line-height: 1.6;">
+          Register outings with automatic parent Telegram alerts, report room repairs, check 7-day dining menus, and ask HiveMate anytime.
         </p>
 
-        <!-- Liquid Feature Pills -->
+        <!-- Portal Feature Highlights -->
         <div class="d-flex flex-wrap gap-2 mb-4">
           <span class="btn-liquid-pill" style="cursor: default;">
-            <i class="bi bi-shield-check text-primary"></i> Parent Movement SMS Active
+            <i class="bi bi-shield-check"></i> Parent movement alerts
           </span>
           <span class="btn-liquid-pill" style="cursor: default;">
-            <i class="bi bi-cpu text-info"></i> Gemini AI Maintenance Triage
+            <i class="bi bi-cpu"></i> Repair priority triage
           </span>
           <span class="btn-liquid-pill" style="cursor: default;">
-            <i class="bi bi-calendar3 text-warning"></i> 7-Day Digital Mess
+            <i class="bi bi-calendar3"></i> 7-day mess menu
           </span>
         </div>
 
         <div class="border-top border-white border-opacity-10 pt-4 mt-3">
           <div class="d-flex align-items-center gap-3">
-            <div class="bg-primary bg-opacity-25 p-2 rounded-circle text-primary border border-primary border-opacity-25">
-              <i class="bi bi-geo-alt-fill fs-5"></i>
+            <div class="p-2 rounded-3 text-light border border-white border-opacity-10" style="background: rgba(245, 243, 239, 0.06);">
+              <i class="bi bi-geo-alt fs-6"></i>
             </div>
-            <div class="small text-light opacity-90">
-              <strong>Managed Hostels (All Boys Hostels):</strong> Krishna (Senior Boys), Tunga (Junior Boys), Bhadra (Engineering Boys), and Sharavathi (Technology Boys).
+            <div class="small text-light opacity-75">
+              <strong class="text-white">Managed Hostels:</strong> Krishna, Tunga, Bhadra, and Sharavathi
             </div>
           </div>
         </div>
@@ -79,7 +79,7 @@
             <i class="bi bi-arrow-left"></i> Back
           </button>
           <a href="{{ url_for('landing.index') }}" class="btn-liquid-pill" title="Return to Main Home">
-            <i class="bi bi-house-door-fill text-primary"></i> Home
+            <i class="bi bi-house-door"></i> Home
           </a>
         </div>
 
@@ -122,20 +122,21 @@
 
         <!-- Form Heading -->
         <div class="mb-4">
-          <h3 class="fw-bold text-white mb-1 tracking-tight">Resident Sign In</h3>
-          <p class="text-light opacity-75 small mb-0">Sign in with your Student ID, USN, or registered email.</p>
+          <h3 class="fw-semibold text-white mb-1 tracking-tight">Resident Sign In</h3>
+          <p class="text-light opacity-75 small mb-0">Sign in with your Student ID, USN, or registered email</p>
         </div>
 
-        <!-- 1-Click Demo Autofill Box -->
+        <!-- Demo Autofill Box -->
+        {% if show_demo_credentials %}
         <div class="hh-liquid-demo-panel mb-4">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-lightning-charge-fill text-warning"></i>
-              <span class="fw-bold small text-white">Evaluation / Demo Autofill</span>
+              <i class="bi bi-lightning-charge text-muted"></i>
+              <span class="fw-medium small text-white">Demo autofill</span>
             </div>
-            <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.65rem;">1-CLICK</span>
+            <span class="font-monospace px-2 py-0 rounded border border-white border-opacity-20 text-light opacity-75" style="font-size: 0.7rem;">1-click</span>
           </div>
-          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click a resident below to test student features without typing:</p>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Select a resident profile to sign in quickly</p>
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn-liquid-pill btn-liquid-pill-primary" onclick="fillStudentDemo('STU-2026-1001', 'Student@123')">
               <i class="bi bi-person-check-fill me-1"></i> Rahul Sharma (STU-2026-1001)
@@ -145,8 +146,10 @@
             </button>
           </div>
         </div>
+        {% endif %}
 
         <form method="POST" action="{{ url_for('auth.student_login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label text-light small fw-semibold" for="identifier">Student ID, USN, or Registered Email</label>
             <div class="input-group hh-liquid-input-group">
@@ -173,18 +176,20 @@
           </div>
 
           <button type="submit" class="btn btn-liquid-primary w-100 py-2 fs-6">
-            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Student Portal
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign in to student portal
           </button>
 
           <div class="text-center mt-4 pt-3 border-top border-white border-opacity-10">
             <span class="text-light opacity-75 small">New hostel resident?</span>
-            <a href="{{ url_for('auth.student_register') }}" class="fw-bold small ms-1 text-primary">Register New Account</a>
+            <a href="{{ url_for('auth.student_register') }}" class="fw-medium small ms-1 text-primary text-decoration-none">Register new account</a>
           </div>
 
           <div class="text-center mt-2">
             <span class="text-light opacity-75 small">Are you a parent / guardian?</span>
-            <a href="{{ url_for('auth.parent_login') }}" class="fw-bold small ms-1 text-success" style="color: #34d399 !important;">Parent Portal Sign In</a>
+            <a href="{{ url_for('auth.parent_login') }}" class="fw-medium small ms-1 text-light text-decoration-none">Parent portal sign in</a>
           </div>
+
+          {% include 'partials/_login_portal_switcher.html' %}
 
           <div class="text-center mt-3">
             <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">

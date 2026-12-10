@@ -122,28 +122,79 @@ class SmsService:
 
         # 1. Telegram Bot Delivery
         if bot_token and chat_id:
-            try:
-                import requests
-                url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-                payload = {
-                    "chat_id": str(chat_id).strip(),
-                    "text": body_to_send,
-                    "parse_mode": "HTML"
-                }
-                logger.info(f"[Telegram Bot Gateway] Dispatching alert to Telegram Chat ID {chat_id}...")
-                resp = requests.post(url, json=payload, timeout=5)
-                res_data = resp.json() if resp.status_code == 200 else {}
-                if resp.status_code == 200 and res_data.get('ok'):
-                    msg_id = f"TG-{res_data.get('result', {}).get('message_id', int(datetime.now().timestamp()))}"
-                    logger.info(f"[Telegram Bot Gateway] SUCCESS: Message delivered to Telegram Chat ID {chat_id}! ID: {msg_id}")
-                    return cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', msg_id, 'SENT (TELEGRAM)', None)
-                else:
-                    err_text = f"HTTP {resp.status_code}: {resp.text}"
-                    logger.error(f"[Telegram Bot Gateway] Delivery failed: {err_text}")
-                    return cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', None, 'FAILED', err_text)
-            except Exception as e:
-                logger.error(f"[Telegram Bot Gateway] Connection error: {str(e)}")
-                return cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', None, 'FAILED', str(e))
+            if current_app.config.get('TESTING'):
+                try:
+                    import requests
+                    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+                    payload = {
+                        "chat_id": str(chat_id).strip(),
+                        "text": body_to_send,
+                        "parse_mode": "HTML"
+                    }
+                    logger.info(f"[Telegram Bot Gateway] Dispatching alert to Telegram Chat ID {chat_id}...")
+                    resp = requests.post(url, json=payload, timeout=4)
+                    res_data = resp.json() if resp.status_code == 200 else {}
+                    if resp.status_code == 200 and res_data.get('ok'):
+                        msg_id = f"TG-{res_data.get('result', {}).get('message_id', int(datetime.now().timestamp()))}"
+                        logger.info(f"[Telegram Bot Gateway] SUCCESS: Message delivered to Telegram Chat ID {chat_id}! ID: {msg_id}")
+                        return cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', msg_id, 'SENT (TELEGRAM)', None)
+                    else:
+                        err_text = f"HTTP {resp.status_code}: {resp.text}"
+                        logger.error(f"[Telegram Bot Gateway] Delivery failed: {err_text}")
+                        return cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', None, 'FAILED', err_text)
+                except Exception as e:
+                    logger.error(f"[Telegram Bot Gateway] Connection error: {str(e)}")
+                    return cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', None, 'FAILED', str(e))
+            else:
+                import threading
+                log_entry = cls._record_log(movement_id, str(chat_id), message_type, body_to_send, 'telegram', None, 'DISPATCHING (TELEGRAM)', None)
+                log_id = log_entry.id if log_entry else None
+                app_obj = current_app._get_current_object()
+
+                def _send_async(app_ref, target_log_id, tok, target_chat, text_body):
+                    import requests
+                    status_val = 'FAILED'
+                    msg_id_val = None
+                    err_val = None
+                    try:
+                        url = f"https://api.telegram.org/bot{tok}/sendMessage"
+                        payload = {
+                            "chat_id": str(target_chat).strip(),
+                            "text": text_body,
+                            "parse_mode": "HTML"
+                        }
+                        resp = requests.post(url, json=payload, timeout=4)
+                        res_data = resp.json() if resp.status_code == 200 else {}
+                        if resp.status_code == 200 and res_data.get('ok'):
+                            msg_id_val = f"TG-{res_data.get('result', {}).get('message_id', int(datetime.now().timestamp()))}"
+                            status_val = 'SENT (TELEGRAM)'
+                            logger.info(f"[Telegram Bot Gateway] Async SUCCESS to Chat ID {target_chat}: {msg_id_val}")
+                        else:
+                            err_val = f"HTTP {resp.status_code}: {resp.text}"
+                            logger.error(f"[Telegram Bot Gateway] Async delivery failed: {err_val}")
+                    except Exception as exc:
+                        err_val = str(exc)
+                        logger.error(f"[Telegram Bot Gateway] Async connection error: {err_val}")
+
+                    if target_log_id:
+                        try:
+                            with app_ref.app_context():
+                                row = MovementNotificationLog.query.get(target_log_id)
+                                if row:
+                                    row.gateway_message_id = msg_id_val
+                                    row.delivery_status = status_val
+                                    row.error_message = err_val
+                                    db.session.commit()
+                        except Exception:
+                            db.session.rollback()
+
+                threading.Thread(
+                    target=_send_async,
+                    args=(app_obj, log_id, bot_token, chat_id, body_to_send),
+                    daemon=True,
+                    name="HostelHiveTelegramDispatch"
+                ).start()
+                return log_entry
         else:
             missing = []
             if not bot_token: missing.append('TELEGRAM_BOT_TOKEN')
@@ -206,6 +257,54 @@ class SmsService:
             return False, f"Telegram connection error: {str(e)}"
 
     @classmethod
+    def verify_and_activate_parent_chat(cls, chat_id, student, parent_contact=None):
+        """Verifies a parent's Telegram Chat ID via Telegram Bot API and sends an activation confirmation."""
+        token = os.getenv('TELEGRAM_BOT_TOKEN') or current_app.config.get('TELEGRAM_BOT_TOKEN')
+        bot_username = os.getenv('TELEGRAM_BOT_USERNAME', 'MyHostelHive_bot')
+        if not token:
+            return False, "TELEGRAM_BOT_TOKEN is not configured on the server."
+
+        clean_chat = str(chat_id or '').strip()
+        if not re.fullmatch(r'-?\d{5,20}', clean_chat):
+            return False, "Please enter a valid numeric Telegram Chat ID (e.g. 1771179710)."
+
+        try:
+            import requests
+            me_resp = requests.get(f"https://api.telegram.org/bot{token}/getMe", timeout=5)
+            me_data = me_resp.json() if me_resp.status_code == 200 else {}
+            if not me_data.get('ok'):
+                return False, f"Telegram Bot check failed: {me_data.get('description', me_resp.text)}"
+
+            bot_user = me_data.get('result', {}).get('username', bot_username)
+            parent_name = parent_contact.parent_name if parent_contact else "Parent / Guardian"
+            hostel_name = student.hostel.name if student and student.hostel else "Hostel"
+            activation_msg = (
+                f"✅ <b>HostelHive Parent Portal Activated!</b>\n\n"
+                f"Dear <b>{parent_name}</b>,\n"
+                f"Your Telegram alert bot (<b>@{bot_user}</b>) is now active for your ward:\n"
+                f"👤 <b>Student:</b> {student.full_name} ({student.student_id})\n"
+                f"🏢 <b>Hostel &amp; Room:</b> {hostel_name} Hostel • Room {student.room_number}\n\n"
+                f"🔔 Real-time gate Check-Out &amp; Return alerts will arrive here immediately.\n"
+                f"🔓 You can now continue into the Parent Portal."
+            )
+            send_resp = requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                json={"chat_id": clean_chat, "text": activation_msg, "parse_mode": "HTML"},
+                timeout=6
+            )
+            send_data = send_resp.json() if send_resp.headers.get('content-type', '').startswith('application/json') else {}
+            if send_resp.status_code == 200 and send_data.get('ok'):
+                return True, f"Telegram Bot @{bot_user} verified and activated for Chat ID {clean_chat}!"
+
+            desc = send_data.get('description', send_resp.text)
+            return False, (
+                f"Bot @{bot_user} could not reach Chat ID {clean_chat} ({desc}). "
+                f"Please open @{bot_user} in Telegram, tap START first, and then try again."
+            )
+        except Exception as e:
+            return False, f"Could not verify Telegram connection ({str(e)}). Ensure internet access or use the 1-Tap Telegram START link."
+
+    @classmethod
     def get_auto_link(cls, student):
         """Generates the unique 1-Tap Deep Link for a student."""
         bot_username = os.getenv('TELEGRAM_BOT_USERNAME', 'MyHostelHive_bot')
@@ -223,6 +322,65 @@ class SmsService:
             f"(No manual setup required - just 1 tap on START!)"
         )
         return f"https://wa.me/?text={urllib.parse.quote(text)}"
+
+    @classmethod
+    def send_password_reset_link(cls, user, reset_url, telegram_chat_id=None):
+        """Sends a 1-hour password reset link directly through the HostelHive In/Out Telegram Bot."""
+        import html as _html
+        bot_token = os.getenv('TELEGRAM_BOT_TOKEN') or current_app.config.get('TELEGRAM_BOT_TOKEN')
+
+        # Prefer explicit override or the configured In/Out bot chat; fall back to linked student parent chat if unset
+        chat_id = (
+            telegram_chat_id
+            or getattr(user, 'telegram_chat_id', None)
+            or os.getenv('TELEGRAM_CHAT_ID')
+            or current_app.config.get('TELEGRAM_DEFAULT_CHAT_ID')
+        )
+        if not chat_id and getattr(user, 'student_profile', None):
+            pc = ParentContact.query.filter_by(student_id=user.student_profile.id).first()
+            if pc and pc.telegram_chat_id:
+                chat_id = pc.telegram_chat_id
+
+        if not bot_token:
+            return False, "TELEGRAM_BOT_TOKEN is not configured in .env.", None
+        if not chat_id:
+            return False, "TELEGRAM_CHAT_ID is not configured for the In/Out bot.", None
+
+        chat_str = str(chat_id).strip()
+        masked_chat = f"***{chat_str[-4:]}" if len(chat_str) > 4 else chat_str
+
+        safe_email = _html.escape(str(user.email or ''))
+        safe_role = _html.escape(str(user.role or 'user').capitalize())
+        safe_url = _html.escape(str(reset_url))
+
+        message_html = (
+            f"<b>HOSTELHIVE PASSWORD RESET</b>\n\n"
+            f"A password reset was requested for:\n"
+            f"<b>Account:</b> {safe_email} ({safe_role})\n"
+            f"<b>Valid For:</b> 1 Hour\n\n"
+            f"Open the link below to set your new password:\n"
+            f"<a href=\"{safe_url}\">Reset Password Now</a>"
+        )
+
+        try:
+            import requests
+            url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+            resp = requests.post(
+                url,
+                json={"chat_id": chat_str, "text": message_html, "parse_mode": "HTML"},
+                timeout=6
+            )
+            res_data = resp.json() if resp.status_code == 200 else {}
+            if resp.status_code == 200 and res_data.get('ok'):
+                msg_id = f"TG-{res_data.get('result', {}).get('message_id', int(datetime.now().timestamp()))}"
+                logger.info(f"[Telegram Password Reset] Sent reset link for {user.email} to chat {masked_chat} ({msg_id}).")
+                return True, msg_id, masked_chat
+            err_text = f"HTTP {resp.status_code}: {resp.text}"
+            logger.error(f"[Telegram Password Reset] Delivery failed: {err_text}")
+            return False, err_text, None
+        except Exception as e:
+            logger.error(f"[Telegram Password Reset] Connection error: {str(e)}")
+            return False, str(e), None
 
     @classmethod
     def _send_raw_telegram(cls, token, chat_id, message_html):
@@ -278,11 +436,13 @@ class SmsService:
                             parent_name=sender_name,
                             parent_phone=f"+TG{chat_id}",
                             telegram_chat_id=str(chat_id),
+                            telegram_setup_required=False,
                             is_verified=True
                         )
                         db.session.add(parent_contact)
                     else:
                         parent_contact.telegram_chat_id = str(chat_id)
+                        parent_contact.telegram_setup_required = False
                         parent_contact.is_verified = True
 
                     try:

@@ -5,31 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
-      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
-      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
-      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-      <a href="{{ url_for('student.profile') }}" class="hh-nav-link active"><i class="bi bi-person-gear"></i> My Profile</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_student.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -55,6 +36,7 @@
             </div>
             <div class="hh-card-body p-4">
               <form method="POST" action="{{ url_for('student.profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="action" value="update_student">
 
                 <div class="mb-3">
@@ -99,13 +81,26 @@
 
                 <div class="mb-4">
                   <label class="form-label" for="phone_number">Student Mobile Number</label>
-                  <input type="tel" class="form-control" id="phone_number" name="phone_number" value="{{ student.phone_number }}" required>
+                  <input type="tel" inputmode="tel" autocomplete="tel" class="form-control" id="phone_number" name="phone_number" value="{{ student.phone_number }}" required>
                 </div>
 
                 <button type="submit" class="btn btn-hh-primary btn-sm">
-                  <i class="bi bi-save me-1"></i> Update Contact & USN
+                  <i class="bi bi-save me-1"></i> Update Contact &amp; USN
                 </button>
               </form>
+
+              <hr class="my-4 opacity-25">
+
+              <div>
+                <h6 class="fw-bold mb-1"><i class="bi bi-shield-lock text-primary me-1"></i> Account Password Security</h6>
+                <p class="small text-muted mb-3">Need to change your password? Send a secure 1-hour reset link directly to the HostelHive In/Out Telegram bot.</p>
+                <form method="POST" action="{{ url_for('auth.request_password_change') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-telegram"></i> Send Password Reset Link to Telegram
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
@@ -171,6 +166,7 @@
               </div>
 
               <form method="POST" action="{{ url_for('student.profile') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="action" value="save_parent">
 
                 <div class="mb-3">

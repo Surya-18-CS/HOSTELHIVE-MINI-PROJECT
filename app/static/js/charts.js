@@ -10,12 +10,44 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!complaintStatusCtx && !occupancyCtx && !priorityCtx && !messRatingCtx) return;
 
+    function getThemePalette() {
+        const isDark = (document.documentElement.getAttribute('data-bs-theme') || 'dark') === 'dark';
+        return {
+            text: isDark ? '#F5F3EF' : '#334155',
+            muted: isDark ? '#D8D6D0' : '#64748B',
+            grid: isDark ? 'rgba(245, 243, 239, 0.12)' : 'rgba(15, 23, 42, 0.08)'
+        };
+    }
+
+    const charts = [];
+
+    function applyChartTheme(chart) {
+        const pal = getThemePalette();
+        if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+            chart.options.plugins.legend.labels.color = pal.text;
+        }
+        if (chart.options.scales) {
+            Object.values(chart.options.scales).forEach(scale => {
+                if (scale.ticks) scale.ticks.color = pal.muted;
+                if (scale.grid) scale.grid.color = pal.grid;
+            });
+        }
+        chart.update('none');
+    }
+
+    const observer = new MutationObserver(function () {
+        charts.forEach(applyChartTheme);
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+
     fetch('/reports/api/metrics')
         .then(res => res.json())
         .then(data => {
+            const pal = getThemePalette();
+
             // 1. Complaint Category Bar Chart
             if (complaintStatusCtx && data.categories) {
-                new Chart(complaintStatusCtx, {
+                charts.push(new Chart(complaintStatusCtx, {
                     type: 'bar',
                     data: {
                         labels: data.categories.labels,
@@ -29,15 +61,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                        plugins: { legend: { display: false, labels: { color: pal.text } } },
+                        scales: {
+                            x: { ticks: { color: pal.muted }, grid: { color: pal.grid } },
+                            y: { beginAtZero: true, ticks: { precision: 0, color: pal.muted }, grid: { color: pal.grid } }
+                        }
                     }
-                });
+                }));
             }
 
             // 2. Hostel Occupancy Stacked Bar
             if (occupancyCtx && data.occupancy) {
-                new Chart(occupancyCtx, {
+                charts.push(new Chart(occupancyCtx, {
                     type: 'bar',
                     data: {
                         labels: data.occupancy.labels,
@@ -59,14 +94,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+                        plugins: { legend: { labels: { color: pal.text } } },
+                        scales: {
+                            x: { stacked: true, ticks: { color: pal.muted }, grid: { color: pal.grid } },
+                            y: { stacked: true, beginAtZero: true, ticks: { precision: 0, color: pal.muted }, grid: { color: pal.grid } }
+                        }
                     }
-                });
+                }));
             }
 
             // 3. Priority Doughnut Chart
             if (priorityCtx && data.priorities) {
-                new Chart(priorityCtx, {
+                charts.push(new Chart(priorityCtx, {
                     type: 'doughnut',
                     data: {
                         labels: data.priorities.labels,
@@ -79,15 +118,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { position: 'bottom' } },
+                        plugins: { legend: { position: 'bottom', labels: { color: pal.text, padding: 14 } } },
                         cutout: '68%'
                     }
-                });
+                }));
             }
 
             // 4. Mess Ratings Distribution
             if (messRatingCtx && data.ratings) {
-                new Chart(messRatingCtx, {
+                charts.push(new Chart(messRatingCtx, {
                     type: 'bar',
                     data: {
                         labels: data.ratings.labels,
@@ -101,10 +140,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                        plugins: { legend: { display: false, labels: { color: pal.text } } },
+                        scales: {
+                            x: { ticks: { color: pal.muted }, grid: { color: pal.grid } },
+                            y: { beginAtZero: true, ticks: { precision: 0, color: pal.muted }, grid: { color: pal.grid } }
+                        }
                     }
-                });
+                }));
             }
         })
         .catch(err => console.error("Could not fetch metrics data for charts:", err));

@@ -5,25 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link active"><i class="bi bi-search"></i> Lost & Found</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_role.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 me-1" title="Go Back">
           <i class="bi bi-arrow-left"></i> Back
         </button>
@@ -57,6 +44,7 @@
               </div>
 
               <form method="POST" action="{{ url_for('lost_found.report_item') }}" enctype="multipart/form-data" class="row g-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 
                 <!-- Report Type: Lost vs Found -->
                 <div class="col-12">
@@ -126,8 +114,8 @@
                 <!-- Photo Upload -->
                 <div class="col-12">
                   <label class="form-label" for="photo">Upload Photograph (Recommended for Vision AI)</label>
-                  <input class="form-control" type="file" id="photo" name="photo" accept="image/*">
-                  <div class="form-text small text-muted">Gemini Vision inspects image attributes, colors, and logos to suggest reciprocal matches.</div>
+                  <input class="form-control" type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp">
+                  <div class="form-text small text-muted">Take a photo or choose from your phone gallery (PNG, JPG, WEBP) for Gemini Vision matching.</div>
                 </div>
 
                 <div class="col-12 pt-3 border-top d-flex justify-content-between">

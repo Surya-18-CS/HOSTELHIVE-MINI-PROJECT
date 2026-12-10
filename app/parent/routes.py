@@ -1,5 +1,7 @@
+import os
+import re
 from datetime import datetime
-from flask import render_template, redirect, url_for, flash, request, session, abort
+from flask import render_template, redirect, url_for, flash, request, session, abort, jsonify
 from flask_login import login_required, current_user
 from app.auth.decorators import role_required
 from app.parent import parent_bp
@@ -8,6 +10,8 @@ from app.models import (
     Complaint, MessMenu, MessMenuItem, Announcement, MovementNotificationLog
 )
 from app.extensions import db
+from app.services.sms_service import TelegramService
+from app.services.audit_service import AuditService
 
 def get_parent_context():
     """Helper to retrieve authenticated parent's contact, student, and hostel."""
@@ -47,6 +51,75 @@ def inject_parent_telegram():
     except Exception:
         pass
     return {'telegram_auto_link': 'https://t.me/MyHostelHive_bot'}
+
+@parent_bp.route('/telegram-setup', methods=['GET', 'POST'])
+@login_required
+@role_required('parent')
+def telegram_setup():
+    """Compulsory first-time Telegram bot activation gate before entering the Parent Portal."""
+    contact, student, hostel = get_parent_context()
+    if not contact or not student:
+        return redirect(url_for('auth.parent_login'))
+
+    if not (getattr(contact, 'telegram_setup_required', False) and not (contact.telegram_chat_id or '').strip()):
+        flash('Telegram setup is complete. Welcome to the Parent Portal!', 'success')
+        return redirect(url_for('parent.dashboard'))
+
+    submitted_chat_id = ''
+    if request.method == 'POST':
+        submitted_chat_id = request.form.get('telegram_chat_id', '').strip()
+        ok, detail = TelegramService.verify_and_activate_parent_chat(submitted_chat_id, student, contact)
+        if ok:
+            contact.telegram_chat_id = submitted_chat_id
+            contact.telegram_setup_required = False
+            contact.is_verified = True
+            db.session.commit()
+            try:
+                AuditService.log_action(
+                    current_user.id,
+                    f"Parent Telegram Bot Activated ({submitted_chat_id})",
+                    "Authentication",
+                    record_id=str(student.id)
+                )
+            except Exception:
+                pass
+            flash(f'Telegram Bot activated successfully! Welcome to the Parent Portal, {contact.parent_name}.', 'success')
+            return redirect(url_for('parent.dashboard'))
+        else:
+            flash(detail, 'danger')
+
+    bot_username = os.getenv('TELEGRAM_BOT_USERNAME', 'MyHostelHive_bot')
+    telegram_auto_link = TelegramService.get_auto_link(student)
+    return render_template(
+        'parent/telegram_setup.html',
+        contact=contact,
+        student=student,
+        hostel=hostel,
+        telegram_auto_link=telegram_auto_link,
+        bot_username=bot_username,
+        submitted_chat_id=submitted_chat_id
+    )
+
+
+@parent_bp.route('/telegram-setup/status')
+@login_required
+@role_required('parent')
+def telegram_setup_status():
+    """Live JSON endpoint polled by the mandatory setup page to detect 1-Tap Telegram activation."""
+    db.session.expire_all()
+    contact, student, hostel = get_parent_context()
+    if not contact or not student:
+        return jsonify({'active': False, 'error': 'unlinked'}), 401
+
+    chat_id = (contact.telegram_chat_id or '').strip()
+    is_active = bool(chat_id) or not bool(getattr(contact, 'telegram_setup_required', False))
+    masked_chat = f"***{chat_id[-4:]}" if len(chat_id) > 4 else chat_id
+    return jsonify({
+        'active': is_active,
+        'masked_chat': masked_chat if is_active else None,
+        'redirect_url': url_for('parent.dashboard')
+    })
+
 
 @parent_bp.route('/dashboard')
 @login_required
@@ -160,16 +233,22 @@ def movements():
 @role_required('parent')
 def update_telegram():
     contact, student, hostel = get_parent_context()
-    if not contact:
+    if not contact or not student:
         return redirect(url_for('auth.parent_login'))
-    
+
     new_chat_id = request.form.get('telegram_chat_id', '').strip()
-    if new_chat_id:
-        contact.telegram_chat_id = new_chat_id
-        db.session.commit()
-        flash(f'Telegram alert target successfully updated to {new_chat_id}! You will now receive real-time movement alerts.', 'success')
-    else:
+    if not new_chat_id:
         flash('Please enter a valid Telegram Chat ID.', 'warning')
+        return redirect(url_for('parent.movements'))
+
+    ok, detail = TelegramService.verify_and_activate_parent_chat(new_chat_id, student, contact)
+    if ok:
+        contact.telegram_chat_id = new_chat_id
+        contact.is_verified = True
+        db.session.commit()
+        flash(f'Telegram alert target verified and updated to {new_chat_id}!', 'success')
+    else:
+        flash(detail, 'danger')
     return redirect(url_for('parent.movements'))
 
 @parent_bp.route('/mess')

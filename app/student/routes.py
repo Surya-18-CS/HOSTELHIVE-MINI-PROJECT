@@ -1,4 +1,5 @@
 import re
+import secrets
 from datetime import datetime, timedelta
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, session
 from flask_login import login_required, current_user
@@ -56,6 +57,7 @@ def dashboard():
     
     now = datetime.now()
     today_date = now.strftime('%Y-%m-%d')
+    now_time = now.strftime('%H:%M')
     default_return_dt = now + timedelta(hours=2)
     default_return_date = default_return_dt.strftime('%Y-%m-%d')
     default_return_time = default_return_dt.strftime('%H:%M')
@@ -88,6 +90,7 @@ def dashboard():
         today_meals=today_meals,
         today_weekday=today_weekday,
         today_date=today_date,
+        now_time=now_time,
         announcements=announcements,
         unread_notifications=unread_notifications,
         parent=parent,
@@ -95,6 +98,18 @@ def dashboard():
         telegram_auto_link=telegram_auto_link,
         whatsapp_share_url=whatsapp_share_url
     )
+
+def _parse_custom_datetime(date_str, time_str):
+    """Parse YYYY-MM-DD and HH:MM strings into a naive local datetime."""
+    return datetime.strptime(f"{date_str.strip()} {time_str.strip()}", "%Y-%m-%d %H:%M")
+
+
+def _movement_redirect_target():
+    """Return redirect target based on optional 'next' form parameter."""
+    if request.form.get('next', '').strip() == 'movements':
+        return redirect(url_for('student.movement_history'))
+    return redirect(url_for('student.dashboard'))
+
 
 @student_bp.route('/movement/going-out', methods=['POST'])
 @login_required
@@ -105,36 +120,54 @@ def going_out():
     # Check if student is already outside
     if student.current_movement_status == 'OUTSIDE':
         flash('You already have an active outbound movement registered. Please tap "I\'M BACK" once you return.', 'warning')
-        return redirect(url_for('student.dashboard'))
+        return _movement_redirect_target()
         
     destination = request.form.get('destination', '').strip()
     reason = request.form.get('reason', '').strip()
+    departure_date = request.form.get('departure_date', '').strip()
+    departure_time = request.form.get('departure_time', '').strip()
     expected_date = request.form.get('expected_return_date', '').strip()
     expected_time = request.form.get('expected_return_time', '').strip()
     
     if not destination or not reason or not expected_date or not expected_time:
         flash('Please provide all details: destination, reason, expected return date and time.', 'danger')
-        return redirect(url_for('student.dashboard'))
-        
+        return _movement_redirect_target()
+
     now = datetime.now()
+    has_custom_departure = bool(departure_date or departure_time)
+    if has_custom_departure:
+        if not (departure_date and departure_time):
+            flash('Please provide both departure date and departure time.', 'danger')
+            return _movement_redirect_target()
+        try:
+            departure_datetime = _parse_custom_datetime(departure_date, departure_time)
+        except ValueError:
+            flash('Invalid departure date or time format. Please check the values.', 'danger')
+            return _movement_redirect_target()
+    else:
+        departure_datetime = now
+
     try:
-        expected_datetime = datetime.strptime(f"{expected_date} {expected_time}", "%Y-%m-%d %H:%M")
-        # Allow 2-minute clock skew tolerance
-        if expected_datetime < (now - timedelta(minutes=2)):
-            flash(f'Expected return time ({expected_datetime.strftime("%I:%M %p, %d %b")}) must be in the future. Please select a valid upcoming time.', 'warning')
-            return redirect(url_for('student.dashboard'))
-    except Exception:
-        flash('Invalid date or time format. Please check the date and time.', 'danger')
-        return redirect(url_for('student.dashboard'))
+        expected_datetime = _parse_custom_datetime(expected_date, expected_time)
+        # Allow 2-minute clock skew tolerance relative to the chosen departure timestamp
+        if expected_datetime < (departure_datetime - timedelta(minutes=2)):
+            flash(
+                f'Expected return time ({expected_datetime.strftime("%I:%M %p, %d %b")}) must be after departure time ({departure_datetime.strftime("%I:%M %p, %d %b")}).',
+                'warning',
+            )
+            return _movement_redirect_target()
+    except ValueError:
+        flash('Invalid return date or time format. Please check the date and time.', 'danger')
+        return _movement_redirect_target()
         
-    # Create movement record with exact local exit time
+    # Create movement record with chosen (or current) local exit timestamp
     movement = StudentMovement(
         student_id=student.id,
         hostel_id=student.hostel_id,
         destination=destination,
         reason=reason,
         expected_return_at=expected_datetime,
-        actual_exit_at=now,
+        actual_exit_at=departure_datetime,
         movement_type='regular_outing',
         approval_status='approved',
         is_active=True,
@@ -151,7 +184,7 @@ def going_out():
     
     # Automatic Parent Notification (Telegram Bot)
     parent_contact = ParentContact.query.filter_by(student_id=student.id).first()
-    exit_formatted = now.strftime("%I:%M %p, %d %b %Y")
+    exit_formatted = departure_datetime.strftime("%I:%M %p, %d %b %Y")
     if parent_contact:
         try:
             sms_log = SmsService.send_exit_notification(movement, student, parent_contact)
@@ -164,7 +197,7 @@ def going_out():
     else:
         flash(f'Outing registered! Gate exit recorded at {exit_formatted}. (No parent contact configured in profile).', 'info')
         
-    return redirect(url_for('student.dashboard'))
+    return _movement_redirect_target()
 
 @student_bp.route('/movement/im-back', methods=['POST'])
 @login_required
@@ -180,13 +213,34 @@ def im_back():
     
     if not movement and student.current_movement_status != 'OUTSIDE':
         flash('No active outbound movement record found to close.', 'warning')
-        return redirect(url_for('student.dashboard'))
-        
+        return _movement_redirect_target()
+
+    return_date = request.form.get('return_date', '').strip()
+    return_time = request.form.get('return_time', '').strip()
     now = datetime.now()
+    if return_date or return_time:
+        if not (return_date and return_time):
+            flash('Please provide both return date and return time.', 'danger')
+            return _movement_redirect_target()
+        try:
+            return_datetime = _parse_custom_datetime(return_date, return_time)
+        except ValueError:
+            flash('Invalid return date or time format. Please check the values.', 'danger')
+            return _movement_redirect_target()
+    else:
+        return_datetime = now
+
+    if movement and movement.actual_exit_at and return_datetime < (movement.actual_exit_at - timedelta(minutes=2)):
+        flash(
+            f'Return time ({return_datetime.strftime("%I:%M %p, %d %b")}) cannot be earlier than your departure time ({movement.actual_exit_at.strftime("%I:%M %p, %d %b")}).',
+            'warning',
+        )
+        return _movement_redirect_target()
+
     if movement:
-        movement.actual_return_at = now
+        movement.actual_return_at = return_datetime
         movement.is_active = False
-        movement.is_overdue = (now > movement.expected_return_at)
+        movement.is_overdue = (return_datetime > movement.expected_return_at)
     
     student.current_movement_status = 'INSIDE'
     db.session.commit()
@@ -196,7 +250,7 @@ def im_back():
     
     # Automatic Parent Return Notification (Telegram Bot)
     parent_contact = ParentContact.query.filter_by(student_id=student.id).first()
-    return_formatted = now.strftime("%I:%M %p, %d %b %Y")
+    return_formatted = return_datetime.strftime("%I:%M %p, %d %b %Y")
     if parent_contact and movement:
         try:
             sms_log = SmsService.send_return_notification(movement, student, parent_contact)
@@ -206,7 +260,7 @@ def im_back():
             pass
         
     flash(f"Welcome back to {student.hostel.name} Hostel! Return safely recorded at {return_formatted}. Parent notified via Telegram.", 'success')
-    return redirect(url_for('student.dashboard'))
+    return _movement_redirect_target()
 
 @student_bp.route('/movements')
 @login_required
@@ -214,8 +268,21 @@ def im_back():
 def movement_history():
     student = current_user.student_profile
     movements = StudentMovement.query.filter_by(student_id=student.id).order_by(StudentMovement.actual_exit_at.desc()).all()
-    active_movement = StudentMovement.query.filter_by(student_id=student.id, is_active=True).first()
-    return render_template('student/movements.html', student=student, movements=movements, active_movement=active_movement)
+    active_movement = StudentMovement.query.filter_by(student_id=student.id, is_active=True).order_by(StudentMovement.actual_exit_at.desc()).first()
+    parent = ParentContact.query.filter_by(student_id=student.id).first()
+    now = datetime.now()
+    default_return_dt = now + timedelta(hours=2)
+    return render_template(
+        'student/movements.html',
+        student=student,
+        movements=movements,
+        active_movement=active_movement,
+        parent=parent,
+        today_date=now.strftime('%Y-%m-%d'),
+        now_time=now.strftime('%H:%M'),
+        default_return_date=default_return_dt.strftime('%Y-%m-%d'),
+        default_return_time=default_return_dt.strftime('%H:%M'),
+    )
 
 @student_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
@@ -268,7 +335,7 @@ def profile():
                         role='parent',
                         is_active_account=True
                     )
-                    parent_user.set_password(f"ParentPass@{clean_digits}")
+                    parent_user.set_password(secrets.token_urlsafe(24))
                     db.session.add(parent_user)
                     db.session.flush()
 
@@ -294,7 +361,7 @@ def profile():
                             role='parent',
                             is_active_account=True
                         )
-                        parent_user.set_password(f"ParentPass@{clean_digits}")
+                        parent_user.set_password(secrets.token_urlsafe(24))
                         db.session.add(parent_user)
                         db.session.flush()
                     parent.user_id = parent_user.id

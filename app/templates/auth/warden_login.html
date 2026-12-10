@@ -31,8 +31,8 @@
         <span class="hh-liquid-badge hh-liquid-badge-warden mb-3">
           <i class="bi bi-shield-check me-1"></i> Authorized Administrative Terminal
         </span>
-        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
-          Centralized Hostel Operations & Oversight
+        <h1 class="display-6 fw-semibold text-white mb-3" style="letter-spacing: -0.025em;">
+          Centralized hostel operations and oversight
         </h1>
         <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
           Real-time multi-hostel headcounts across Krishna, Tunga, Bhadra, and Sharavathi. Review registration applications, dispatch maintenance work orders, and generate AI operational dossiers.
@@ -122,26 +122,29 @@
 
         <!-- Form Heading -->
         <div class="mb-4">
-          <h3 class="fw-bold text-white mb-1 tracking-tight">Warden Authentication</h3>
-          <p class="text-light opacity-75 small mb-0">Sign in with your registered institutional administrative email.</p>
+          <h3 class="fw-semibold text-white mb-1 tracking-tight">Warden Authentication</h3>
+          <p class="text-light opacity-75 small mb-0">Sign in with your institutional administrative email</p>
         </div>
 
-        <!-- 1-Click Demo Autofill Box -->
+        <!-- Demo Autofill Box -->
+        {% if show_demo_credentials %}
         <div class="hh-liquid-demo-panel mb-4">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-lightning-charge-fill text-warning"></i>
-              <span class="fw-bold small text-white">Evaluation / Demo Autofill</span>
+              <i class="bi bi-lightning-charge text-muted"></i>
+              <span class="fw-medium small text-white">Demo autofill</span>
             </div>
-            <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.65rem;">1-CLICK</span>
+            <span class="font-monospace px-2 py-0 rounded border border-white border-opacity-20 text-light opacity-75" style="font-size: 0.7rem;">1-click</span>
           </div>
-          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click below to test administrative and approval features:</p>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Fill warden credentials to inspect approvals and intelligence reports</p>
           <button type="button" class="btn-liquid-pill btn-liquid-pill-warden w-100 justify-content-center" onclick="fillWardenDemo('warden@hostelhive.edu', 'Warden@123')">
             <i class="bi bi-shield-lock-fill me-1"></i> Warden Administrator (warden@hostelhive.edu)
           </button>
         </div>
+        {% endif %}
 
         <form method="POST" action="{{ url_for('auth.warden_login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label text-light small fw-semibold" for="email">Institutional Email</label>
             <div class="input-group hh-liquid-input-group">
@@ -175,6 +178,8 @@
             <span class="text-light opacity-75 small">Are you a parent / guardian?</span>
             <a href="{{ url_for('auth.parent_login') }}" class="fw-bold small ms-1 text-success" style="color: #34d399 !important;">Parent Portal Sign In</a>
           </div>
+
+          {% include 'partials/_login_portal_switcher.html' %}
 
           <div class="text-center mt-2">
             <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">

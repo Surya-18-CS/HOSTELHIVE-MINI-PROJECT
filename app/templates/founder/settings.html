@@ -14,6 +14,7 @@
   <div class="col-12 col-lg-8">
     <div class="fc-card p-4">
       <form method="POST" action="{{ url_for('founder.settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         
         <!-- Maintenance Mode -->
         <div class="mb-4 pb-3 border-bottom border-secondary border-opacity-25">

@@ -131,6 +131,7 @@
                 <td>
                   {% if s.delivery_status == 'FAILED' %}
                   <form method="POST" action="{{ url_for('founder.retry_sms', log_id=s.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-xs btn-outline-warning">Retry</button>
                   </form>
                   {% else %}

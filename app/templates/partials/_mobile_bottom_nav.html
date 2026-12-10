@@ -1,0 +1,117 @@
+{# Mobile-First Bottom Navigation Bar (< 992px) — Consistent across Student, Warden, Employee, and Parent portals #}
+{% if current_user.is_authenticated and request.endpoint and not request.endpoint.startswith('auth.') and not request.endpoint.startswith('landing.') and request.endpoint not in ['founder.login', 'parent.telegram_setup'] %}
+  {% set ep = request.endpoint or '' %}
+  <nav class="hh-mobile-bottom-nav d-lg-none d-print-none" aria-label="Mobile Bottom Navigation">
+    {% if current_user.role == 'student' %}
+      <a href="{{ url_for('student.dashboard') }}" class="hh-mob-nav-item {% if ep == 'student.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Home</span>
+      </a>
+      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-mob-nav-item {% if ep in ['complaints.student_complaints', 'complaints.submit_complaint'] %}active{% endif %}">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>Complaints</span>
+      </a>
+      <a href="{{ url_for('student.movement_history') }}" class="hh-mob-nav-item {% if ep == 'student.movement_history' %}active{% endif %}">
+        <i class="bi bi-arrow-left-right"></i>
+        <span>In/Out</span>
+      </a>
+      <a href="{{ url_for('hive_mate.chat') }}" class="hh-mob-nav-item {% if ep == 'hive_mate.chat' %}active{% endif %}">
+        <i class="bi bi-cpu"></i>
+        <span>HiveMate</span>
+      </a>
+      <button type="button" class="hh-mob-nav-item js-mobile-more-trigger" aria-label="More Options">
+        <i class="bi bi-list"></i>
+        <span>More</span>
+      </button>
+
+    {% elif current_user.role == 'warden' %}
+      <a href="{{ url_for('warden.dashboard') }}" class="hh-mob-nav-item {% if ep == 'warden.dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i>
+        <span>Overview</span>
+      </a>
+      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-mob-nav-item {% if 'complaint' in ep %}active{% endif %}">
+        <i class="bi bi-tools"></i>
+        <span>Complaints</span>
+      </a>
+      <a href="{{ url_for('warden.movements') }}" class="hh-mob-nav-item {% if ep == 'warden.movements' %}active{% endif %}">
+        <i class="bi bi-arrow-left-right"></i>
+        <span>Outings</span>
+      </a>
+      <a href="{{ url_for('warden.employees') }}" class="hh-mob-nav-item {% if ep in ['warden.employees', 'warden.create_employee', 'warden.contacts'] %}active{% endif %}">
+        <i class="bi bi-person-gear"></i>
+        <span>Staff</span>
+      </a>
+      <button type="button" class="hh-mob-nav-item js-mobile-more-trigger" aria-label="More Options">
+        <i class="bi bi-list"></i>
+        <span>More</span>
+      </button>
+
+    {% elif current_user.role == 'employee' %}
+      <a href="{{ url_for('employee.dashboard') }}" class="hh-mob-nav-item {% if ep == 'employee.dashboard' %}active{% endif %}">
+        <i class="bi bi-clipboard2-check"></i>
+        <span>Tasks</span>
+        {% if employee_pending_tasks_count is defined and employee_pending_tasks_count > 0 %}
+          <span class="hh-mob-badge bg-warning text-dark">{{ employee_pending_tasks_count }}</span>
+        {% endif %}
+      </a>
+      <a href="{{ url_for('hive_mate.chat') }}" class="hh-mob-nav-item {% if ep == 'hive_mate.chat' %}active{% endif %}">
+        <i class="bi bi-cpu"></i>
+        <span>HiveMate</span>
+      </a>
+      <a href="{{ url_for('student.notifications') }}" class="hh-mob-nav-item {% if ep == 'student.notifications' %}active{% endif %}">
+        <i class="bi bi-bell"></i>
+        <span>Alerts</span>
+        {% if unread_notifications_count is defined and unread_notifications_count > 0 %}
+          <span class="hh-mob-badge bg-danger text-white">{{ unread_notifications_count }}</span>
+        {% endif %}
+      </a>
+      <button type="button" class="hh-mob-nav-item js-mobile-more-trigger" aria-label="More Options">
+        <i class="bi bi-list"></i>
+        <span>More</span>
+      </button>
+
+    {% elif current_user.role == 'parent' %}
+      <a href="{{ url_for('parent.dashboard') }}" class="hh-mob-nav-item {% if ep == 'parent.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Home</span>
+      </a>
+      <a href="{{ url_for('parent.movements') }}" class="hh-mob-nav-item {% if ep == 'parent.movements' %}active{% endif %}">
+        <i class="bi bi-arrow-left-right"></i>
+        <span>In/Out</span>
+      </a>
+      <a href="{{ url_for('parent.mess') }}" class="hh-mob-nav-item {% if ep == 'parent.mess' %}active{% endif %}">
+        <i class="bi bi-calendar3"></i>
+        <span>Mess</span>
+      </a>
+      <a href="{{ url_for('parent.complaints') }}" class="hh-mob-nav-item {% if 'complaint' in ep %}active{% endif %}">
+        <i class="bi bi-exclamation-octagon"></i>
+        <span>Issues</span>
+      </a>
+      <button type="button" class="hh-mob-nav-item js-mobile-more-trigger" aria-label="More Options">
+        <i class="bi bi-list"></i>
+        <span>More</span>
+      </button>
+    {% elif current_user.role in ['founder', 'superadmin'] %}
+      <a href="{{ url_for('founder.dashboard') }}" class="hh-mob-nav-item {% if ep == 'founder.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Center</span>
+      </a>
+      <a href="{{ url_for('founder.users') }}" class="hh-mob-nav-item {% if ep == 'founder.users' %}active{% endif %}">
+        <i class="bi bi-people-fill"></i>
+        <span>Users</span>
+      </a>
+      <a href="{{ url_for('founder.hostels') }}" class="hh-mob-nav-item {% if ep == 'founder.hostels' %}active{% endif %}">
+        <i class="bi bi-building"></i>
+        <span>Hostels</span>
+      </a>
+      <a href="{{ url_for('founder.ai_control') }}" class="hh-mob-nav-item {% if ep == 'founder.ai_control' %}active{% endif %}">
+        <i class="bi bi-cpu-fill"></i>
+        <span>AI</span>
+      </a>
+      <button type="button" class="hh-mob-nav-item js-mobile-more-trigger" aria-label="All Options">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+        <span>All</span>
+      </button>
+    {% endif %}
+  </nav>
+{% endif %}

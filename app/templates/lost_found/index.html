@@ -5,32 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'warden.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Lost & Found AI</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      {% if current_user.role == 'student' %}
-        <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-        <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-        <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link active"><i class="bi bi-search"></i> Lost & Found</a>
-        <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
-      {% else %}
-        <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
-        <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link active"><i class="bi bi-search"></i> Lost & Found AI</a>
-      {% endif %}
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_role.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -73,7 +53,7 @@
         <div class="hh-card mb-4 border-primary">
           <div class="hh-card-header bg-primary text-white d-flex justify-content-between align-items-center">
             <h5 class="hh-card-title text-white">
-              <i class="bi bi-stars text-warning me-1"></i> AI Reciprocal Match Suggestions
+              <i class="bi bi-cpu text-warning me-1"></i> AI Reciprocal Match Suggestions
             </h5>
             <span class="badge bg-white text-primary fw-bold">{{ user_matches|length }} Potential Match(es)</span>
           </div>
@@ -98,6 +78,7 @@
                       </span>
                       {% if current_user.role == 'warden' and m.status != 'handed_over' %}
                         <form method="POST" action="{{ url_for('lost_found.verify_match', match_id=m.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                           <input type="hidden" name="action" value="hand_over">
                           <button type="submit" class="btn btn-hh-success btn-sm w-100">
                             Mark Returned

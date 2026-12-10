@@ -3,7 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Founder Command Center — HOSTELHIVE</title>
+  <script>
+    (function() {
+      try {
+        var rawCurtain = sessionStorage.getItem('hh_curtain_transition');
+        if (rawCurtain) {
+          var parsedCurtain = JSON.parse(rawCurtain);
+          if (parsedCurtain && (Date.now() - (parsedCurtain.ts || 0)) < 4000) {
+            document.documentElement.classList.add('hh-curtain-preload');
+            document.documentElement.setAttribute('data-hh-curtain-dir', parsedCurtain.dir === 'prev' ? 'prev' : 'next');
+            window.setTimeout(function() {
+              document.documentElement.classList.remove('hh-curtain-preload');
+            }, 2500);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,6 +209,7 @@
       {% endif %}
 
       <!-- 1-Click Demo Fill Box -->
+      {% if show_demo_credentials %}
       <div class="card border border-info border-opacity-25 bg-dark bg-opacity-50 rounded-3 p-3 mb-4 text-start">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <div class="d-flex align-items-center gap-2">
@@ -205,9 +224,11 @@
           <span class="badge bg-info bg-opacity-25 text-info">Fill Key</span>
         </button>
       </div>
+      {% endif %}
 
       <!-- Auth Form -->
       <form method="POST" action="{{ url_for('founder.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label class="form-label small text-muted text-uppercase fw-semibold">Owner Email / Identity</label>
           <div class="input-group">
@@ -241,14 +262,16 @@
       </form>
 
       <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
-        <div class="terminal-tag text-muted" style="font-size: 0.7rem;">
+        <div class="terminal-tag text-muted mb-2" style="font-size: 0.7rem;">
           <i class="bi bi-lock-fill text-warning me-1"></i>RESTRICTED ARCHITECTURE • ROLE_FOUNDER ONLY
         </div>
+        {% include 'partials/_login_portal_switcher.html' %}
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script defer src="{{ url_for('static', filename='js/login-curtain.js') }}"></script>
   <script>
     function fillFounderDemo(email, password) {
       var emailInput = document.querySelector('input[name="email"]');

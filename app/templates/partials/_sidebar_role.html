@@ -1,0 +1,10 @@
+{# Role-dispatching Sidebar Wrapper for shared routes (HiveMate AI, Lost & Found, Notifications) #}
+{% if current_user.is_authenticated and current_user.role == 'warden' %}
+  {% include 'partials/_sidebar_warden.html' %}
+{% elif current_user.is_authenticated and current_user.role == 'employee' %}
+  {% include 'partials/_sidebar_employee.html' %}
+{% elif current_user.is_authenticated and current_user.role in ['founder', 'superadmin'] %}
+  {% include 'partials/_sidebar_warden.html' %}
+{% else %}
+  {% include 'partials/_sidebar_student.html' %}
+{% endif %}

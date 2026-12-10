@@ -59,16 +59,17 @@ def submit_complaint():
             flash('Please provide complaint title, category, and detailed description.', 'danger')
             return render_template('student/complaint_form.html', student=student, categories=categories)
             
-        # Photo upload handling
+        # Photo upload handling (strict extension & image integrity verification)
         image_url = None
         if 'photo' in request.files:
             file = request.files['photo']
             if file and file.filename != '':
-                filename = secure_filename(f"cmp_{int(datetime.utcnow().timestamp())}_{file.filename}")
-                upload_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-                os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
-                file.save(upload_path)
-                image_url = f"/uploads/{filename}"
+                try:
+                    from app.services.security_service import save_verified_upload
+                    _, image_url = save_verified_upload(file, 'cmp', current_app.config['UPLOAD_FOLDER'])
+                except ValueError as err:
+                    flash(str(err), 'danger')
+                    return render_template('student/complaint_form.html', student=student, categories=categories)
                 
         # 1. AI Prioritization Analysis
         ai_priority, ai_reason, is_fallback = ComplaintAiService.prioritize_complaint(
@@ -186,7 +187,7 @@ def rate_complaint(complaint_id):
     complaint = Complaint.query.get_or_404(complaint_id)
     if complaint.student_id != current_user.student_profile.id:
         flash('Unauthorized action.', 'danger')
-        return redirect(url_for('student.complaints'))
+        return redirect(url_for('complaints.student_complaints'))
         
     rating = int(request.form.get('rating', 5))
     feedback = request.form.get('feedback', '').strip()
@@ -553,7 +554,11 @@ def assign_employee(complaint_id):
     
     AuditService.log_action(current_user.id, 'Assigned Employee to Complaint', 'Complaints', record_id=complaint.complaint_code, new_value=employee.employee_id)
     flash(f"Complaint successfully assigned to {employee.full_name}. Task {task_code} generated.", 'success')
-    next_url = request.form.get('next') or request.referrer or url_for('complaints.warden_complaint_detail', complaint_id=complaint.id)
+    from app.services.security_service import get_safe_redirect_target
+    next_url = get_safe_redirect_target(
+        request.form.get('next') or request.referrer,
+        url_for('complaints.warden_complaint_detail', complaint_id=complaint.id)
+    )
     return redirect(next_url)
 
 @complaints_bp.route('/warden/<int:complaint_id>/quick-resolve', methods=['POST'])
@@ -596,7 +601,11 @@ def quick_resolve(complaint_id):
         link_url=url_for('complaints.student_complaints')
     )
     flash(f"Complaint {complaint.complaint_code} successfully marked as Solved!", "success")
-    next_url = request.form.get('next') or request.referrer or url_for('complaints.warden_complaints')
+    from app.services.security_service import get_safe_redirect_target
+    next_url = get_safe_redirect_target(
+        request.form.get('next') or request.referrer,
+        url_for('complaints.warden_complaints')
+    )
     return redirect(next_url)
 
 @complaints_bp.route('/warden/<int:complaint_id>/verify-resolution', methods=['POST'])

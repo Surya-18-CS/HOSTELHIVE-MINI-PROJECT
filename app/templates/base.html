@@ -6,11 +6,15 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HostelHive">
   <meta name="theme-color" content="#050606">
   <meta name="format-detection" content="telephone=no">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{{ app_name }} — Intelligent Campus Living{% endblock %}</title>
   
-  <!-- Favicon -->
+  <!-- Favicon & PWA Manifest -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon-192.png') }}">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23C8FF00'><path d='M12 2L2 9.5V21H22V9.5L12 2ZM12 6.5L18 11V19H6V11L12 6.5Z'/></svg>">
   
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -18,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <!-- Prevent theme flash script -->
+  <!-- Prevent theme & login curtain flash script -->
   <script>
     (function() {
       try {
@@ -27,6 +31,17 @@
         var savedScale = localStorage.getItem('hh-dock-scale');
         if (savedScale) {
           document.documentElement.style.setProperty('--hh-dock-scale', savedScale);
+        }
+        var rawCurtain = sessionStorage.getItem('hh_curtain_transition');
+        if (rawCurtain) {
+          var parsedCurtain = JSON.parse(rawCurtain);
+          if (parsedCurtain && (Date.now() - (parsedCurtain.ts || 0)) < 4000) {
+            document.documentElement.classList.add('hh-curtain-preload');
+            document.documentElement.setAttribute('data-hh-curtain-dir', parsedCurtain.dir === 'prev' ? 'prev' : 'next');
+            window.setTimeout(function() {
+              document.documentElement.classList.remove('hh-curtain-preload');
+            }, 2500);
+          }
         }
       } catch (e) {}
     })();
@@ -37,10 +52,11 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   
   <!-- HostelHive Design System & Liquid Glass CSS -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/liquid-glass.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css', v='20261205t') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='20261205t') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css', v='20261205t') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/liquid-glass.css', v='20261205t') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v='20261205t') }}">
   {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -48,7 +64,7 @@
   <!-- Flash Messages Banner Container -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      <div class="position-fixed top-0 end-0 p-3" style="z-index: 1090; max-width: 420px;">
+      <div class="position-fixed p-2 hh-flash-container" style="bottom: 20px; right: 80px; z-index: 1085; max-width: 400px;">
         {% for category, message in messages %}
           <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-lg border-0 mb-2" role="alert">
             <div class="d-flex align-items-center gap-2">
@@ -71,6 +87,8 @@
   {% endwith %}
 
   {% block content %}{% endblock %}
+
+  {% include 'partials/_mobile_bottom_nav.html' %}
 
   <!-- Floating Universal Quick Navigation Dock (Back, Home, Top) -->
   <div class="hh-floating-nav d-print-none" id="hhFloatingNav">
@@ -101,10 +119,17 @@
           <span>Home</span>
         </a>
       {% elif current_user.role == 'parent' %}
-        <a href="{{ url_for('parent.dashboard') }}" class="hh-nav-pill-btn" title="Parent Portal">
-          <i class="bi bi-house-door-fill"></i>
-          <span>Home</span>
-        </a>
+        {% if request.endpoint == 'parent.telegram_setup' %}
+          <a href="{{ url_for('landing.index') }}" class="hh-nav-pill-btn" title="Main Home">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Home</span>
+          </a>
+        {% else %}
+          <a href="{{ url_for('parent.dashboard') }}" class="hh-nav-pill-btn" title="Parent Portal">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Home</span>
+          </a>
+        {% endif %}
       {% elif current_user.role in ['founder', 'superadmin'] %}
         <a href="{{ url_for('founder.dashboard') }}" class="hh-nav-pill-btn" title="Command Center">
           <i class="bi bi-house-door-fill"></i>
@@ -118,7 +143,7 @@
       </a>
     {% endif %}
     
-    <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hh-nav-pill-btn d-none d-sm-inline-flex" title="Scroll to Top">
+    <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hh-nav-pill-btn" title="Scroll to Top">
       <i class="bi bi-arrow-up"></i>
       <span>Top</span>
     </button>
@@ -144,9 +169,9 @@
   </div>
 
   <!-- Floating HiveMate AI Launcher for Authenticated Users -->
-  {% if current_user.is_authenticated %}
+  {% if current_user.is_authenticated and request.endpoint not in ['hive_mate.chat', 'parent.telegram_setup'] %}
     <a href="{{ url_for('hive_mate.chat') }}" class="hh-hivemate-fab" id="hhHivemateFab" title="Ask HiveMate AI Companion (Drag to move)" aria-label="Ask HiveMate">
-      <i class="bi bi-stars"></i>
+      <i class="bi bi-cpu"></i>
     </a>
   {% endif %}
 
@@ -157,6 +182,7 @@
   <!-- HostelHive Core JS -->
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/login-curtain.js') }}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

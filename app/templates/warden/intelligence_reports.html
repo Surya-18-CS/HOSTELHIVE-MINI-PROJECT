@@ -5,33 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
-          <i class="bi bi-shield-lock-fill fs-5"></i>
-        </div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Administration</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
-      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link"><i class="bi bi-person-check"></i> Registrations</a>
-      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
-      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
-      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
-      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
-      <a href="{{ url_for('reports.intelligence_reports') }}" class="hh-nav-link active"><i class="bi bi-file-earmark-bar-graph text-info"></i> AI Intelligence Dossier</a>
-      <a href="{{ url_for('reports.predictive_maintenance') }}" class="hh-nav-link"><i class="bi bi-activity text-warning"></i> Predictive Maintenance</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_warden.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -44,14 +23,15 @@
       </div>
       <div class="hh-topbar-right">
         <!-- Generate Report Form -->
-        <form method="POST" action="{{ url_for('reports.generate_report') }}" class="d-flex gap-2">
-          <select class="form-select form-select-sm" name="period_type">
+        <form method="POST" action="{{ url_for('reports.generate_report') }}" class="d-flex align-items-center gap-2 flex-nowrap">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select class="form-select form-select-sm flex-shrink-0" name="period_type" style="width: auto; min-width: 230px; height: 34px; background-repeat: no-repeat; background-position: right 0.65rem center;">
             <option value="Daily">Daily Operational Triage</option>
             <option value="Weekly" selected>Weekly Executive Dossier</option>
             <option value="Monthly">Monthly Comprehensive Review</option>
           </select>
-          <button type="submit" class="btn btn-hh-primary btn-sm text-nowrap">
-            <i class="bi bi-stars me-1"></i> GENERATE AI INTELLIGENCE REPORT
+          <button type="submit" class="btn btn-hh-primary btn-sm text-nowrap px-3">
+            <i class="bi bi-cpu me-1"></i> Generate AI Report
           </button>
         </form>
       </div>
@@ -81,12 +61,12 @@
           </div>
           <div class="hh-card-body p-4 p-md-5">
             <!-- Rendered Report Content -->
-            <div class="bg-light p-4 rounded border text-dark lh-base" style="font-family: var(--hh-font-sans); white-space: pre-wrap;">{{ latest_report.ai_report_markdown }}</div>
+            <div id="hhIntelligenceReportBody" class="bg-light p-4 rounded border text-dark lh-base" style="font-family: var(--hh-font-sans);">{{ latest_report.ai_report_markdown }}</div>
           </div>
         </div>
       {% else %}
         <div class="hh-card p-5 text-center text-muted mb-4">
-          <i class="bi bi-stars fs-1 text-primary d-block mb-3"></i>
+          <i class="bi bi-cpu fs-1 text-primary d-block mb-3"></i>
           <h4>No Intelligence Dossiers Generated Yet</h4>
           <p class="text-muted">Click <strong>"GENERATE AI INTELLIGENCE REPORT"</strong> in the top header to synthesize current hostel metrics.</p>
         </div>
@@ -118,7 +98,7 @@
                     <td class="fw-bold text-dark">{{ r.report_title }}</td>
                     <td><span class="badge bg-secondary-subtle text-secondary">{{ r.period_type }}</span></td>
                     <td class="small text-muted">{{ r.start_date }} to {{ r.end_date }}</td>
-                    <td class="small text-primary">{{ r.recommendations_json or 'Operational recommendations included' }}</td>
+                    <td class="small text-primary hh-rec-json">{{ r.recommendations_json or 'Operational recommendations included' }}</td>
                   </tr>
                 {% else %}
                   <tr>
@@ -134,4 +114,66 @@
     </div>
   </main>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function formatInline(str) {
+    return str
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^\*])\*([^\s*][^*]*?)\*/g, '$1<em>$2</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  const reportEl = document.getElementById('hhIntelligenceReportBody');
+  if (reportEl) {
+    const raw = reportEl.textContent || '';
+    const lines = raw.split(/\r?\n/);
+    const out = [];
+    let inList = false;
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        continue;
+      }
+      if (trimmed === '---' || trimmed === '***') {
+        if (inList) { out.push('</ul>'); inList = false; }
+        out.push('<hr class="my-3 opacity-25">');
+      } else if (trimmed.startsWith('### ')) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        out.push(`<h6 class="fw-bold mt-3 mb-2 text-primary">${formatInline(escapeHtml(trimmed.slice(4)))}</h6>`);
+      } else if (trimmed.startsWith('## ')) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        out.push(`<h5 class="fw-bold mt-4 mb-2 border-bottom pb-1">${formatInline(escapeHtml(trimmed.slice(3)))}</h5>`);
+      } else if (trimmed.startsWith('# ')) {
+        if (inList) { out.push('</ul>'); inList = false; }
+        out.push(`<h4 class="fw-bold mb-3">${formatInline(escapeHtml(trimmed.slice(2)))}</h4>`);
+      } else if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
+        if (!inList) { out.push('<ul class="mb-2 ps-3">'); inList = true; }
+        const itemText = trimmed.replace(/^([-*]|\d+\.)\s+/, '');
+        out.push(`<li class="mb-1">${formatInline(escapeHtml(itemText))}</li>`);
+      } else {
+        if (inList) { out.push('</ul>'); inList = false; }
+        out.push(`<p class="mb-2">${formatInline(escapeHtml(trimmed))}</p>`);
+      }
+    }
+    if (inList) out.push('</ul>');
+    reportEl.innerHTML = out.join('');
+  }
+
+  document.querySelectorAll('.hh-rec-json').forEach(function (cell) {
+    const raw = (cell.textContent || '').trim();
+    if (raw.startsWith('[')) {
+      try {
+        const items = JSON.parse(raw);
+        if (Array.isArray(items) && items.length > 0) {
+          cell.innerHTML = '<ul class="mb-0 ps-3">' + items.map(i => `<li>${escapeHtml(String(i))}</li>`).join('') + '</ul>';
+        }
+      } catch (e) {}
+    }
+  });
+});
+</script>
 {% endblock %}

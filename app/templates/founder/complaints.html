@@ -128,6 +128,7 @@
                       <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <form method="POST" action="{{ url_for('founder.override_complaint', complaint_id=c.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <div class="modal-body">
                         <!-- Action Selector -->
                         <div class="mb-3">

@@ -6,7 +6,8 @@
 <style>
   /* HiveMate AI Chatbot Interface Styles */
   .hh-chat-wrapper {
-    height: calc(100vh - 120px);
+    height: calc(100vh - 156px);
+    min-height: 460px;
     display: flex;
     flex-direction: column;
     background: var(--hh-surface-card);
@@ -270,39 +271,13 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard' if current_user.role == 'student' else 'warden.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #7C3AED 0%, #2563EB 100%);">
-          <i class="bi bi-stars fs-5"></i>
-        </div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HIVEMATE<span>AI</span></span>
-          <span class="hh-brand-tagline">Hostel Companion</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      {% if current_user.role == 'student' %}
-        <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-        <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-        <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
-        <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
-        <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link active"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-      {% elif current_user.role == 'warden' %}
-        <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
-        <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link active"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-      {% else %}
-        <a href="{{ url_for('employee.dashboard') }}" class="hh-nav-link"><i class="bi bi-tools"></i> My Work Orders</a>
-        <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link active"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-      {% endif %}
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_role.html' %}
 
   <!-- Main Content Area -->
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -330,7 +305,7 @@
 
       <div class="hh-topbar-right d-flex align-items-center gap-2">
         <span class="badge border border-primary-subtle text-primary" style="background: rgba(37, 99, 235, 0.1);">
-          <i class="bi bi-stars me-1 text-warning"></i> Powered by Google Gemini
+          <i class="bi bi-cpu me-1 text-warning"></i> Powered by Google Gemini
         </span>
         <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" id="clearChatBtn" title="Clear Conversation">
           <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Clear</span>
@@ -351,7 +326,7 @@
               <div class="hh-chat-bubble hh-chat-bubble-ai">
                 <div class="d-flex align-items-center gap-2 mb-2">
                   <div class="rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff;">
-                    <i class="bi bi-stars" style="font-size: 0.85rem;"></i>
+                    <i class="bi bi-cpu" style="font-size: 0.85rem;"></i>
                   </div>
                   <strong>Hello {{ current_user.email.split('@')[0]|capitalize }}!</strong>
                   <span class="badge bg-success-subtle text-success ms-auto font-monospace" style="font-size: 0.65rem;">ONLINE</span>
@@ -372,22 +347,22 @@
             <div class="hh-chips-bar">
               <span class="small text-muted fw-semibold me-1"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Try asking:</span>
               <button type="button" class="hh-prompt-chip" data-query="What is today's dinner menu?">
-                🍽️ Today's dinner?
+                <i class="bi bi-cup-hot me-1"></i> Today's dinner?
               </button>
               <button type="button" class="hh-prompt-chip" data-query="What is the status of my latest complaint?">
-                🛠️ My complaints?
+                <i class="bi bi-wrench-adjustable me-1"></i> My complaints?
               </button>
               <button type="button" class="hh-prompt-chip" data-query="Explain binary search in Python with a code example">
-                💻 Python Binary Search
+                <i class="bi bi-code-slash me-1"></i> Python Binary Search
               </button>
               <button type="button" class="hh-prompt-chip" data-query="What are the night gate curfew hours and outing rules?">
-                🕒 Curfew & Outing rules?
+                <i class="bi bi-clock me-1"></i> Curfew &amp; Outing rules?
               </button>
               <button type="button" class="hh-prompt-chip" data-query="Help me write a formal leave email to the hostel warden">
-                ✍️ Write leave email
+                <i class="bi bi-pencil-square me-1"></i> Write leave email
               </button>
               <button type="button" class="hh-prompt-chip" data-query="Who are the maintenance staff contacts for my hostel?">
-                📞 Staff contacts?
+                <i class="bi bi-telephone me-1"></i> Staff contacts?
               </button>
             </div>
 

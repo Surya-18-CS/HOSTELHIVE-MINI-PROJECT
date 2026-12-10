@@ -101,6 +101,7 @@
                 <!-- Toggle Active/Suspended -->
                 {% if u.id != current_user.id %}
                 <form method="POST" action="{{ url_for('founder.toggle_user_status', user_id=u.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-xs {% if u.is_active_account %}btn-outline-danger{% else %}btn-outline-success{% endif %}" title="Toggle Suspension">
                     {% if u.is_active_account %}<i class="bi bi-pause-fill"></i> Suspend{% else %}<i class="bi bi-play-fill"></i> Activate{% endif %}
                   </button>
@@ -122,6 +123,7 @@
                       <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <form method="POST" action="{{ url_for('founder.reset_user_password', user_id=u.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <div class="modal-body text-start">
                         <label class="form-label small text-muted">Enter New Password (min 6 characters)</label>
                         <input type="password" name="new_password" class="form-control form-control-dark" placeholder="New secure password" required minlength="6">
@@ -152,6 +154,7 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <form method="POST" action="{{ url_for('founder.create_warden') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="modal-body text-start">
           <div class="mb-3">
             <label class="form-label small text-muted">Warden Email Address</label>
@@ -197,6 +200,7 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <form method="POST" action="{{ url_for('founder.create_employee') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="modal-body text-start">
           <div class="row g-3">
             <div class="col-md-6">

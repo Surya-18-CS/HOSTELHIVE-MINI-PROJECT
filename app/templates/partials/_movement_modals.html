@@ -1,0 +1,372 @@
+{# Shared Going Out & Coming In Modals with Custom Date & Time Controls #}
+<!-- MODAL: GOING OUT CONFIRMATION (CUSTOM DATE & TIME ENABLED) -->
+<div class="modal fade" id="goingOutModal" tabindex="-1" aria-labelledby="goingOutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white py-3">
+        <h5 class="modal-title fw-bold" id="goingOutModalLabel">
+          <i class="bi bi-box-arrow-right text-warning me-2"></i> Register Hostel Outing (Going Out)
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form method="POST" action="{{ url_for('student.going_out') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if movement_return_page is defined and movement_return_page %}
+          <input type="hidden" name="next" value="{{ movement_return_page }}">
+        {% endif %}
+        <div class="modal-body p-4">
+
+          <!-- Auto-Retrieved Student Verification Details -->
+          <div class="bg-light rounded p-3 mb-3 border">
+            <div class="row g-1 small">
+              <div class="col-6 text-muted">Student:</div>
+              <div class="col-6 fw-bold text-dark">{{ student.full_name }}</div>
+              <div class="col-6 text-muted">Student ID:</div>
+              <div class="col-6 fw-bold text-dark">{{ student.student_id }}</div>
+              <div class="col-6 text-muted">Hostel &amp; Room:</div>
+              <div class="col-6 fw-bold text-dark">{{ student.hostel.name }} &bull; {{ student.room_number }}</div>
+              <div class="col-6 text-muted">Telegram Alert:</div>
+              <div class="col-6">
+                {% if parent and parent.telegram_chat_id %}
+                  <span class="text-info fw-bold"><i class="bi bi-telegram me-1"></i>Active ({{ parent.telegram_chat_id }})</span>
+                {% elif parent and parent.parent_phone %}
+                  <span class="text-success fw-bold"><i class="bi bi-telegram me-1"></i>Bot Channel Active</span>
+                {% else %}
+                  <span class="text-muted"><i class="bi bi-info-circle me-1"></i>Not configured</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Destination -->
+          <div class="mb-3">
+            <label class="form-label" for="destination">Destination <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="destination" name="destination"
+                   placeholder="e.g. City Library, College Labs, Home" required>
+          </div>
+
+          <!-- Reason -->
+          <div class="mb-3">
+            <label class="form-label" for="reason">Reason for Leaving <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="reason" name="reason"
+                   placeholder="e.g. Academic project discussion, Weekend home visit" required>
+          </div>
+
+          <!-- Custom Going Out (Departure) Date & Time -->
+          <div class="p-3 rounded-3 border mb-3" style="background: rgba(245, 158, 11, 0.06);">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-dark">
+                <i class="bi bi-calendar-event text-warning me-1"></i> Going Out Date &amp; Time
+              </span>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0" id="btnResetDepartureNow">
+                <i class="bi bi-clock me-1"></i> Set to Now
+              </button>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small mb-1" for="departure_date">Departure Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-sm" id="departure_date" name="departure_date"
+                       value="{{ today_date }}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small mb-1" for="departure_time">Departure Time <span class="text-danger">*</span></label>
+                <input type="time" class="form-control form-control-sm" id="departure_time" name="departure_time"
+                       value="{{ now_time if now_time is defined else '12:00' }}" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Expected Return Date & Time -->
+          <div class="p-3 rounded-3 border mb-2" style="background: rgba(59, 130, 246, 0.06);">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-dark">
+                <i class="bi bi-alarm text-primary me-1"></i> Expected Return Date &amp; Time
+              </span>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small mb-1" for="expected_return_date">Return Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-sm" id="expected_return_date" name="expected_return_date"
+                       value="{{ default_return_date if default_return_date else today_date }}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small mb-1" for="expected_return_time">Return Time <span class="text-danger">*</span></label>
+                <input type="time" class="form-control form-control-sm" id="expected_return_time" name="expected_return_time"
+                       value="{{ default_return_time if default_return_time else '22:00' }}" required>
+              </div>
+            </div>
+
+            <!-- Quick Duration Presets (relative to Departure Date & Time) -->
+            <div>
+              <div class="small text-muted mb-1">
+                <i class="bi bi-lightning-charge text-warning me-1"></i>Quick Return Presets:
+              </div>
+              <div class="d-flex flex-wrap gap-1">
+                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-hours="1">+1 Hr</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-hours="2">+2 Hrs</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-hours="3">+3 Hrs</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-preset="curfew">Curfew (8:30 PM)</button>
+                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill duration-preset-btn px-2 py-1" data-preset="overnight">Next Day (8 AM)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- In-Modal Client Error Banner -->
+          <div id="modalValidationError" class="alert alert-danger py-2 small d-none mb-2" role="alert"></div>
+
+          <div class="form-text small text-muted">
+            <i class="bi bi-shield-check text-primary me-1"></i>
+            Standard weekday gate curfew is 8:30 PM. Custom departure &amp; return timestamps are sent in parent alerts.
+          </div>
+
+        </div>
+        <div class="modal-footer bg-light py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-warning btn-sm fw-bold px-4">
+            <i class="bi bi-check-circle me-1"></i> CONFIRM OUT
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: COMING IN CONFIRMATION (CUSTOM DATE & TIME ENABLED) -->
+<div class="modal fade" id="comingInModal" tabindex="-1" aria-labelledby="comingInModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-success text-white py-3">
+        <h5 class="modal-title fw-bold text-white" id="comingInModalLabel">
+          <i class="bi bi-check-circle-fill me-2"></i> Record Hostel Return (I'M BACK)
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form method="POST" action="{{ url_for('student.im_back') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if movement_return_page is defined and movement_return_page %}
+          <input type="hidden" name="next" value="{{ movement_return_page }}">
+        {% endif %}
+        <div class="modal-body p-4">
+
+          {% if active_movement %}
+          <div class="bg-light rounded p-3 mb-3 border">
+            <div class="row g-1 small">
+              <div class="col-5 text-muted">Destination:</div>
+              <div class="col-7 fw-bold text-dark">{{ active_movement.destination }}</div>
+              <div class="col-5 text-muted">Departed At:</div>
+              <div class="col-7 fw-bold text-dark" id="activeExitDisplay"
+                   data-exit-iso="{{ active_movement.actual_exit_at.strftime('%Y-%m-%dT%H:%M') }}">
+                {{ active_movement.actual_exit_at.strftime('%I:%M %p, %d %b %Y') }}
+              </div>
+              <div class="col-5 text-muted">Expected Return:</div>
+              <div class="col-7 fw-semibold text-primary">
+                {{ active_movement.expected_return_at.strftime('%I:%M %p, %d %b %Y') }}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Custom Coming In (Return) Date & Time -->
+          <div class="p-3 rounded-3 border mb-2" style="background: rgba(16, 185, 129, 0.08);">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-dark">
+                <i class="bi bi-calendar-check text-success me-1"></i> Coming In Date &amp; Time
+              </span>
+              <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2 py-0" id="btnResetReturnNow">
+                <i class="bi bi-clock me-1"></i> Set to Now
+              </button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small mb-1" for="return_date">Return Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-sm" id="return_date" name="return_date"
+                       value="{{ today_date }}" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small mb-1" for="return_time">Return Time <span class="text-danger">*</span></label>
+                <input type="time" class="form-control form-control-sm" id="return_time" name="return_time"
+                       value="{{ now_time if now_time is defined else '18:00' }}" required>
+              </div>
+            </div>
+
+            <!-- Quick Relative Return Time Buttons -->
+            <div class="d-flex flex-wrap gap-1">
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill return-offset-btn px-2 py-1" data-mins="0">Now</button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill return-offset-btn px-2 py-1" data-mins="-15">15m Ago</button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill return-offset-btn px-2 py-1" data-mins="-30">30m Ago</button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill return-offset-btn px-2 py-1" data-mins="-60">1 Hr Ago</button>
+            </div>
+          </div>
+
+          <div id="comingInValidationError" class="alert alert-danger py-2 small d-none mt-2 mb-2" role="alert"></div>
+
+          <div class="form-text small text-muted mt-2">
+            <i class="bi bi-telegram text-info me-1"></i>
+            Your chosen check-in date and time will be logged and sent in the parent return alert.
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success btn-sm fw-bold px-4">
+            <i class="bi bi-check-circle-fill me-1"></i> CONFIRM IN
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function formatDate(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function formatTime(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+  // --- Going Out Modal Logic ---
+  const modalEl = document.getElementById('goingOutModal');
+  const depDateInput = document.getElementById('departure_date');
+  const depTimeInput = document.getElementById('departure_time');
+  const dateInput = document.getElementById('expected_return_date');
+  const timeInput = document.getElementById('expected_return_time');
+  const modalForm = modalEl ? modalEl.querySelector('form') : null;
+  const alertBox = document.getElementById('modalValidationError');
+  const resetDepBtn = document.getElementById('btnResetDepartureNow');
+
+  function setDepartureNow() {
+    const now = new Date();
+    if (depDateInput) depDateInput.value = formatDate(now);
+    if (depTimeInput) depTimeInput.value = formatTime(now);
+    if (alertBox) alertBox.classList.add('d-none');
+  }
+
+  function getDepartureDateObj() {
+    if (depDateInput && depTimeInput && depDateInput.value && depTimeInput.value) {
+      const parsed = new Date(`${depDateInput.value}T${depTimeInput.value}`);
+      if (!isNaN(parsed.getTime())) return parsed;
+    }
+    return new Date();
+  }
+
+  function setReturn(dateStr, timeStr) {
+    if (dateInput) dateInput.value = dateStr;
+    if (timeInput) timeInput.value = timeStr;
+    if (alertBox) alertBox.classList.add('d-none');
+  }
+
+  if (modalEl) {
+    modalEl.addEventListener('show.bs.modal', function() {
+      setDepartureNow();
+      const base = getDepartureDateObj();
+      const ret = new Date(base.getTime() + 2 * 60 * 60 * 1000);
+      setReturn(formatDate(ret), formatTime(ret));
+    });
+  }
+
+  if (resetDepBtn) {
+    resetDepBtn.addEventListener('click', setDepartureNow);
+  }
+
+  document.querySelectorAll('.duration-preset-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const base = getDepartureDateObj();
+      if (this.dataset.hours) {
+        const target = new Date(base.getTime() + parseInt(this.dataset.hours, 10) * 60 * 60 * 1000);
+        setReturn(formatDate(target), formatTime(target));
+      } else if (this.dataset.preset === 'curfew') {
+        const curfew = new Date(base.getTime());
+        curfew.setHours(20, 30, 0, 0);
+        if (base > curfew) {
+          curfew.setDate(curfew.getDate() + 1);
+        }
+        setReturn(formatDate(curfew), '20:30');
+      } else if (this.dataset.preset === 'overnight') {
+        const tomorrow = new Date(base.getTime() + 24 * 60 * 60 * 1000);
+        setReturn(formatDate(tomorrow), '08:00');
+      }
+    });
+  });
+
+  if (modalForm) {
+    modalForm.addEventListener('submit', function(e) {
+      if (dateInput && timeInput && dateInput.value && timeInput.value) {
+        const departure = getDepartureDateObj();
+        const selected = new Date(`${dateInput.value}T${timeInput.value}`);
+        if (selected < new Date(departure.getTime() - 120000)) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (alertBox) {
+            alertBox.textContent = 'Expected return date and time must be after your Going Out date and time.';
+            alertBox.classList.remove('d-none');
+          }
+          const submitBtn = modalForm.querySelector('button[type="submit"]');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i> CONFIRM OUT';
+          }
+          return false;
+        }
+      }
+    });
+  }
+
+  // --- Coming In Modal Logic ---
+  const inModalEl = document.getElementById('comingInModal');
+  const retDateInput = document.getElementById('return_date');
+  const retTimeInput = document.getElementById('return_time');
+  const inForm = inModalEl ? inModalEl.querySelector('form') : null;
+  const inAlertBox = document.getElementById('comingInValidationError');
+  const resetRetBtn = document.getElementById('btnResetReturnNow');
+  const activeExitEl = document.getElementById('activeExitDisplay');
+
+  function setReturnDateTime(offsetMins) {
+    const dt = new Date(Date.now() + (offsetMins || 0) * 60 * 1000);
+    if (retDateInput) retDateInput.value = formatDate(dt);
+    if (retTimeInput) retTimeInput.value = formatTime(dt);
+    if (inAlertBox) inAlertBox.classList.add('d-none');
+  }
+
+  if (inModalEl) {
+    inModalEl.addEventListener('show.bs.modal', function() {
+      setReturnDateTime(0);
+    });
+  }
+
+  if (resetRetBtn) {
+    resetRetBtn.addEventListener('click', function() { setReturnDateTime(0); });
+  }
+
+  document.querySelectorAll('.return-offset-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      setReturnDateTime(parseInt(this.dataset.mins || '0', 10));
+    });
+  });
+
+  if (inForm) {
+    inForm.addEventListener('submit', function(e) {
+      if (retDateInput && retTimeInput && retDateInput.value && retTimeInput.value && activeExitEl && activeExitEl.dataset.exitIso) {
+        const retDt = new Date(`${retDateInput.value}T${retTimeInput.value}`);
+        const depDt = new Date(activeExitEl.dataset.exitIso);
+        if (!isNaN(depDt.getTime()) && retDt < new Date(depDt.getTime() - 120000)) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (inAlertBox) {
+            inAlertBox.textContent = 'Coming In date and time cannot be earlier than your Going Out departure time.';
+            inAlertBox.classList.remove('d-none');
+          }
+          const submitBtn = inForm.querySelector('button[type="submit"]');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> CONFIRM IN';
+          }
+          return false;
+        }
+      }
+    });
+  }
+});
+</script>

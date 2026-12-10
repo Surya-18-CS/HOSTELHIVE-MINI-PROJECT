@@ -70,6 +70,7 @@
           <span>Fallbacks: <strong class="text-warning">{{ m.total_fallbacks }}</strong></span>
         </div>
         <form method="POST" action="{{ url_for('founder.toggle_ai_module', module_id=m.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-sm {% if m.is_enabled %}btn-outline-danger{% else %}btn-outline-success{% endif %} w-100">
             {% if m.is_enabled %}<i class="bi bi-power me-1"></i>Disable Module{% else %}<i class="bi bi-check-circle me-1"></i>Enable Module{% endif %}
           </button>

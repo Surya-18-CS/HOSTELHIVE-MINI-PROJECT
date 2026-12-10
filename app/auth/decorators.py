@@ -1,6 +1,7 @@
 from functools import wraps
-from flask import abort, redirect, url_for, flash
+from flask import abort, redirect, url_for, flash, request, session
 from flask_login import current_user
+from app.models import ParentContact
 
 def role_required(*allowed_roles):
     """Decorator ensuring current authenticated user possesses one of the allowed roles."""
@@ -37,6 +38,26 @@ def role_required(*allowed_roles):
                 if not profile or profile.approval_status != 'approved':
                     flash('Your student account registration is currently pending warden verification.', 'info')
                     return redirect(url_for('auth.registration_status'))
+
+            # If parent, enforce mandatory Telegram bot activation once for newly registered accounts
+            if current_user.role == 'parent' and request.endpoint not in (
+                'parent.telegram_setup',
+                'parent.telegram_setup_status',
+            ):
+                contact = getattr(current_user, 'parent_contact', None)
+                if not contact:
+                    contact_id = session.get('parent_contact_id')
+                    if contact_id:
+                        contact = ParentContact.query.get(contact_id)
+                if not contact:
+                    contact = ParentContact.query.filter_by(user_id=current_user.id).first()
+
+                if contact and getattr(contact, 'telegram_setup_required', False) and not (contact.telegram_chat_id or '').strip():
+                    flash(
+                        'Mandatory Setup Required: Please activate your HostelHive Telegram Alert Bot before entering the Parent Portal.',
+                        'warning',
+                    )
+                    return redirect(url_for('parent.telegram_setup'))
                     
             return f(*args, **kwargs)
         return decorated_function

@@ -5,31 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
-      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
-      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
-      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link active"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-      <a href="{{ url_for('student.profile') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> My Profile</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_student.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>

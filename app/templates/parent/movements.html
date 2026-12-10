@@ -209,6 +209,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form method="POST" action="{{ url_for('parent.update_telegram') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="modal-body p-4">
           <!-- 1-Tap Auto Link Option -->
           <div class="p-3 rounded-4 mb-3 text-center border" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(99, 102, 241, 0.1)); border-color: rgba(14, 165, 233, 0.3) !important;">

@@ -1,0 +1,76 @@
+{# Shared Student Portal Sidebar — keeps all options visible across every student view #}
+{% set ep = request.endpoint or '' %}
+{% set s_profile = student if student is defined and student else (current_user.student_profile if current_user.is_authenticated else None) %}
+<aside class="hh-sidebar">
+  <div class="hh-sidebar-brand">
+    <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
+      <div class="hh-logo-icon">
+        <i class="bi bi-hexagon-fill fs-5"></i>
+      </div>
+      <div class="hh-brand-text">
+        <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+        <span class="hh-brand-tagline">Student Resident</span>
+      </div>
+    </a>
+  </div>
+
+  <nav class="hh-sidebar-nav">
+    <div class="hh-nav-section-title">Core Operations</div>
+    <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link {% if ep == 'student.dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </a>
+    <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link {% if ep in ['complaints.student_complaints', 'complaints.submit_complaint'] %}active{% endif %}">
+      <i class="bi bi-exclamation-triangle"></i> Complaints
+    </a>
+    <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link {% if ep.startswith('lost_found.') %}active{% endif %}">
+      <i class="bi bi-search"></i> Lost &amp; Found
+    </a>
+    <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link {% if ep == 'mess.student_menu' %}active{% endif %}">
+      <i class="bi bi-calendar3"></i> Mess Menu
+    </a>
+    <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link {% if ep == 'student.movement_history' %}active{% endif %}">
+      <i class="bi bi-arrow-left-right"></i> Hostel In/Out
+    </a>
+
+    <div class="hh-nav-section-title">Support &amp; Campus</div>
+    <a href="{{ url_for('student.contacts') }}" class="hh-nav-link {% if ep == 'student.contacts' %}active{% endif %}">
+      <i class="bi bi-telephone-outbound"></i> Hostel Contacts
+    </a>
+    <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link {% if ep == 'hive_mate.chat' %}active{% endif %}">
+      <i class="bi bi-cpu"></i> HiveMate AI
+    </a>
+    <a href="{{ url_for('student.announcements') }}" class="hh-nav-link {% if ep == 'student.announcements' %}active{% endif %}">
+      <i class="bi bi-megaphone"></i> Announcements
+    </a>
+    <a href="{{ url_for('student.notifications') }}" class="hh-nav-link {% if ep == 'student.notifications' %}active{% endif %}">
+      <i class="bi bi-bell"></i> Notifications
+      {% if unread_notifications_count is defined and unread_notifications_count > 0 %}
+        <span class="badge bg-danger rounded-pill ms-auto">{{ unread_notifications_count }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('student.profile') }}" class="hh-nav-link {% if ep == 'student.profile' %}active{% endif %}">
+      <i class="bi bi-person-gear"></i> My Profile
+    </a>
+  </nav>
+
+  <div class="hh-sidebar-footer">
+    <div class="hh-user-pill">
+      <div class="hh-user-avatar">
+        {{ (s_profile.full_name[:2] if s_profile and s_profile.full_name else (current_user.email[:2] if current_user.is_authenticated else 'ST')).upper() }}
+      </div>
+      <div class="hh-user-info">
+        <span class="hh-user-name">{{ s_profile.full_name if s_profile else (current_user.email.split('@')[0] if current_user.is_authenticated else 'Resident') }}</span>
+        <span class="hh-user-role">
+          {% if s_profile %}
+            {{ s_profile.hostel.name if s_profile.hostel else 'Hostel' }} &bull; {{ s_profile.room_number }}
+          {% else %}
+            Student Resident
+          {% endif %}
+        </span>
+      </div>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
+      <i class="bi bi-box-arrow-right"></i>
+    </a>
+  </div>
+</aside>

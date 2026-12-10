@@ -130,6 +130,7 @@ class ParentContact(db.Model):
     parent_name = db.Column(db.String(100), nullable=False)
     parent_phone = db.Column(db.String(20), nullable=False)
     telegram_chat_id = db.Column(db.String(50), nullable=True) # Telegram Chat ID (numeric or @username)
+    telegram_setup_required = db.Column(db.Boolean, default=False, nullable=False) # Only True once for newly registered students
     relationship = db.Column(db.String(50), default='Father') # Father, Mother, Guardian
     emergency_contact = db.Column(db.String(20), nullable=True)
     is_verified = db.Column(db.Boolean, default=False)

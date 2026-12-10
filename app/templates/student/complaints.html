@@ -5,39 +5,7 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <div class="hh-nav-section-title">Core Operations</div>
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link active"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
-      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
-      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
-      <div class="hh-nav-section-title">Support</div>
-      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-      <a href="{{ url_for('student.profile') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> My Profile</a>
-    </nav>
-    <div class="hh-sidebar-footer">
-      <div class="hh-user-pill">
-        <div class="hh-user-avatar">{{ student.full_name[:2].upper() }}</div>
-        <div class="hh-user-info">
-          <span class="hh-user-name">{{ student.full_name }}</span>
-          <span class="hh-user-role">{{ student.hostel.name }} • {{ student.room_number }}</span>
-        </div>
-      </div>
-      <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5"><i class="bi bi-box-arrow-right"></i></a>
-    </div>
-  </aside>
+  {% include 'partials/_sidebar_student.html' %}
 
   <!-- Main Content -->
   <main class="hh-main-content">
@@ -72,28 +40,28 @@
       <div class="hh-card">
         <div class="hh-card-body p-0">
           <div class="table-responsive">
-            <table class="hh-table">
+            <table class="hh-table hh-table-compact">
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Category & Title</th>
-                  <th>Room</th>
-                  <th>AI Priority</th>
-                  <th>Status</th>
-                  <th>Assigned Tech</th>
-                  <th>Submitted</th>
-                  <th>Action</th>
+                  <th style="width: 102px;">Code</th>
+                  <th>Category &amp; Title</th>
+                  <th style="width: 62px;">Room</th>
+                  <th style="width: 102px;">Priority</th>
+                  <th style="width: 92px;">Status</th>
+                  <th style="width: 118px;">Technician</th>
+                  <th style="width: 82px;">Date</th>
+                  <th style="width: 92px;">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {% for c in complaints %}
                   <tr>
-                    <td class="fw-bold text-primary font-monospace">{{ c.complaint_code }}</td>
-                    <td>
-                      <div class="fw-bold text-dark">{{ c.title }}</div>
-                      <div class="text-muted small">{{ c.category }} • {{ c.description[:60] }}...</div>
+                    <td class="fw-bold text-primary font-monospace text-nowrap small">{{ c.complaint_code }}</td>
+                    <td style="max-width: 180px;">
+                      <div class="fw-bold text-dark text-truncate" title="{{ c.title }}">{{ c.title }}</div>
+                      <div class="text-muted small text-truncate" title="{{ c.description }}">{{ c.category }}</div>
                     </td>
-                    <td><span class="badge bg-light text-dark border">{{ c.room_number }}</span></td>
+                    <td class="text-nowrap"><span class="badge bg-light text-dark border">{{ c.room_number }}</span></td>
                     <td>
                       {% if c.final_priority == 'Highest Priority' %}
                         <span class="hh-badge hh-badge-highest" title="{{ c.ai_priority_reason }}">
@@ -136,9 +104,9 @@
                         <span class="text-muted small">Awaiting dispatch</span>
                       {% endif %}
                     </td>
-                    <td class="small text-muted">{{ c.created_at.strftime('%d %b %Y') }}</td>
+                    <td class="small text-muted text-nowrap">{{ c.created_at.strftime('%d %b %y') }}</td>
                     <td>
-                      <div class="d-flex align-items-center gap-1">
+                      <div class="d-flex align-items-center gap-1 flex-wrap">
                         <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#trackModal{{ c.id }}" title="Track Live Lifecycle">
                           <i class="bi bi-geo-alt-fill text-primary"></i> Track
                         </button>
@@ -149,7 +117,7 @@
                             </button>
                           {% else %}
                             <span class="badge bg-warning-subtle text-dark border">
-                              {{ c.student_rating }}★
+                              {{ c.student_rating }}/5 <i class="bi bi-star-fill text-warning ms-1"></i>
                             </span>
                           {% endif %}
                         {% endif %}
@@ -288,16 +256,17 @@
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                           </div>
                           <form method="POST" action="{{ url_for('complaints.rate_complaint', complaint_id=c.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <div class="modal-body p-4">
                               <p class="small text-muted mb-3">Please rate the speed, quality, and resolution professionalism.</p>
                               <div class="mb-3">
                                 <label class="form-label">Service Rating (1 to 5 Stars)</label>
                                 <select class="form-select" name="rating" required>
-                                  <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent Resolution</option>
-                                  <option value="4">⭐⭐⭐⭐ 4 Stars - Very Good</option>
-                                  <option value="3">⭐⭐⭐ 3 Stars - Average</option>
-                                  <option value="2">⭐⭐ 2 Stars - Below Expectations</option>
-                                  <option value="1">⭐ 1 Star - Unsatisfactory</option>
+                                  <option value="5">5 / 5 — Excellent Resolution</option>
+                                  <option value="4">4 / 5 — Very Good</option>
+                                  <option value="3">3 / 5 — Average</option>
+                                  <option value="2">2 / 5 — Below Expectations</option>
+                                  <option value="1">1 / 5 — Unsatisfactory</option>
                                 </select>
                               </div>
                               <div class="mb-3">

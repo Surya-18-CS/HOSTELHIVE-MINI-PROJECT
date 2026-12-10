@@ -31,8 +31,8 @@
         <span class="hh-liquid-badge hh-liquid-badge-employee mb-3">
           <i class="bi bi-wrench-adjustable me-1"></i> Facility Maintenance & Operations
         </span>
-        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
-          Field Execution & Work Order Management
+        <h1 class="display-6 fw-semibold text-white mb-3" style="letter-spacing: -0.025em;">
+          Field execution and work order tracking
         </h1>
         <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
           Receive automated task dispatches matched to your trade skills and certifications. Update progress live from the field and upload completion evidence.
@@ -122,20 +122,21 @@
 
         <!-- Form Heading -->
         <div class="mb-4">
-          <h3 class="fw-bold text-white mb-1 tracking-tight">Employee Sign In</h3>
-          <p class="text-light opacity-75 small mb-0">Sign in using your Employee ID (e.g. EMP-2026-0101) or email.</p>
+          <h3 class="fw-semibold text-white mb-1 tracking-tight">Employee Sign In</h3>
+          <p class="text-light opacity-75 small mb-0">Sign in using your Employee ID (e.g. EMP-2026-0101) or email</p>
         </div>
 
-        <!-- 1-Click Demo Autofill Box -->
+        <!-- Demo Autofill Box -->
+        {% if show_demo_credentials %}
         <div class="hh-liquid-demo-panel mb-4">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-lightning-charge-fill text-warning"></i>
-              <span class="fw-bold small text-white">Evaluation / Demo Autofill</span>
+              <i class="bi bi-lightning-charge text-muted"></i>
+              <span class="fw-medium small text-white">Demo autofill</span>
             </div>
-            <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.65rem;">1-CLICK</span>
+            <span class="font-monospace px-2 py-0 rounded border border-white border-opacity-20 text-light opacity-75" style="font-size: 0.7rem;">1-click</span>
           </div>
-          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click a technician below to test staff work orders:</p>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Select a technician profile to inspect field tasks</p>
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn-liquid-pill btn-liquid-pill-employee" onclick="fillEmployeeDemo('EMP-2026-0101', 'Staff@123')">
               <i class="bi bi-lightning-charge-fill me-1"></i> Electrician (EMP-2026-0101)
@@ -145,8 +146,10 @@
             </button>
           </div>
         </div>
+        {% endif %}
 
         <form method="POST" action="{{ url_for('auth.employee_login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="mb-3">
             <label class="form-label text-light small fw-semibold" for="identifier">Employee ID or Registered Email</label>
             <div class="input-group hh-liquid-input-group">
@@ -184,6 +187,8 @@
             <span class="text-light opacity-75 small">Are you a parent / guardian?</span>
             <a href="{{ url_for('auth.parent_login') }}" class="fw-bold small ms-1 text-success" style="color: #34d399 !important;">Parent Portal Sign In</a>
           </div>
+
+          {% include 'partials/_login_portal_switcher.html' %}
 
           <div class="text-center mt-3">
             <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">

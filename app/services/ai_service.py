@@ -16,22 +16,23 @@ class BaseAiService:
     
     _internet_available = None
     _last_internet_check = 0
+    _model_cooldown_until = {}
     
     @classmethod
     def is_internet_available(cls):
         now = time.time()
-        # Cache reachability check for 15 seconds to minimize socket calls
-        if cls._internet_available is not None and (now - cls._last_internet_check) < 15:
+        # Cache reachability check for 60 seconds to minimize socket calls
+        if cls._internet_available is not None and (now - cls._last_internet_check) < 60:
             return cls._internet_available
             
         try:
             # Check HTTPS connection to Google Generative Language API
-            s = socket.create_connection(('generativelanguage.googleapis.com', 443), timeout=1.0)
+            s = socket.create_connection(('generativelanguage.googleapis.com', 443), timeout=0.6)
             s.close()
             cls._internet_available = True
         except Exception:
             try:
-                s = socket.create_connection(('8.8.8.8', 443), timeout=1.0)
+                s = socket.create_connection(('8.8.8.8', 443), timeout=0.6)
                 s.close()
                 cls._internet_available = True
             except Exception:
@@ -127,10 +128,15 @@ class BaseAiService:
             full_prompt = f"System Instruction: {system_instruction}\n\nTask:\n{prompt}"
 
         last_error = None
-        for model_name in candidate_models:
+        now = time.time()
+        active_candidates = [m for m in candidate_models if cls._model_cooldown_until.get(m, 0) <= now]
+        if not active_candidates:
+            active_candidates = candidate_models
+
+        for model_name in active_candidates:
             try:
                 model = genai.GenerativeModel(model_name)
-                response = model.generate_content(full_prompt, request_options={"timeout": 10.0})
+                response = model.generate_content(full_prompt, request_options={"timeout": 6.0})
                 latency = int((time.time() - start_time) * 1000)
                 
                 # Log successful AI call
@@ -153,7 +159,8 @@ class BaseAiService:
                 return response.text, False
             except Exception as e:
                 last_error = e
-                logger.warning(f"Gemini API model '{model_name}' invocation error: {e}. Trying fallback model if available.")
+                cls._model_cooldown_until[model_name] = time.time() + 120
+                logger.warning(f"Gemini API model '{model_name}' invocation error: {e}. Cooling down 120s and trying fallback model if available.")
                 continue
 
         # If all candidate models failed

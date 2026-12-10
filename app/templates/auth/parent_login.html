@@ -31,8 +31,8 @@
         <span class="hh-liquid-badge mb-3" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(52, 211, 153, 0.3); color: #6ee7b7;">
           <i class="bi bi-heart-pulse-fill me-1"></i> Dedicated Parent Portal
         </span>
-        <h1 class="display-6 fw-bold text-white mb-3" style="letter-spacing: -0.03em;">
-          Peace of mind regarding your ward's campus living.
+        <h1 class="display-6 fw-semibold text-white mb-3" style="letter-spacing: -0.025em;">
+          Gate logs, daily meals, and maintenance updates for your ward
         </h1>
         <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
           Real-time visibility into your child's hostel gate movements, daily dining menus, complaint resolution progress, and official circulars from the warden.
@@ -109,7 +109,11 @@
             </div>
             <div class="d-flex gap-2">
               {% if current_user.role == 'parent' %}
-                <a href="{{ url_for('parent.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+                {% if current_user.parent_contact and current_user.parent_contact.telegram_setup_required and not current_user.parent_contact.telegram_chat_id %}
+                  <a href="{{ url_for('parent.telegram_setup') }}" class="btn-liquid-pill btn-liquid-pill-primary">Activate Telegram Bot</a>
+                {% else %}
+                  <a href="{{ url_for('parent.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
+                {% endif %}
               {% elif current_user.role == 'student' %}
                 <a href="{{ url_for('student.dashboard') }}" class="btn-liquid-pill btn-liquid-pill-primary">Dashboard</a>
               {% else %}
@@ -124,26 +128,27 @@
         <!-- Form Heading -->
         <div class="mb-4">
           <div class="d-flex align-items-center gap-2 mb-1">
-            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1 small">
-              <i class="bi bi-person-heart me-1"></i> PARENT ACCESS
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1 small fw-medium">
+              <i class="bi bi-person-heart me-1"></i> Parent access
             </span>
           </div>
-          <h3 class="fw-bold text-white mb-1 tracking-tight">Parent Sign In</h3>
+          <h3 class="fw-semibold text-white mb-1 tracking-tight">Parent Sign In</h3>
           <p class="text-light opacity-75 small mb-0">
-            Sign in using the Parent Name and Mobile Number provided by your ward during registration.
+            Sign in with the Parent Name and Mobile Number registered for your ward. First-time sign-in requires activating the HostelHive Telegram Alert Bot before accessing the portal.
           </p>
         </div>
 
-        <!-- 1-Click Demo Autofill Box -->
-        <div class="hh-liquid-demo-panel mb-4" style="border-color: rgba(16, 185, 129, 0.3);">
+        <!-- Demo Autofill Box -->
+        {% if show_demo_credentials %}
+        <div class="hh-liquid-demo-panel mb-4">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-lightning-charge-fill text-warning"></i>
-              <span class="fw-bold small text-white">1-Click Evaluation Autofill</span>
+              <i class="bi bi-lightning-charge text-muted"></i>
+              <span class="fw-medium small text-white">Demo autofill</span>
             </div>
-            <span class="badge bg-success text-white fw-bold" style="font-size: 0.65rem;">INSTANT</span>
+            <span class="font-monospace px-2 py-0 rounded border border-white border-opacity-20 text-light opacity-75" style="font-size: 0.7rem;">1-click</span>
           </div>
-          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Click below to test Parent Portal with existing registered parent contacts:</p>
+          <p class="text-light opacity-75 small mb-2" style="font-size: 0.75rem;">Select a parent contact to preview the portal</p>
           <div class="d-flex flex-wrap gap-2">
             <button type="button" class="btn-liquid-pill" style="border-color: rgba(52, 211, 153, 0.5);" onclick="fillParentDemo('6362143473', 'SURYA', 'STU-2026-1023')">
               <i class="bi bi-person-check me-1 text-success"></i> SURYA (6362143473)
@@ -156,8 +161,10 @@
             </button>
           </div>
         </div>
+        {% endif %}
 
         <form method="POST" action="{{ url_for('auth.parent_login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <!-- Parent Phone Number -->
           <div class="mb-3">
             <label class="form-label text-light small fw-semibold" for="parent_phone">
@@ -165,7 +172,7 @@
             </label>
             <div class="input-group hh-liquid-input-group">
               <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-telephone"></i></span>
-              <input type="text" class="form-control hh-liquid-input" id="parent_phone" name="parent_phone" 
+              <input type="text" inputmode="tel" autocomplete="tel" class="form-control hh-liquid-input" id="parent_phone" name="parent_phone" 
                      placeholder="e.g. 9876543210 or +91 9876543210" 
                      value="{{ form_data.parent_phone if form_data else '' }}" required autofocus>
             </div>
@@ -216,6 +223,8 @@
             <span class="text-light opacity-75 small">Are you a resident student?</span>
             <a href="{{ url_for('auth.student_login') }}" class="fw-bold small ms-1 text-primary">Student Sign In</a>
           </div>
+
+          {% include 'partials/_login_portal_switcher.html' %}
 
           <div class="text-center mt-2">
             <a href="{{ url_for('landing.index') }}" class="text-light opacity-50 small text-decoration-none hover-white">

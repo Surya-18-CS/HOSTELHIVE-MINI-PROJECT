@@ -13,6 +13,7 @@ from app.extensions import db
 from app.services.warden_report_ai import WardenReportAiService
 from app.services.predictive_maintenance_ai import PredictiveMaintenanceAiService
 from app.services.audit_service import AuditService
+from app.services.security_service import sanitize_csv_cell
 
 reports_bp = Blueprint('reports', __name__)
 
@@ -101,6 +102,7 @@ def analytics():
 
 @reports_bp.route('/api/metrics')
 @login_required
+@role_required('warden', 'founder', 'superadmin')
 def api_metrics():
     """Live JSON endpoint for Chart.js dashboard charts."""
     # 1. Complaints by Category
@@ -140,15 +142,15 @@ def export_csv(report_type):
         complaints = Complaint.query.order_by(Complaint.created_at.desc()).all()
         for c in complaints:
             writer.writerow([
-                c.complaint_code,
-                c.student.student_id,
-                c.student.full_name,
-                c.hostel.name,
-                c.room_number,
-                c.category,
-                c.title,
-                c.final_priority,
-                c.status,
+                sanitize_csv_cell(c.complaint_code),
+                sanitize_csv_cell(c.student.student_id),
+                sanitize_csv_cell(c.student.full_name),
+                sanitize_csv_cell(c.hostel.name),
+                sanitize_csv_cell(c.room_number),
+                sanitize_csv_cell(c.category),
+                sanitize_csv_cell(c.title),
+                sanitize_csv_cell(c.final_priority),
+                sanitize_csv_cell(c.status),
                 c.created_at.strftime('%Y-%m-%d %H:%M')
             ])
         filename = f"hostelhive_complaints_{datetime.now().strftime('%Y%m%d')}.csv"
@@ -158,12 +160,12 @@ def export_csv(report_type):
         movements = StudentMovement.query.order_by(StudentMovement.actual_exit_at.desc()).all()
         for m in movements:
             writer.writerow([
-                m.student.student_id,
-                m.student.full_name,
-                m.student.hostel.name,
-                m.student.room_number,
-                m.destination,
-                m.reason,
+                sanitize_csv_cell(m.student.student_id),
+                sanitize_csv_cell(m.student.full_name),
+                sanitize_csv_cell(m.student.hostel.name),
+                sanitize_csv_cell(m.student.room_number),
+                sanitize_csv_cell(m.destination),
+                sanitize_csv_cell(m.reason),
                 m.actual_exit_at.strftime('%Y-%m-%d %H:%M'),
                 m.expected_return_at.strftime('%Y-%m-%d %H:%M'),
                 m.actual_return_at.strftime('%Y-%m-%d %H:%M') if m.actual_return_at else 'Still Outside',
@@ -176,17 +178,17 @@ def export_csv(report_type):
         students = StudentProfile.query.all()
         for s in students:
             writer.writerow([
-                s.student_id,
-                s.usn or 'N/A',
-                s.full_name,
-                s.phone_number,
-                s.user.email,
-                s.hostel.name,
-                s.room_number,
-                s.branch.name,
+                sanitize_csv_cell(s.student_id),
+                sanitize_csv_cell(s.usn or 'N/A'),
+                sanitize_csv_cell(s.full_name),
+                sanitize_csv_cell(s.phone_number),
+                sanitize_csv_cell(s.user.email),
+                sanitize_csv_cell(s.hostel.name),
+                sanitize_csv_cell(s.room_number),
+                sanitize_csv_cell(s.branch.name),
                 s.year_of_study,
-                s.approval_status,
-                s.current_movement_status
+                sanitize_csv_cell(s.approval_status),
+                sanitize_csv_cell(s.current_movement_status)
             ])
         filename = f"hostelhive_residents_{datetime.now().strftime('%Y%m%d')}.csv"
         

@@ -5,30 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
-      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link active"><i class="bi bi-calendar3"></i> Mess Menu</a>
-      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
-      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_student.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -141,7 +123,7 @@
                     <td class="fw-bold">{{ fb.meal_type }}</td>
                     <td>
                       <span class="text-warning fw-bold">
-                        {% for i in range(fb.rating) %}★{% endfor %}
+                        {% for i in range(fb.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
                       </span>
                     </td>
                     <td><span class="badge bg-secondary-subtle text-secondary">{{ fb.category }}</span></td>
@@ -185,6 +167,7 @@
       </div>
 
       <form method="POST" action="{{ url_for('mess.submit_feedback') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="modal-body p-4">
           <div class="alert alert-info border-0 small mb-3">
             <i class="bi bi-cpu-fill text-info me-1"></i>
@@ -210,11 +193,11 @@
           <div class="mb-3">
             <label class="form-label" for="rating">Rating (1 to 5 Stars) <span class="text-danger">*</span></label>
             <select class="form-select" id="rating" name="rating" required>
-              <option value="5">⭐⭐⭐⭐⭐ 5 Stars - Excellent Taste & Quality</option>
-              <option value="4">⭐⭐⭐⭐ 4 Stars - Good Meal</option>
-              <option value="3" selected>⭐⭐⭐ 3 Stars - Average / Acceptable</option>
-              <option value="2">⭐⭐ 2 Stars - Needs Improvement</option>
-              <option value="1">⭐ 1 Star - Poor / Substandard</option>
+              <option value="5">5 / 5 — Excellent Taste &amp; Quality</option>
+              <option value="4">4 / 5 — Good Meal</option>
+              <option value="3" selected>3 / 5 — Average / Acceptable</option>
+              <option value="2">2 / 5 — Needs Improvement</option>
+              <option value="1">1 / 5 — Poor / Substandard</option>
             </select>
           </div>
 

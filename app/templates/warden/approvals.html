@@ -5,32 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Warden Sidebar -->
-  <aside class="hh-sidebar" style="background-color: var(--hh-navy-950);">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('warden.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon" style="background: linear-gradient(135deg, #6366F1 0%, #312E81 100%);">
-          <i class="bi bi-shield-lock-fill fs-5"></i>
-        </div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Administration</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('warden.dashboard') }}" class="hh-nav-link"><i class="bi bi-speedometer2"></i> Executive Overview</a>
-      <a href="{{ url_for('warden.approvals') }}" class="hh-nav-link active"><i class="bi bi-person-check"></i> Registrations</a>
-      <a href="{{ url_for('warden.students') }}" class="hh-nav-link"><i class="bi bi-people"></i> Student Directory</a>
-      <a href="{{ url_for('warden.movements') }}" class="hh-nav-link"><i class="bi bi-arrow-left-right"></i> Occupancy & Outings</a>
-      <a href="{{ url_for('complaints.warden_complaints') }}" class="hh-nav-link"><i class="bi bi-tools"></i> Complaints & Triage</a>
-      <a href="{{ url_for('mess.warden_menu') }}" class="hh-nav-link"><i class="bi bi-calendar-check"></i> Mess & Food AI</a>
-      <a href="{{ url_for('warden.employees') }}" class="hh-nav-link"><i class="bi bi-person-gear"></i> Staff & Contractors</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_warden.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -113,6 +93,7 @@
                               <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <form method="POST" action="{{ url_for('warden.approval_action', student_id=s.id) }}">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                               <input type="hidden" name="action" value="approve">
                               <div class="modal-body p-4 text-start">
                                 <p class="small text-muted mb-3">Review details and confirm allocation for {{ s.hostel.name }} Hostel.</p>
@@ -143,6 +124,7 @@
                               <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
                             <form method="POST" action="{{ url_for('warden.approval_action', student_id=s.id) }}">
+                              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                               <input type="hidden" name="action" value="reject">
                               <div class="modal-body p-4 text-start">
                                 <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>

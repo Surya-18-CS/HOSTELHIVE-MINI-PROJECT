@@ -23,33 +23,37 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
 
-        // Code blocks: ```lang ... ```
+        // Stash fenced code blocks so markdown rules do not touch code content
+        const codeBlocks = [];
         escaped = escaped.replace(/```([a-zA-Z0-9_\-\+]*)\n([\s\S]*?)```/g, function (match, lang, code) {
-            const cleanCode = code.trim();
-            return `<pre><div class="d-flex justify-content-between align-items-center mb-1 text-muted small" style="font-size: 0.72rem;"><span>${lang || 'code'}</span><button type="button" class="btn btn-sm btn-dark py-0 px-2" style="font-size: 0.7rem;" onclick="hhCopyCode(this)">Copy</button></div><code>${cleanCode}</code></pre>`;
+            const idx = codeBlocks.length;
+            codeBlocks.push(`<pre><div class="d-flex justify-content-between align-items-center mb-1 text-muted small" style="font-size: 0.72rem;"><span>${lang || 'code'}</span><button type="button" class="btn btn-sm btn-dark py-0 px-2" style="font-size: 0.7rem;" onclick="hhCopyCode(this)">Copy</button></div><code>${code.trim()}</code></pre>`);
+            return `@@CODEBLOCK_${idx}@@`;
         });
 
         // Inline code: `code`
         escaped = escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
 
-        // Headers: ### Header
+        // Headers
         escaped = escaped.replace(/^### (.*$)/gim, '<h6 class="fw-bold mt-2 mb-1">$1</h6>');
         escaped = escaped.replace(/^## (.*$)/gim, '<h5 class="fw-bold mt-2 mb-1">$1</h5>');
+        escaped = escaped.replace(/^# (.*$)/gim, '<h5 class="fw-bold mt-2 mb-1">$1</h5>');
 
-        // Bold & Italics
-        escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-
-        // Lists
+        // Lists BEFORE italic replacement so "* **Item**" isn't treated as italics
         escaped = escaped.replace(/^\s*[-*]\s+(.*)$/gim, '<li>$1</li>');
-        escaped = escaped.replace(/(<li>.*<\/li>)/s, '<ul class="mb-2 mt-1 ps-3">$1</ul>');
-
-        // Numbered list
         escaped = escaped.replace(/^\s*\d+\.\s+(.*)$/gim, '<li>$1</li>');
+        escaped = escaped.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul class="mb-2 mt-1 ps-3">$1</ul>');
+
+        // Bold & Italics (strictly non-leading-space for single *)
+        escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        escaped = escaped.replace(/(^|[^\*])\*([^\s*][^*]*?)\*/g, '$1<em>$2</em>');
 
         // Line breaks (convert remaining \n to <br>)
         escaped = escaped.replace(/\n{2,}/g, '<br><br>');
         escaped = escaped.replace(/\n/g, '<br>');
+
+        // Restore code blocks
+        escaped = escaped.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '');
 
         return escaped;
     }
@@ -117,9 +121,15 @@ document.addEventListener('DOMContentLoaded', function () {
         appendTyping();
 
         try {
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrfToken) {
+                headers['X-CSRFToken'] = csrfToken;
+            }
             const resp = await fetch('/hivemate/ask', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: JSON.stringify({
                     query: query,
                     history: hhChatHistory.slice(-8)
@@ -173,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="hh-chat-bubble hh-chat-bubble-ai">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <div class="rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff;">
-                                <i class="bi bi-stars" style="font-size: 0.85rem;"></i>
+                                <i class="bi bi-cpu" style="font-size: 0.85rem;"></i>
                             </div>
                             <strong>Conversation Cleared</strong>
                         </div>

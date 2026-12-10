@@ -92,11 +92,12 @@ def dashboard():
     all_employees = EmployeeProfile.query.filter_by(status='active').all()
     
     # 9. All Complaints in Work Done Queue (Awaiting Warden Final Official Resolution)
-    worker_done_complaints = Complaint.query.filter(
+    work_done_query = Complaint.query.filter(
         Complaint.status != 'Resolved',
         Complaint.status != 'Declined'
-    ).order_by(Complaint.updated_at.desc()).all()
-    worker_done_count = len(worker_done_complaints)
+    ).order_by(Complaint.updated_at.desc())
+    worker_done_count = work_done_query.count()
+    worker_done_complaints = work_done_query.limit(15).all()
     
     return render_template(
         'warden/dashboard.html',
@@ -494,3 +495,15 @@ def announcements():
 @role_required('warden')
 def work_done_queue():
     return redirect(url_for('complaints.warden_work_done_queue'))
+
+@warden_bp.route('/analytics')
+@login_required
+@role_required('warden')
+def analytics_alias():
+    return redirect(url_for('reports.analytics'))
+
+@warden_bp.route('/intelligence')
+@login_required
+@role_required('warden')
+def intelligence_alias():
+    return redirect(url_for('reports.intelligence_reports'))

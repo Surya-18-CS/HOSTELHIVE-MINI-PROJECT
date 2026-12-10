@@ -1,0 +1,51 @@
+{# Shared Employee / Staff Portal Sidebar — keeps all options visible across every staff view #}
+{% set ep = request.endpoint or '' %}
+{% set e_profile = employee if employee is defined and employee else (current_user.employee_profile if current_user.is_authenticated else None) %}
+{% set task_badge = pending_tasks|length if pending_tasks is defined else (employee_pending_tasks_count if employee_pending_tasks_count is defined else 0) %}
+<aside class="hh-sidebar" style="background-color: #062C24;">
+  <div class="hh-sidebar-brand">
+    <a href="{{ url_for('employee.dashboard') }}" class="hh-brand hh-brand-dark">
+      <div class="hh-logo-icon" style="background: linear-gradient(135deg, #10B981 0%, #047857 100%);">
+        <i class="bi bi-tools fs-5"></i>
+      </div>
+      <div class="hh-brand-text">
+        <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
+        <span class="hh-brand-tagline">Staff Operations</span>
+      </div>
+    </a>
+  </div>
+
+  <nav class="hh-sidebar-nav">
+    <div class="hh-nav-section-title">My Tasks &amp; Tools</div>
+    <a href="{{ url_for('employee.dashboard') }}" class="hh-nav-link {% if ep == 'employee.dashboard' %}active{% endif %}">
+      <i class="bi bi-clipboard2-check"></i> Work Orders Queue
+      {% if task_badge > 0 %}
+        <span class="badge bg-warning text-dark rounded-pill ms-auto">{{ task_badge }}</span>
+      {% endif %}
+    </a>
+    <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link {% if ep == 'hive_mate.chat' %}active{% endif %}">
+      <i class="bi bi-cpu text-warning"></i> HiveMate Staff AI
+    </a>
+    <a href="{{ url_for('student.notifications') }}" class="hh-nav-link {% if ep == 'student.notifications' %}active{% endif %}">
+      <i class="bi bi-bell"></i> Notifications
+      {% if unread_notifications_count is defined and unread_notifications_count > 0 %}
+        <span class="badge bg-danger rounded-pill ms-auto">{{ unread_notifications_count }}</span>
+      {% endif %}
+    </a>
+  </nav>
+
+  <div class="hh-sidebar-footer">
+    <div class="hh-user-pill">
+      <div class="hh-user-avatar" style="background: #10B981;">
+        {{ (e_profile.full_name[:2] if e_profile and e_profile.full_name else (current_user.email[:2] if current_user.is_authenticated else 'ST')).upper() }}
+      </div>
+      <div class="hh-user-info">
+        <span class="hh-user-name">{{ e_profile.full_name if e_profile else (current_user.email.split('@')[0] if current_user.is_authenticated else 'Technician') }}</span>
+        <span class="hh-user-role">{{ e_profile.designation if e_profile else 'Field Staff' }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="text-light opacity-75 fs-5" title="Sign Out">
+      <i class="bi bi-box-arrow-right"></i>
+    </a>
+  </div>
+</aside>

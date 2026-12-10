@@ -55,9 +55,14 @@ if __name__ == '__main__':
     except Exception:
         pass
 
+    is_production = os.getenv('FLASK_ENV', 'development').lower() == 'production'
+    is_debug = (not is_production) and os.getenv('FLASK_DEBUG', '0').lower() in ('1', 'true', 't')
+    bind_host = os.getenv('HOST', '127.0.0.1' if is_production else '0.0.0.0')
+    port = int(os.getenv('PORT', 5000))
+
     print("==================================================================")
     print("  HOSTELHIVE — Intelligent Campus Living (All Boys Hostels)")
-    print(f"  Local Machine    : http://127.0.0.1:5000")
-    print(f"  Mobile / Tablet  : http://{local_ip}:5000  (Any device on Wi-Fi)")
+    print(f"  Local Machine    : http://127.0.0.1:{port}")
+    print(f"  Mobile / Tablet  : http://{local_ip}:{port}  (Any device on Wi-Fi)")
     print("==================================================================")
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host=bind_host, port=port, debug=is_debug)

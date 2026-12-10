@@ -3,13 +3,13 @@
    Modern Frosted Fluid Glassmorphism, Specular Refractions & Liquid Glow
    ============================================================================== */
 
-/* --- 1. Liquid Mesh Background System --- */
+/* --- 1. Architectural Mesh Background System (No Glowing Orbs) --- */
 .hh-liquid-wrapper {
   position: relative;
   min-height: 100vh;
   width: 100%;
-  background-color: #030712;
-  color: #F8FAFC;
+  background-color: #050606;
+  color: #F5F3EF;
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
@@ -36,71 +36,19 @@
   right: 0;
   bottom: 0;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    linear-gradient(to right, rgba(245, 243, 239, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 243, 239, 0.03) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 85%);
   -webkit-mask-image: radial-gradient(circle at 50% 50%, black 40%, transparent 85%);
-  opacity: 0.8;
+  opacity: 0.5;
   z-index: 1;
 }
 
-/* Animated Floating Liquid Orbs */
+/* Glowing Orbs Removed for Clean Contrast */
 .hh-liquid-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(85px);
-  -webkit-filter: blur(85px);
-  opacity: 0.65;
-  mix-blend-mode: screen;
-  will-change: transform, opacity;
+  display: none !important;
 }
-
-.hh-liquid-orb-1 {
-  width: 520px;
-  height: 520px;
-  top: -100px;
-  left: -80px;
-  animation: liquidFloat1 18s ease-in-out infinite alternate;
-}
-
-.hh-liquid-orb-2 {
-  width: 600px;
-  height: 600px;
-  bottom: -140px;
-  right: -100px;
-  animation: liquidFloat2 22s ease-in-out infinite alternate;
-}
-
-.hh-liquid-orb-3 {
-  width: 380px;
-  height: 380px;
-  top: 45%;
-  left: 45%;
-  transform: translate(-50%, -50%);
-  animation: liquidPulse 14s ease-in-out infinite alternate;
-}
-
-/* Role-Specific Liquid Themes */
-/* Student: Azure Sapphire & Sky Cyan */
-.hh-theme-student .hh-liquid-orb-1 { background: radial-gradient(circle, #2563EB 0%, #1D4ED8 60%, transparent 80%); }
-.hh-theme-student .hh-liquid-orb-2 { background: radial-gradient(circle, #0284C7 0%, #0369A1 60%, transparent 80%); }
-.hh-theme-student .hh-liquid-orb-3 { background: radial-gradient(circle, #4F46E5 0%, #3730A3 60%, transparent 80%); opacity: 0.45; }
-
-/* Warden: Imperial Violet & Deep Amethyst */
-.hh-theme-warden .hh-liquid-orb-1 { background: radial-gradient(circle, #6366F1 0%, #4338CA 60%, transparent 80%); }
-.hh-theme-warden .hh-liquid-orb-2 { background: radial-gradient(circle, #7C3AED 0%, #5B21B6 60%, transparent 80%); }
-.hh-theme-warden .hh-liquid-orb-3 { background: radial-gradient(circle, #9333EA 0%, #6B21A8 60%, transparent 80%); opacity: 0.45; }
-
-/* Employee: Emerald Jade & Bright Teal */
-.hh-theme-employee .hh-liquid-orb-1 { background: radial-gradient(circle, #059669 0%, #047857 60%, transparent 80%); }
-.hh-theme-employee .hh-liquid-orb-2 { background: radial-gradient(circle, #0D9488 0%, #0F766E 60%, transparent 80%); }
-.hh-theme-employee .hh-liquid-orb-3 { background: radial-gradient(circle, #10B981 0%, #065F46 60%, transparent 80%); opacity: 0.45; }
-
-/* Founder: Electric Cyan & Cyber Cobalt */
-.hh-theme-founder .hh-liquid-orb-1 { background: radial-gradient(circle, #06B6D4 0%, #0284C7 60%, transparent 80%); }
-.hh-theme-founder .hh-liquid-orb-2 { background: radial-gradient(circle, #3B82F6 0%, #1D4ED8 60%, transparent 80%); }
-.hh-theme-founder .hh-liquid-orb-3 { background: radial-gradient(circle, #14B8A6 0%, #0E7490 60%, transparent 80%); opacity: 0.45; }
 
 @keyframes liquidFloat1 {
   0% { transform: translate(0, 0) scale(1); }
@@ -124,40 +72,24 @@
 .hh-liquid-card {
   position: relative;
   z-index: 2;
-  background: rgba(15, 23, 42, 0.68);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-top: 1px solid rgba(255, 255, 255, 0.32);
-  border-left: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 24px;
-  box-shadow: 
-    0 25px 60px -15px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.05),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.3);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background: rgba(13, 16, 22, 0.38);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(245, 243, 239, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
   overflow: hidden;
 }
 
 .hh-liquid-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 140px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 100%);
-  pointer-events: none;
-  border-radius: 24px 24px 0 0;
+  display: none;
 }
 
 .hh-liquid-card:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  border-top-color: rgba(255, 255, 255, 0.45);
-  box-shadow: 
-    0 30px 70px -12px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4);
+  border-color: rgba(245, 243, 239, 0.24);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56);
 }
 
 /* Light Liquid Card (for subtle dashboards) */
@@ -251,84 +183,80 @@ select.hh-liquid-standalone-input option {
 /* --- 4. Liquid Interactive Glass Buttons --- */
 .btn-liquid-primary {
   position: relative;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.9) 0%, rgba(29, 78, 216, 0.95) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-top: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 12px;
-  color: #FFFFFF;
+  background: #C8FF00;
+  border: 1px solid #C8FF00;
+  border-radius: 10px;
+  color: #050606;
   font-weight: 600;
-  padding: 0.8rem 1.25rem;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 
-    0 10px 25px -4px rgba(37, 99, 235, 0.5),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0.75rem 1.25rem;
+  box-shadow: none;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
   overflow: hidden;
 }
 
 .btn-liquid-primary:hover {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.95) 0%, rgba(37, 99, 235, 1) 100%);
-  color: #FFFFFF;
-  transform: translateY(-2px);
-  box-shadow: 
-    0 16px 32px -4px rgba(37, 99, 235, 0.65),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
+  background: #D7FF47;
+  border-color: #D7FF47;
+  color: #050606;
 }
 
 .btn-liquid-warden {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9) 0%, rgba(67, 56, 202, 0.95) 100%);
-  box-shadow: 0 10px 25px -4px rgba(99, 102, 241, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+  box-shadow: none;
 }
 .btn-liquid-warden:hover {
-  background: linear-gradient(135deg, rgba(129, 140, 248, 0.95) 0%, rgba(79, 70, 229, 1) 100%);
-  box-shadow: 0 16px 32px -4px rgba(99, 102, 241, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
+  background: #4338CA;
+  border-color: #4338CA;
+  color: #FFFFFF;
 }
 
 .btn-liquid-employee {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.95) 100%);
-  box-shadow: 0 10px 25px -4px rgba(16, 185, 129, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
+  background: #059669;
+  border-color: #059669;
+  color: #FFFFFF;
+  box-shadow: none;
 }
 .btn-liquid-employee:hover {
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.95) 0%, rgba(16, 185, 129, 1) 100%);
-  box-shadow: 0 16px 32px -4px rgba(16, 185, 129, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
+  background: #047857;
+  border-color: #047857;
+  color: #FFFFFF;
 }
 
 .btn-liquid-founder {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.9) 0%, rgba(37, 99, 235, 0.95) 100%);
-  box-shadow: 0 10px 25px -4px rgba(14, 165, 233, 0.5), inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
+  background: #0284C7;
+  border-color: #0284C7;
+  color: #FFFFFF;
+  box-shadow: none;
 }
 .btn-liquid-founder:hover {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.95) 0%, rgba(59, 130, 246, 1) 100%);
-  box-shadow: 0 16px 32px -4px rgba(14, 165, 233, 0.65), inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
+  background: #0369A1;
+  border-color: #0369A1;
+  color: #FFFFFF;
 }
 
-/* Glass Pill Buttons for Demo Autofill & Navigation */
+/* Control Buttons for Demo Autofill & Navigation */
 .btn-liquid-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-top: 1px solid rgba(255, 255, 255, 0.32);
-  color: #F1F5F9;
+  background: rgba(245, 243, 239, 0.06);
+  border: 1px solid rgba(245, 243, 239, 0.14);
+  color: #D8D6D0;
   font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
   text-decoration: none;
 }
 
 .btn-liquid-pill:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #FFFFFF;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  background: rgba(245, 243, 239, 0.12);
+  border-color: rgba(245, 243, 239, 0.26);
+  color: #F5F3EF;
 }
 
 .btn-liquid-pill-primary {
@@ -377,27 +305,18 @@ select.hh-liquid-standalone-input option {
 
 /* --- 5. Liquid Demo Autofill & Session Containers --- */
 .hh-liquid-demo-panel {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 16px;
+  background: rgba(245, 243, 239, 0.04);
+  border: 1px solid rgba(245, 243, 239, 0.12);
+  border-radius: 12px;
   padding: 14px 16px;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: none;
 }
 
 .hh-liquid-session-banner {
-  background: rgba(14, 165, 233, 0.1);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(14, 165, 233, 0.35);
-  border-top: 1px solid rgba(56, 189, 248, 0.5);
-  border-radius: 16px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
   padding: 12px 16px;
-  box-shadow: 
-    0 10px 25px -5px rgba(14, 165, 233, 0.15),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 /* --- 6. Glass Badges & Highlights --- */
@@ -406,14 +325,10 @@ select.hh-liquid-standalone-input option {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 9999px;
+  border-radius: 8px;
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-weight: 500;
+  border: 1px solid rgba(245, 243, 239, 0.16);
 }
 
 .hh-liquid-badge-student {
@@ -447,7 +362,7 @@ select.hh-liquid-standalone-input option {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 16px;
+  padding: 32px 16px 92px;
   z-index: 2;
 }
 
@@ -468,7 +383,7 @@ select.hh-liquid-standalone-input option {
 
 .hh-liquid-split-showcase {
   flex: 1.1;
-  padding: 60px 48px;
+  padding: 60px 48px 92px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -478,7 +393,7 @@ select.hh-liquid-standalone-input option {
 
 .hh-liquid-split-form {
   flex: 1;
-  padding: 40px 24px;
+  padding: 40px 24px 92px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -499,5 +414,311 @@ select.hh-liquid-standalone-input option {
   .hh-liquid-split-form {
     width: 100%;
     padding: 0;
+  }
+}
+
+/* ==============================================================================
+   8. LOGIN LIQUID-CURTAIN ANIMATION SYSTEM (ANIMATION-ONLY LAYER)
+   Fluid horizontal translucent curtain transitions across existing HostelHive
+   login views without altering existing layout, colours, typography, or options.
+   ============================================================================== */
+
+:root {
+  --hh-curtain-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --hh-curtain-duration: 0.65s;
+}
+
+/* Smooth fluid easing for existing login showcase & form card elements */
+.hh-liquid-wrapper .hh-liquid-split-showcase,
+.hh-liquid-wrapper .hh-liquid-split-form,
+.hh-liquid-wrapper .hh-liquid-card,
+.founder-card {
+  will-change: transform, opacity;
+  transition:
+    transform var(--hh-curtain-duration) var(--hh-curtain-ease),
+    opacity var(--hh-curtain-duration) var(--hh-curtain-ease),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* Enhanced smooth hover & input micro-interactions matching reference polish */
+.hh-liquid-wrapper .btn-liquid-primary,
+.hh-liquid-wrapper .btn-liquid-pill,
+.founder-card .btn-founder {
+  transition:
+    transform 0.22s var(--hh-curtain-ease),
+    box-shadow 0.22s var(--hh-curtain-ease),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease;
+}
+
+.hh-liquid-wrapper .hh-liquid-input,
+.hh-liquid-wrapper .hh-liquid-input-addon,
+.hh-liquid-wrapper .hh-liquid-standalone-input {
+  transition:
+    transform 0.22s var(--hh-curtain-ease),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+
+/* Fixed viewport sliding liquid-curtain shell (mirrors .curtain-shell + .curtain) */
+.hh-curtain-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2050;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.hh-curtain-stage.is-visible {
+  visibility: visible;
+}
+
+.hh-curtain-shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: translate3d(102%, 0, 0);
+  transition: transform var(--hh-curtain-duration) var(--hh-curtain-ease);
+}
+
+.hh-curtain-stage[data-dir="prev"] .hh-curtain-shell {
+  transform: translate3d(-102%, 0, 0);
+}
+
+.hh-curtain {
+  position: relative;
+  left: -50%;
+  width: 200%;
+  height: 100%;
+  display: flex;
+  background: linear-gradient(
+    135deg,
+    rgba(8, 12, 20, 0.78) 0%,
+    var(--hh-curtain-tint, rgba(37, 99, 235, 0.22)) 48%,
+    rgba(5, 6, 6, 0.88) 100%
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.08),
+    0 0 64px rgba(0, 0, 0, 0.65);
+  transform: translate3d(-18%, 0, 0);
+  transition: transform var(--hh-curtain-duration) var(--hh-curtain-ease);
+}
+
+/* Specular top rim & vertical leading glass refraction edge */
+.hh-curtain::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+}
+
+.hh-curtain::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(245, 243, 239, 0.45), transparent);
+  box-shadow: 0 0 28px rgba(245, 243, 239, 0.25);
+}
+
+/* Covering / Exit Sweep State (curtain slides across screen) */
+.hh-curtain-stage.is-covering .hh-curtain-shell {
+  transform: translate3d(0%, 0, 0);
+}
+
+.hh-curtain-stage.is-covering .hh-curtain {
+  transform: translate3d(0%, 0, 0);
+}
+
+/* Revealing State (curtain sweeps out to opposite side after navigation) */
+.hh-curtain-stage.is-leaving-next .hh-curtain-shell {
+  transform: translate3d(-102%, 0, 0);
+}
+
+.hh-curtain-stage.is-leaving-next .hh-curtain {
+  transform: translate3d(22%, 0, 0);
+}
+
+.hh-curtain-stage.is-leaving-prev .hh-curtain-shell {
+  transform: translate3d(102%, 0, 0);
+}
+
+.hh-curtain-stage.is-leaving-prev .hh-curtain {
+  transform: translate3d(-22%, 0, 0);
+}
+
+/* Pre-paint zero-flicker lock before first animation frame on arrival */
+html.hh-curtain-preload body .hh-liquid-split-showcase,
+html.hh-curtain-preload body .hh-liquid-split-form,
+html.hh-curtain-preload body .hh-liquid-card,
+html.hh-curtain-preload body .founder-card {
+  opacity: 0;
+  transition: none !important;
+}
+
+html.hh-curtain-preload[data-hh-curtain-dir="next"] body .hh-liquid-split-showcase {
+  transform: translate3d(38px, 0, 0);
+}
+
+html.hh-curtain-preload[data-hh-curtain-dir="next"] body .hh-liquid-split-form,
+html.hh-curtain-preload[data-hh-curtain-dir="next"] body .founder-card {
+  transform: translate3d(54px, 0, 0) scale(0.988);
+}
+
+html.hh-curtain-preload[data-hh-curtain-dir="prev"] body .hh-liquid-split-showcase {
+  transform: translate3d(-38px, 0, 0);
+}
+
+html.hh-curtain-preload[data-hh-curtain-dir="prev"] body .hh-liquid-split-form,
+html.hh-curtain-preload[data-hh-curtain-dir="prev"] body .founder-card {
+  transform: translate3d(-54px, 0, 0) scale(0.988);
+}
+
+/* Coordinated panel slide-out on exit */
+body.hh-curtain-exiting .hh-liquid-split-showcase {
+  opacity: 0;
+  transform: translate3d(-38px, 0, 0);
+}
+
+body.hh-curtain-exiting .hh-liquid-split-form,
+body.hh-curtain-exiting .founder-card {
+  opacity: 0;
+  transform: translate3d(-54px, 0, 0) scale(0.988);
+}
+
+body.hh-curtain-exiting[data-hh-curtain-dir="prev"] .hh-liquid-split-showcase {
+  transform: translate3d(38px, 0, 0);
+}
+
+body.hh-curtain-exiting[data-hh-curtain-dir="prev"] .hh-liquid-split-form,
+body.hh-curtain-exiting[data-hh-curtain-dir="prev"] .founder-card {
+  transform: translate3d(54px, 0, 0) scale(0.988);
+}
+
+/* Preload instant overlay screen before JS builds dynamic curtain */
+html.hh-curtain-preload body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2049;
+  background: linear-gradient(135deg, rgba(8, 12, 20, 0.86) 0%, rgba(5, 6, 6, 0.92) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  pointer-events: none;
+}
+
+/* In-card translucent curtain sweep (triggered cleanly on existing demo autofill / role toggle) */
+.hh-card-curtain-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hh-card-curtain-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 65%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 243, 239, 0.08) 35%,
+    rgba(245, 243, 239, 0.22) 50%,
+    rgba(245, 243, 239, 0.08) 65%,
+    transparent 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-right: 1px solid rgba(255, 255, 255, 0.28);
+  transform: translate3d(-120%, 0, 0);
+  opacity: 0;
+}
+
+.hh-card-curtain-bar.is-sweeping {
+  animation: hhCardCurtainSweep 0.58s var(--hh-curtain-ease) forwards;
+}
+
+@keyframes hhCardCurtainSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(200%, 0, 0);
+    opacity: 0;
+  }
+}
+
+.hh-input-autofill-pulse {
+  animation: hhInputCurtainPulse 0.55s var(--hh-curtain-ease);
+}
+
+@keyframes hhInputCurtainPulse {
+  0% {
+    transform: translate3d(-4px, 0, 0);
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+  45% {
+    transform: translate3d(2px, 0, 0);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+/* Subtle horizontal breath on desktop split panels when resting */
+@media (max-width: 991.98px) {
+  html.hh-curtain-preload[data-hh-curtain-dir] body .hh-liquid-card,
+  body.hh-curtain-exiting .hh-liquid-card {
+    transform: translate3d(-28px, 0, 0) scale(0.99);
+  }
+  html.hh-curtain-preload[data-hh-curtain-dir="prev"] body .hh-liquid-card,
+  body.hh-curtain-exiting[data-hh-curtain-dir="prev"] .hh-liquid-card {
+    transform: translate3d(28px, 0, 0) scale(0.99);
+  }
+}
+
+/* Respect Reduced Motion Accessibility Preferences */
+@media (prefers-reduced-motion: reduce) {
+  .hh-liquid-wrapper .hh-liquid-split-showcase,
+  .hh-liquid-wrapper .hh-liquid-split-form,
+  .hh-liquid-wrapper .hh-liquid-card,
+  .founder-card,
+  .hh-liquid-wrapper .btn-liquid-primary,
+  .hh-liquid-wrapper .btn-liquid-pill,
+  .founder-card .btn-founder,
+  .hh-curtain-shell,
+  .hh-curtain {
+    transition: none !important;
+    animation: none !important;
+  }
+  .hh-curtain-stage,
+  .hh-card-curtain-clip,
+  html.hh-curtain-preload body::after {
+    display: none !important;
   }
 }

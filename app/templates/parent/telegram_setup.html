@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Activate Telegram Alerts — Parent Portal — HOSTELHIVE{% endblock %}
+
+{% block content %}
+<div class="hh-liquid-wrapper hh-theme-student" style="--primary-glow: rgba(16, 185, 129, 0.25);">
+  <!-- Dynamic Floating Liquid Mesh Background -->
+  <div class="hh-liquid-mesh">
+    <div class="hh-liquid-grid"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-1" style="background: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, transparent 70%);"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-2" style="background: radial-gradient(circle, rgba(16, 185, 129, 0.32) 0%, transparent 70%);"></div>
+    <div class="hh-liquid-orb hh-liquid-orb-3" style="background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);"></div>
+  </div>
+
+  <div class="hh-liquid-split-layout">
+    <!-- Left Onboarding Context Panel -->
+    <div class="hh-liquid-split-showcase">
+      <div>
+        <a href="{{ url_for('landing.index') }}" class="hh-brand text-decoration-none">
+          <div class="hh-logo-icon shadow" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <i class="bi bi-shield-check fs-5 text-white"></i>
+          </div>
+          <div class="hh-brand-text">
+            <span class="hh-brand-title text-white">HOSTEL<span class="text-success" style="color: #34d399 !important;">HIVE</span></span>
+            <span class="hh-brand-tagline text-light opacity-75">Mandatory First-Time Safety Setup</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="my-auto py-5 pe-lg-4">
+        <span class="hh-liquid-badge mb-3" style="background: rgba(14, 165, 233, 0.16); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc;">
+          <i class="bi bi-telegram me-1"></i> Step 2 of 2 • Required to Continue
+        </span>
+        <h1 class="display-6 fw-semibold text-white mb-3" style="letter-spacing: -0.025em;">
+          Activate Telegram Bot before entering the Parent Portal
+        </h1>
+        <p class="text-light opacity-75 fs-5 mb-4" style="line-height: 1.6;">
+          For your ward's campus safety, HostelHive requires every parent to activate real-time gate alerts via <strong class="text-info">@{{ bot_username }}</strong> before accessing internal portal records.
+        </p>
+
+        <!-- 3-Step Gate Progress -->
+        <div class="d-flex flex-column gap-3 mb-4">
+          <div class="d-flex align-items-center gap-3 p-3 rounded-4 border border-success border-opacity-25" style="background: rgba(16, 185, 129, 0.10);">
+            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px;">
+              <i class="bi bi-check-lg"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-white small">1. Parent Identity Verified</div>
+              <div class="text-light opacity-75" style="font-size: 0.78rem;">Matched {{ contact.parent_name }} &amp; {{ student.full_name }} ({{ student.student_id }})</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 p-3 rounded-4 border border-info border-opacity-50" style="background: rgba(14, 165, 233, 0.14);">
+            <div class="rounded-circle bg-info text-dark fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px;">
+              2
+            </div>
+            <div>
+              <div class="fw-semibold text-white small">2. Activate @{{ bot_username }} on Telegram</div>
+              <div class="text-light opacity-75" style="font-size: 0.78rem;">Mandatory step — receives live gate departure, safe return, &amp; reset alerts</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 p-3 rounded-4 border border-white border-opacity-10" style="background: rgba(255, 255, 255, 0.04);">
+            <div class="rounded-circle bg-secondary bg-opacity-50 text-light d-flex align-items-center justify-content-center flex-shrink-0" style="width: 34px; height: 34px;">
+              <i class="bi bi-lock-fill small"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-light opacity-75 small">3. Unlock Parent Dashboard</div>
+              <div class="text-light opacity-50" style="font-size: 0.78rem;">View In/Out movement register, mess schedule, ward complaints &amp; circulars</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between text-secondary small pt-3 border-top border-white border-opacity-10">
+        <span class="opacity-75">{{ student.hostel.name if student.hostel else 'Campus' }} Hostel • Room {{ student.room_number }}</span>
+        <span class="opacity-75">&copy; {{ current_year }} HostelHive Digital Ecosystem</span>
+      </div>
+    </div>
+
+    <!-- Right Activation Card -->
+    <div class="hh-liquid-split-form">
+      <div class="hh-liquid-card p-4 p-md-5 w-100" style="max-width: 520px;">
+
+        <!-- Top Controls (Portal Lock Status & Logout) -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-white border-opacity-10">
+          <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-30 px-2 py-1 small">
+            <i class="bi bi-lock-fill me-1"></i> Portal Locked Until Active
+          </span>
+          <a href="{{ url_for('auth.logout') }}" class="btn-liquid-pill btn-liquid-pill-danger" title="Sign Out">
+            <i class="bi bi-box-arrow-right"></i> Log Out
+          </a>
+        </div>
+
+        <!-- Ward & Parent Verification Pill -->
+        <div class="p-3 rounded-4 mb-4 border border-white border-opacity-10" style="background: rgba(255, 255, 255, 0.05);">
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+            <div>
+              <div class="text-light opacity-60 text-uppercase fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.06em;">Linked Ward</div>
+              <div class="fw-semibold text-white">{{ student.full_name }} <span class="text-info font-monospace small">({{ student.student_id }})</span></div>
+              <div class="text-light opacity-75 small">
+                {{ student.hostel.name if student.hostel else 'Hostel' }} Hostel • Room {{ student.room_number }} • Parent: {{ contact.parent_name }}
+              </div>
+            </div>
+            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">
+              <i class="bi bi-check-circle me-1"></i> Verified
+            </span>
+          </div>
+        </div>
+
+        <!-- Primary 1-Tap Activation Section -->
+        <div id="tgPendingBox" class="p-4 rounded-4 mb-4 text-center border" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(16, 185, 129, 0.12)); border-color: rgba(56, 189, 248, 0.35) !important;">
+          <div class="badge bg-info text-dark px-3 py-1 mb-2 fw-bold">
+            <i class="bi bi-lightning-charge-fill me-1"></i> COMPULSORY 1-TAP ACTIVATION
+          </div>
+          <h4 class="fw-bold text-white mb-2">Start @{{ bot_username }} on Telegram</h4>
+          <p class="text-light opacity-80 small mb-3" style="line-height: 1.55;">
+            Tap the button below (or scan the QR code on your phone) and press <strong>START</strong> inside Telegram. This page will unlock your Parent Dashboard automatically.
+          </p>
+
+          <div class="d-grid gap-2 mb-3">
+            <a href="{{ telegram_auto_link }}" target="_blank" rel="noopener noreferrer"
+               class="btn btn-primary fw-bold py-2 px-4 shadow d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none"
+               style="background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); border: none;">
+              <i class="bi bi-telegram fs-5"></i> Open @{{ bot_username }} &amp; Press START
+            </a>
+          </div>
+
+          <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap mb-3">
+            <button type="button" class="btn-liquid-pill" data-bs-toggle="collapse" data-bs-target="#setupQrCollapse">
+              <i class="bi bi-qr-code me-1 text-info"></i> Show / Hide Phone QR Code
+            </button>
+            <button type="button" id="checkTgBtn" onclick="checkTelegramStatus(true)" class="btn-liquid-pill">
+              <i class="bi bi-arrow-clockwise me-1 text-success"></i> I Pressed START — Check Now
+            </button>
+          </div>
+
+          <div class="collapse mb-3" id="setupQrCollapse">
+            <div class="p-2 bg-white rounded-3 d-inline-block shadow">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ telegram_auto_link|urlencode }}"
+                   alt="Telegram Bot Activation QR" style="width: 160px; height: 160px;">
+            </div>
+            <div class="text-light opacity-75 mt-1" style="font-size: 0.72rem;">Scan with phone camera to open Telegram bot link</div>
+          </div>
+
+          <div id="tgLiveStatus" class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill small border border-warning border-opacity-30 text-warning" style="background: rgba(245, 158, 11, 0.12);">
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <span>Waiting for START confirmation from Telegram...</span>
+          </div>
+        </div>
+
+        <!-- Unlocked State Box (Revealed dynamically once active) -->
+        <div id="tgActiveBox" class="p-4 rounded-4 mb-4 text-center border border-success d-none" style="background: rgba(16, 185, 129, 0.18);">
+          <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px;">
+            <i class="bi bi-check-lg fs-4"></i>
+          </div>
+          <h4 class="fw-bold text-white mb-1">Telegram Bot Active!</h4>
+          <p class="text-light opacity-85 small mb-3" id="tgActiveDetail">
+            Real-time movement alerts are connected. Redirecting you into the Parent Portal...
+          </p>
+          <a href="{{ url_for('parent.dashboard') }}" class="btn btn-success fw-bold w-100 py-2">
+            <i class="bi bi-arrow-right-circle me-1"></i> Continue to Parent Portal
+          </a>
+        </div>
+
+        <!-- Secondary Divider: Manual Chat ID Verification -->
+        <div class="d-flex align-items-center my-3">
+          <hr class="flex-grow-1 border-white border-opacity-10 my-0">
+          <span class="px-2 text-light opacity-50 small text-uppercase fw-semibold" style="font-size: 0.68rem;">Or Verify Existing Telegram Chat ID</span>
+          <hr class="flex-grow-1 border-white border-opacity-10 my-0">
+        </div>
+
+        <form method="POST" action="{{ url_for('parent.telegram_setup') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <label class="form-label text-light small fw-semibold" for="telegram_chat_id">
+              Numeric Telegram Chat ID
+            </label>
+            <div class="input-group hh-liquid-input-group">
+              <span class="input-group-text hh-liquid-input-addon"><i class="bi bi-telegram text-info"></i></span>
+              <input type="text" inputmode="numeric" class="form-control hh-liquid-input" id="telegram_chat_id"
+                     name="telegram_chat_id" placeholder="e.g. 1771179710"
+                     value="{{ submitted_chat_id or '' }}" required>
+            </div>
+            <div class="form-text text-light opacity-60 small" style="font-size: 0.74rem;">
+              Send <code>/start</code> to <strong>@{{ bot_username }}</strong> to receive your Chat ID, then verify below to enter the portal.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-liquid-primary w-100 py-2 mt-2" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+            <i class="bi bi-shield-check me-1"></i> Verify Telegram Bot &amp; Continue
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function() {
+    var statusUrl = "{{ url_for('parent.telegram_setup_status') }}";
+    var dashboardUrl = "{{ url_for('parent.dashboard') }}";
+    var pollTimer = null;
+    var activated = false;
+
+    window.checkTelegramStatus = function(manualClick) {
+      if (activated) return;
+      var statusEl = document.getElementById('tgLiveStatus');
+      if (manualClick && statusEl) {
+        statusEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Checking Telegram connection...</span>';
+      }
+
+      fetch(statusUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) {
+          if (data && data.active) {
+            activated = true;
+            if (pollTimer) clearInterval(pollTimer);
+            var pendingBox = document.getElementById('tgPendingBox');
+            var activeBox = document.getElementById('tgActiveBox');
+            var detailEl = document.getElementById('tgActiveDetail');
+            if (pendingBox) pendingBox.classList.add('d-none');
+            if (activeBox) activeBox.classList.remove('d-none');
+            if (detailEl && data.masked_chat) {
+              detailEl.textContent = 'Connected to Chat ID ' + data.masked_chat + '. Entering Parent Portal...';
+            }
+            setTimeout(function() {
+              window.location.href = data.redirect_url || dashboardUrl;
+            }, 1100);
+          } else if (manualClick && statusEl) {
+            statusEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Not linked yet — tap Open Telegram &amp; press START first.</span>';
+          }
+        })
+        .catch(function() {
+          // Silently continue polling on transient errors
+        });
+    };
+
+    pollTimer = setInterval(function() { window.checkTelegramStatus(false); }, 2500);
+  })();
+</script>
+{% endblock %}

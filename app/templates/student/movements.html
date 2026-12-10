@@ -5,30 +5,12 @@
 {% block content %}
 <div class="hh-dashboard-wrapper">
   <!-- Sidebar -->
-  <aside class="hh-sidebar">
-    <div class="hh-sidebar-brand">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-brand hh-brand-dark">
-        <div class="hh-logo-icon"><i class="bi bi-hexagon-fill fs-5"></i></div>
-        <div class="hh-brand-text">
-          <span class="hh-brand-title">HOSTEL<span>HIVE</span></span>
-          <span class="hh-brand-tagline">Student Resident</span>
-        </div>
-      </a>
-    </div>
-    <nav class="hh-sidebar-nav">
-      <a href="{{ url_for('student.dashboard') }}" class="hh-nav-link"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
-      <a href="{{ url_for('complaints.student_complaints') }}" class="hh-nav-link"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
-      <a href="{{ url_for('lost_found.index') }}" class="hh-nav-link"><i class="bi bi-search"></i> Lost & Found</a>
-      <a href="{{ url_for('mess.student_menu') }}" class="hh-nav-link"><i class="bi bi-calendar3"></i> Mess Menu</a>
-      <a href="{{ url_for('student.movement_history') }}" class="hh-nav-link active"><i class="bi bi-arrow-left-right"></i> Hostel In/Out</a>
-      <a href="{{ url_for('student.contacts') }}" class="hh-nav-link"><i class="bi bi-telephone-outbound"></i> Hostel Contacts</a>
-      <a href="{{ url_for('hive_mate.chat') }}" class="hh-nav-link"><i class="bi bi-stars text-warning"></i> HiveMate AI</a>
-    </nav>
-  </aside>
+  {% include 'partials/_sidebar_student.html' %}
 
   <main class="hh-main-content">
     <header class="hh-topbar">
       <div class="hh-topbar-left">
+        <button class="btn btn-sm btn-light d-lg-none" id="sidebarToggle" title="Toggle Menu"><i class="bi bi-list fs-5"></i></button>
         <div class="d-flex align-items-center gap-1 me-2">
           <button type="button" onclick="hhGoBack()" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" title="Go Back">
             <i class="bi bi-arrow-left"></i> <span class="d-none d-md-inline">Back</span>
@@ -51,6 +33,17 @@
         <div>
           <h2 class="hh-page-title">Movement Log & Outing History</h2>
           <p class="hh-page-subtitle">Verified gate departure and check-in audit timestamps for {{ student.full_name }} ({{ student.hostel.name }} Hostel).</p>
+        </div>
+        <div>
+          {% if student.current_movement_status == 'INSIDE' %}
+            <button type="button" class="btn btn-warning fw-bold btn-sm px-3" data-bs-toggle="modal" data-bs-target="#goingOutModal">
+              <i class="bi bi-box-arrow-right me-1"></i> GOING OUT (Custom Date/Time)
+            </button>
+          {% else %}
+            <button type="button" class="btn btn-success fw-bold btn-sm px-3" data-bs-toggle="modal" data-bs-target="#comingInModal">
+              <i class="bi bi-check-circle-fill me-1"></i> I'M BACK (Custom Date/Time)
+            </button>
+          {% endif %}
         </div>
       </div>
 
@@ -153,6 +146,9 @@
     </div>
   </div>
 </div>
+
+{% set movement_return_page = 'movements' %}
+{% include 'partials/_movement_modals.html' %}
 
 <script>
 function showStudentSmsModal(phone, type, sentAt, status, body) {

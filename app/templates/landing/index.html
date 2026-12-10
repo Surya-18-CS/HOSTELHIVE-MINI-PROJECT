@@ -3,7 +3,7 @@
 {% block title %}HOSTELHIVE — Intelligent Campus Living{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v='20261205t') }}">
 {% endblock %}
 
 {% block content %}
@@ -12,20 +12,29 @@
   <!-- Persistent 3D WebGL Campus Twin Canvas (Fixed Behind Full Page while Scrolling) -->
   <div class="hh-stage-fixed" id="hhStageFixed" aria-hidden="true">
     <canvas id="hostel3dCanvas" class="hh-stage-canvas"></canvas>
-    <!-- 3D Room 302 Interactive Live Incident Tracker Callout -->
-    <div id="hhRoom302Callout" style="display: none; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 4; transform: translate(-50%, -100%); transition: opacity 0.3s ease;">
-      <div class="badge bg-danger shadow-lg px-2 py-1 border border-light border-opacity-25 d-flex align-items-center gap-1" style="font-size: 0.72rem; border-radius: 6px; letter-spacing: 0.02em;">
-        <span class="hh-pulse-dot" style="background:#fff;"></span> Room 302: AC not cooling
-      </div>
-    </div>
   </div>
 
-  <!-- Background Animated Gradient Liquid Mesh -->
+  <!-- Interactive 3D Inspection Floating Control Bar (Active when Interact 3D Mode is ON) -->
+  <div class="hh-3d-interact-bar d-none" id="hh3DInteractBar" role="region" aria-label="3D Model Controls">
+    <span class="hh-3d-interact-hint d-none d-md-inline-flex align-items-center gap-1">
+      <i class="bi bi-arrows-move text-lime"></i> Drag to orbit • Scroll to zoom
+    </span>
+    <span class="text-white-50 d-none d-md-inline">|</span>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhRotate3D) window.hhRotate3D(-0.5)" title="Rotate Left"><i class="bi bi-arrow-counterclockwise"></i></button>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhRotate3D) window.hhRotate3D(0.5)" title="Rotate Right"><i class="bi bi-arrow-clockwise"></i></button>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhZoomIn) window.hhZoomIn()" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhZoomOut) window.hhZoomOut()" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhFocus3DPreset) window.hhFocus3DPreset('front')" title="Front Facade (Mansion Hostel)">Front</button>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhFocus3DPreset) window.hhFocus3DPreset('aerial')" title="Aerial Campus View">Aerial</button>
+    <button type="button" class="btn btn-sm hh-3d-ctrl-btn" onclick="if(window.hhResetView) window.hhResetView()" title="Reset 3D Camera">Reset</button>
+    <button type="button" class="btn btn-sm btn-hh-primary px-3 fw-bold" onclick="if(window.hhToggle3DInteract) window.hhToggle3DInteract(false)">
+      <i class="bi bi-x-lg me-1"></i> Exit 3D
+    </button>
+  </div>
+
+  <!-- Subtle Architectural Canvas Grid (No Glowing Orbs) -->
   <div class="hh-landing-mesh" aria-hidden="true">
     <div class="hh-landing-grid"></div>
-    <div class="hh-landing-orb hh-landing-orb-1"></div>
-    <div class="hh-landing-orb hh-landing-orb-2"></div>
-    <div class="hh-landing-orb hh-landing-orb-3"></div>
   </div>
 
   <!-- Top Floating Frosted Navigation -->
@@ -115,6 +124,15 @@
                   </div>
                 </a>
               </li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.student_register') }}?switch=1">
+                  <i class="bi bi-person-plus text-primary"></i>
+                  <div>
+                    <div class="fw-bold small">Student Registration</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">New Resident Sign Up</div>
+                  </div>
+                </a>
+              </li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <a class="dropdown-item rounded py-2 text-danger d-flex align-items-center gap-2" href="{{ url_for('auth.logout') }}">
@@ -129,7 +147,7 @@
             <i class="bi bi-person-plus me-1"></i> Register
           </a>
           <div class="dropdown">
-            <button class="btn btn-hh-primary btn-sm dropdown-toggle px-3 shadow" type="button" data-bs-toggle="dropdown">
+            <button class="btn btn-hh-primary btn-sm dropdown-toggle px-3" type="button" data-bs-toggle="dropdown">
               <i class="bi bi-box-arrow-in-right me-1"></i> Portal Login
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-lg p-2 hh-nav-dropdown-menu">
@@ -169,9 +187,33 @@
                   </div>
                 </a>
               </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item rounded py-2 d-flex align-items-center gap-2" href="{{ url_for('auth.student_register') }}">
+                  <i class="bi bi-person-plus text-primary"></i>
+                  <div>
+                    <div class="fw-bold small">Register New Resident</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Apply for hostel room</div>
+                  </div>
+                </a>
+              </li>
             </ul>
           </div>
         {% endif %}
+      </div>
+    </div>
+
+    <!-- Phone Quick-Access Navigation Strip (keeps all landing sections & portals visible on phone) -->
+    <div class="container d-md-none mt-2">
+      <div class="hh-landing-mobile-strip" aria-label="All Landing Options">
+        <a href="{{ url_for('auth.student_login') }}" class="hh-landing-mob-pill hh-landing-mob-pill-primary"><i class="bi bi-mortarboard-fill"></i> Student</a>
+        <a href="{{ url_for('auth.parent_login') }}" class="hh-landing-mob-pill"><i class="bi bi-shield-check text-success"></i> Parent</a>
+        <a href="{{ url_for('auth.warden_login') }}" class="hh-landing-mob-pill"><i class="bi bi-shield-lock text-primary"></i> Warden</a>
+        <a href="{{ url_for('auth.employee_login') }}" class="hh-landing-mob-pill"><i class="bi bi-tools text-warning"></i> Staff</a>
+        <a href="{{ url_for('auth.student_register') }}" class="hh-landing-mob-pill"><i class="bi bi-person-plus"></i> Register</a>
+        <a href="#portals" class="hh-landing-mob-pill"><i class="bi bi-grid"></i> Portals</a>
+        <a href="#hostels" class="hh-landing-mob-pill"><i class="bi bi-building"></i> Hostels</a>
+        <a href="#features" class="hh-landing-mob-pill"><i class="bi bi-cpu"></i> AI Features</a>
       </div>
     </div>
   </nav>
@@ -180,66 +222,77 @@
   <section class="hh-hero-section position-relative" id="hhHeroSection">
 
     <!-- Floating 3D Background Hostel Cockpit Controls -->
-    <div class="hh-3d-bg-dock d-none d-md-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill position-absolute bottom-0 end-0 me-4 mb-3" style="z-index: 5;">
-      <span class="text-white-50 small"><i class="bi bi-buildings text-cyan me-1"></i> 3D Campus Twin</span>
-      <span class="text-white-50">|</span>
-      <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomIn) window.hhZoomIn()" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
-      <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhZoomOut) window.hhZoomOut()" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
-      <button type="button" class="btn btn-sm btn-link text-info p-0 text-decoration-none" onclick="if(window.hhResetView) window.hhResetView()" title="Reset View"><i class="bi bi-arrow-counterclockwise"></i></button>
+    <div class="hh-3d-bg-dock d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill position-absolute bottom-0 end-0 me-3 me-md-4 mb-3" style="z-index: 5;">
+      <button type="button" id="hhDockInteractBtn" class="btn btn-sm hh-3d-interact-pill px-2 py-0 d-inline-flex align-items-center gap-1" onclick="if(window.hhToggle3DInteract) window.hhToggle3DInteract(true)" title="Inspect &amp; Rotate 3D Model">
+        <i class="bi bi-box"></i> <span>Interact 3D</span>
+      </button>
+      <span class="text-white-50 d-none d-md-inline">|</span>
+      <button type="button" class="btn btn-sm btn-link text-lime p-0 text-decoration-none d-none d-md-inline-flex" onclick="if(window.hhZoomIn) window.hhZoomIn()" title="Zoom In"><i class="bi bi-zoom-in"></i></button>
+      <button type="button" class="btn btn-sm btn-link text-lime p-0 text-decoration-none d-none d-md-inline-flex" onclick="if(window.hhZoomOut) window.hhZoomOut()" title="Zoom Out"><i class="bi bi-zoom-out"></i></button>
+      <button type="button" class="btn btn-sm btn-link text-lime p-0 text-decoration-none d-none d-md-inline-flex" onclick="if(window.hhResetView) window.hhResetView()" title="Reset View"><i class="bi bi-arrow-counterclockwise"></i></button>
     </div>
 
     <div class="container position-relative" style="z-index: 2;">
       <div class="row align-items-center g-5">
         <div class="col-lg-6">
-          <div class="hh-hero-badge">
-            <i class="bi bi-stars text-warning"></i> Powered by Google Gemini AI &amp; MySQL 8
-          </div>
-          <h1 class="hh-hero-headline">
-            One Hostel.<br>
-            One Platform.<br>
-            <span class="hh-gradient-text">Smarter Living.</span>
-          </h1>
-          <p class="hh-hero-subtitle">
-            HostelHive brings students, wardens, parents, and technicians together through intelligent digital hostel operations. Real-time gate movement tracking, automated parent SMS alerts, and AI-powered facility repair triage.
-          </p>
+          <div class="hh-hero-copy-surface">
+            <div class="hh-hero-badge">
+              <i class="bi bi-cpu text-lime"></i> Campus intelligence &amp; operations
+            </div>
+            <h1 class="hh-hero-headline">
+              One Hostel.<br>
+              One Platform.<br>
+              <span class="hh-gradient-text">Smarter Living.</span>
+            </h1>
+            <p class="hh-hero-subtitle">
+              HostelHive connects students, wardens, parents, and technicians on one operational desk with gate movement logs, parent Telegram alerts, and maintenance triage.
+            </p>
 
-          <!-- Primary Hero Portals Navigation -->
-          <div class="d-flex flex-wrap gap-3">
-            <a href="{{ url_for('auth.student_login') }}" class="btn btn-hh-primary px-4 py-3 fw-bold shadow-lg d-inline-flex align-items-center gap-2">
-              <i class="bi bi-mortarboard-fill"></i> Enter Student Portal
-            </a>
-            <a href="{{ url_for('auth.parent_login') }}" class="btn hh-hero-btn-parent px-4 py-3 fw-bold d-inline-flex align-items-center gap-2">
-              <i class="bi bi-shield-check"></i> Parent Access
-            </a>
-            <a href="{{ url_for('auth.warden_login') }}" class="btn hh-hero-btn-warden px-4 py-3 fw-bold d-inline-flex align-items-center gap-2">
-              <i class="bi bi-shield-lock-fill"></i> Warden Access
-            </a>
-          </div>
+            <!-- Primary & Secondary Hero Actions -->
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <a href="{{ url_for('auth.student_login') }}" class="btn btn-hh-primary px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2">
+                <i class="bi bi-mortarboard"></i> Enter Student Portal
+              </a>
+              <button type="button" id="hhHeroInteract3DBtn" class="btn hh-hero-btn-3d px-4 py-2 fw-medium d-inline-flex align-items-center gap-2" onclick="if(window.hhToggle3DInteract) window.hhToggle3DInteract(true)">
+                <i class="bi bi-badge-3d text-lime"></i> Inspect 3D Campus
+              </button>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-3 small" style="color: #B6B3AC;">
+              <span>Portals:</span>
+              <a href="{{ url_for('auth.parent_login') }}" class="text-decoration-none text-light">Parent access</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="{{ url_for('auth.warden_login') }}" class="text-decoration-none text-light">Warden command</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="{{ url_for('auth.employee_login') }}" class="text-decoration-none text-light">Staff portal</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="{{ url_for('auth.student_register') }}" class="text-decoration-none text-lime">Register</a>
+            </div>
 
-          <!-- Social Proof Metric Tiles Grid -->
-          <div class="row g-3 hh-hero-stats">
-            <div class="col-3">
-              <div class="hh-hero-stat-card">
-                <div class="fw-bold fs-4 hh-hero-stat-number">4</div>
-                <div class="hh-hero-stat-label">Campus Hostels</div>
+            <!-- Metric Tiles Grid -->
+            <div class="row g-2 g-sm-3 hh-hero-stats">
+              <div class="col-6 col-sm-3">
+                <div class="hh-hero-stat-card">
+                  <div class="fs-4 hh-hero-stat-number">4</div>
+                  <div class="hh-hero-stat-label">Campus hostels</div>
+                </div>
               </div>
-            </div>
-            <div class="col-3">
-              <div class="hh-hero-stat-card">
-                <div class="fw-bold fs-4 text-primary">1-Tap</div>
-                <div class="hh-hero-stat-label">Outing Register</div>
+              <div class="col-6 col-sm-3">
+                <div class="hh-hero-stat-card">
+                  <div class="fs-4 fw-semibold text-lime" style="font-variant-numeric: tabular-nums;">1-Tap</div>
+                  <div class="hh-hero-stat-label">Outing register</div>
+                </div>
               </div>
-            </div>
-            <div class="col-3">
-              <div class="hh-hero-stat-card">
-                <div class="fw-bold fs-4 text-success">9 AI</div>
-                <div class="hh-hero-stat-label">Smart Engines</div>
+              <div class="col-6 col-sm-3">
+                <div class="hh-hero-stat-card">
+                  <div class="fs-4 fw-semibold text-lime" style="font-variant-numeric: tabular-nums;">9</div>
+                  <div class="hh-hero-stat-label">Smart engines</div>
+                </div>
               </div>
-            </div>
-            <div class="col-3">
-              <div class="hh-hero-stat-card">
-                <div class="fw-bold fs-4 text-amber">100%</div>
-                <div class="hh-hero-stat-label">Safety Alert</div>
+              <div class="col-6 col-sm-3">
+                <div class="hh-hero-stat-card">
+                  <div class="fs-4 hh-hero-stat-number">100%</div>
+                  <div class="hh-hero-stat-label">Safety alerts</div>
+                </div>
               </div>
             </div>
           </div>
@@ -287,25 +340,25 @@
               <div class="row g-2 mb-3">
                 <div class="col-6">
                   <div class="hh-preview-mini-card">
-                    <div class="hh-preview-mini-label text-cyan">AI COMPLAINT TRIAGE</div>
+                    <div class="hh-preview-mini-label text-lime">AI complaint triage</div>
                     <div class="d-flex align-items-center justify-content-between mt-1">
-                      <span class="fw-semibold small text-white text-truncate">Switchboard Spark</span>
+                      <span class="fw-medium small text-white text-truncate">Switchboard Spark</span>
                       <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Highest</span>
                     </div>
                   </div>
                 </div>
                 <div class="col-6">
                   <div class="hh-preview-mini-card">
-                    <div class="hh-preview-mini-label text-amber">TODAY'S DINNER MENU</div>
-                    <div class="fw-semibold small mt-1 text-white text-truncate">Paneer Butter Masala &amp; Phulka</div>
+                    <div class="hh-preview-mini-label text-white-50">Today's dinner menu</div>
+                    <div class="fw-medium small mt-1 text-white text-truncate">Paneer Butter Masala &amp; Phulka</div>
                   </div>
                 </div>
               </div>
 
               <!-- HiveMate Mini Interaction Bubble -->
               <div class="hh-preview-ai-bubble">
-                <div class="d-flex align-items-center gap-2 small text-cyan fw-bold mb-1">
-                  <i class="bi bi-stars text-warning"></i> HiveMate AI Campus Companion:
+                <div class="d-flex align-items-center gap-2 small text-lime fw-bold mb-1">
+                  <i class="bi bi-cpu"></i> HiveMate AI Campus Companion:
                 </div>
                 <div class="small text-light" style="font-size: 0.85rem; line-height: 1.5;">
                   "Night gate curfew is 8:30 PM. Outings trigger automated real-time SMS notifications to your verified parent contact."
@@ -484,57 +537,57 @@
   <section id="features" class="py-5" style="position: relative; z-index: 1;">
     <div class="container py-4">
       <div class="hh-section-header">
-        <span class="hh-section-pill"><i class="bi bi-cpu me-1"></i> Intelligence Layer</span>
-        <h2 class="hh-section-title">Nine Deep AI Capabilities</h2>
-        <p class="hh-section-desc">HostelHive integrates Google Gemini AI models alongside explainable rule-based engines for zero-failure campus operations.</p>
+        <span class="hh-section-pill"><i class="bi bi-cpu me-1"></i> Intelligence layer</span>
+        <h2 class="hh-section-title">Nine AI capabilities</h2>
+        <p class="hh-section-desc mb-0">HostelHive pairs Google Gemini models with explainable rule-based checks across everyday campus operations.</p>
       </div>
 
       <div class="row g-4">
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-rose"><i class="bi bi-shield-exclamation"></i></div>
-            <h5 class="hh-ai-card-title">1. AI Priority Triage</h5>
-            <p class="hh-ai-card-desc">Evaluates complaint severity (fire, electric, flooding) to assign Highest, Medium, or Low priority with explainable safety reasoning.</p>
+            <h5 class="hh-ai-card-title">Priority triage</h5>
+            <p class="hh-ai-card-desc">Evaluates complaint severity (fire, electrical, flooding) to assign Highest, Medium, or Low priority with clear safety reasoning.</p>
           </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-violet"><i class="bi bi-shield-check"></i></div>
-            <h5 class="hh-ai-card-title">2. Fake &amp; Fraud Detection</h5>
-            <p class="hh-ai-card-desc">Scans submitted complaints for contradictions, category mismatches, spam patterns, and duplicates to flag for human warden review.</p>
+            <h5 class="hh-ai-card-title">Fake &amp; fraud detection</h5>
+            <p class="hh-ai-card-desc">Scans submitted complaints for contradictions, category mismatches, spam patterns, and duplicates to flag for warden review.</p>
           </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-blue"><i class="bi bi-layers-half"></i></div>
-            <h5 class="hh-ai-card-title">3. Duplicate Incident Grouping</h5>
-            <p class="hh-ai-card-desc">Detects clusters of identical issues (e.g. 10 students reporting water failure in Krishna) without deleting original resident records.</p>
+            <h5 class="hh-ai-card-title">Duplicate incident grouping</h5>
+            <p class="hh-ai-card-desc">Detects clusters of identical issues across residents without deleting original student ticket records.</p>
           </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-amber"><i class="bi bi-person-gear"></i></div>
-            <h5 class="hh-ai-card-title">4. Smart Staff Assignment</h5>
-            <p class="hh-ai-card-desc">Ranks employees by technical certifications, years of experience, trade specialization, assigned hostel, and active workload.</p>
+            <h5 class="hh-ai-card-title">Smart staff assignment</h5>
+            <p class="hh-ai-card-desc">Ranks maintenance staff by certifications, experience, trade specialization, assigned hostel, and active workload.</p>
           </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-cyan"><i class="bi bi-eye"></i></div>
-            <h5 class="hh-ai-card-title">5. Vision Lost &amp; Found</h5>
-            <p class="hh-ai-card-desc">Analyzes photos of wallets, phones, and keys, extracting brand, color, and distinguishing marks to suggest reciprocal matches.</p>
+            <h5 class="hh-ai-card-title">Vision lost &amp; found</h5>
+            <p class="hh-ai-card-desc">Reads photos of wallets, phones, and keys to extract brand, color, and marks and suggest reciprocal matches.</p>
           </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-teal"><i class="bi bi-pie-chart"></i></div>
-            <h5 class="hh-ai-card-title">6. Mess Feedback Analysis</h5>
-            <p class="hh-ai-card-desc">Batch-aggregates hundreds of student meal reviews, identifying dining trends, hygiene flags, and vendor quality recommendations.</p>
+            <h5 class="hh-ai-card-title">Mess feedback analysis</h5>
+            <p class="hh-ai-card-desc">Aggregates student meal reviews to surface dining trends, hygiene flags, and vendor recommendations.</p>
           </div>
         </div>
 
@@ -542,10 +595,10 @@
           <div class="hh-ai-bento-card position-relative overflow-hidden">
             <div class="d-flex justify-content-between align-items-start mb-2">
               <div class="hh-ai-icon-bubble hh-ai-bubble-purple"><i class="bi bi-robot"></i></div>
-              <span class="badge border" style="font-size: 0.7rem; background: rgba(200, 255, 0, 0.12); color: #C8FF00; border-color: rgba(200, 255, 0, 0.35) !important;">3D Companion</span>
+              <span class="badge border" style="font-size: 0.72rem; background: rgba(200, 255, 0, 0.1); color: #C8FF00; border-color: rgba(200, 255, 0, 0.3) !important;">3D companion</span>
             </div>
-            <h5 class="hh-ai-card-title">7. HiveMate AI Companion</h5>
-            <p class="hh-ai-card-desc mb-2">Database-grounded RAG assistant answering queries about today's mess dishes, complaints, outings, and hostel rules.</p>
+            <h5 class="hh-ai-card-title">HiveMate AI companion</h5>
+            <p class="hh-ai-card-desc mb-2">Database-grounded assistant answering queries about today's mess dishes, complaints, outings, and hostel rules.</p>
             <!-- 3D Cute AI Robot Mascot Canvas -->
             <div class="hh-bento-robot-stage mt-2 position-relative" style="height: 120px;">
               <canvas id="hivemate3dCanvas" style="width: 100%; height: 100%; display: block; border-radius: 8px;"></canvas>
@@ -556,16 +609,16 @@
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-indigo"><i class="bi bi-file-earmark-bar-graph"></i></div>
-            <h5 class="hh-ai-card-title">8. Warden Intelligence Dossiers</h5>
-            <p class="hh-ai-card-desc">Executive-level reports summarizing occupancy, SLA breaches, contractor speed, and student satisfaction in rich Markdown.</p>
+            <h5 class="hh-ai-card-title">Warden intelligence dossiers</h5>
+            <p class="hh-ai-card-desc">Executive reports summarizing occupancy, SLA breaches, technician turnaround, and student satisfaction in Markdown.</p>
           </div>
         </div>
 
         <div class="col-md-6 col-lg-4">
           <div class="hh-ai-bento-card">
             <div class="hh-ai-icon-bubble hh-ai-bubble-emerald"><i class="bi bi-activity"></i></div>
-            <h5 class="hh-ai-card-title">9. Predictive Maintenance</h5>
-            <p class="hh-ai-card-desc">Monitors equipment failure frequency (water pumps, corridor panels) to recommend preventive inspection before major breakdowns.</p>
+            <h5 class="hh-ai-card-title">Predictive maintenance</h5>
+            <p class="hh-ai-card-desc">Tracks equipment failure frequency across pumps and panels to schedule preventive inspection ahead of breakdowns.</p>
           </div>
         </div>
       </div>
@@ -617,30 +670,4 @@
 <script src="{{ url_for('static', filename='js/hostel-3d.js') }}"></script>
 <!-- Interactive Demonstrations & AI Simulators -->
 <script src="{{ url_for('static', filename='js/landing-interactive.js') }}"></script>
-<script>
-  function hhSwitchPreviewTab(tab) {
-    const dashScreen = document.getElementById('hhPreviewDashboardScreen');
-    const d3Screen = document.getElementById('hhPreview3DScreen');
-    const btnDash = document.getElementById('hhTabDashboard');
-    const btn3D = document.getElementById('hhTab3D');
-
-    if (!dashScreen || !d3Screen) return;
-
-    if (tab === '3d') {
-      dashScreen.style.display = 'none';
-      d3Screen.style.display = 'block';
-      if (btnDash) btnDash.classList.remove('active');
-      if (btn3D) btn3D.classList.add('active');
-      setTimeout(function() {
-        window.dispatchEvent(new Event('resize'));
-      }, 60);
-    } else {
-      dashScreen.style.display = 'block';
-      d3Screen.style.display = 'none';
-      if (btnDash) btnDash.classList.add('active');
-      if (btn3D) btn3D.classList.remove('active');
-    }
-  }
-  window.hhSwitchPreviewTab = hhSwitchPreviewTab;
-</script>
 {% endblock %}
